@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 
 import { arrepentirme } from '@/app/actions/cancelaciones'
-import { Button } from '@/components/ui/Button'
+import { Button, ButtonLink } from '@/components/ui/Button'
 import { Textarea } from '@/components/ui/Input'
 
 /**
@@ -50,7 +50,7 @@ export function FormularioArrepentimiento({
   if (constancia) {
     return (
       <div className="tarjeta p-6" role="status">
-        <p className="font-black uppercase">Arrepentimiento confirmado</p>
+        <p className="font-extrabold text-ink">Arrepentimiento confirmado</p>
         <p className="mt-3 leading-relaxed">
           Devolvimos <strong>{constancia.monto}</strong> por Mercado Pago. Puede tardar algunos días
           hábiles en verse en tu resumen.
@@ -66,9 +66,9 @@ export function FormularioArrepentimiento({
           aparece.
         </p>
         <div className="mt-6">
-          <Link href="/" className="btn-oscuro inline-flex items-center">
+          <ButtonLink href="/" variante="primary" className="inline-flex items-center">
             Volver al inicio
-          </Link>
+          </ButtonLink>
         </div>
       </div>
     )
@@ -99,7 +99,7 @@ export function FormularioArrepentimiento({
         </p>
 
         <div className="mt-6">
-          <Button variante="oscuro" onClick={() => setConfirmando(true)}>
+          <Button variante="primary" onClick={() => setConfirmando(true)}>
             Quiero arrepentirme y que me devuelvan el dinero
           </Button>
         </div>
@@ -109,7 +109,7 @@ export function FormularioArrepentimiento({
 
   return (
     <div className="tarjeta p-6">
-      <p className="font-black uppercase">Confirmá el arrepentimiento</p>
+      <p className="font-extrabold text-ink">Confirmá el arrepentimiento</p>
       <p className="mt-3 leading-relaxed">
         Vamos a devolver <strong>{monto}</strong>, despublicar tu perfil y anular la factura. No se
         puede deshacer.
@@ -132,14 +132,14 @@ export function FormularioArrepentimiento({
 
       <div className="mt-6 flex flex-wrap gap-3">
         <Button
-          variante="oscuro"
+          variante="primary"
           cargando={pendiente}
           textoCargando="Procesando…"
           onClick={() => arrancarTransicion(() => void confirmar())}
         >
           Confirmar y devolver el dinero
         </Button>
-        <Button variante="linea" onClick={() => setConfirmando(false)} disabled={pendiente}>
+        <Button variante="secondary" onClick={() => setConfirmando(false)} disabled={pendiente}>
           Volver
         </Button>
       </div>

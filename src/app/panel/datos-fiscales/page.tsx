@@ -48,12 +48,11 @@ export default async function PaginaDatosFiscales(): Promise<React.ReactElement>
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
-      <header className="border-b-[3px] border-ink pb-6">
-        <h1 className="text-title font-black uppercase">Datos fiscales</h1>
-        <p className="mt-2 max-w-prose text-lg leading-relaxed">
-          Van en la factura de cada pago que hagas. No los usamos para verificar quién sos —para eso
-          está la verificación de WhatsApp— y no aparecen en tu perfil ni en ningún lado público.
-        </p>
+      <header className='bg-noa-navy text-noa-ink py-4'>
+        <div className='mx-auto max-w-6xl px-4'>
+          <h1 className='text-2xl font-extrabold text-ink'>Datos fiscales</h1>
+          <p className='mt-2 max-w-prose text-lg leading-relaxed'>Van en la factura de cada pago que hagas. No los usamos para verificar quién sos —para eso está la verificación de WhatsApp— y no aparecen en tu perfil ni en ningún lado público.</p>
+        </div>
       </header>
 
       <div className="grid gap-8 lg:grid-cols-[240px_1fr]">

@@ -43,12 +43,14 @@ export default async function PanelPage(): Promise<React.ReactElement> {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
-      <header className="border-b-[3px] border-ink pb-6">
-        <p className="text-sm font-black uppercase tracking-widest">Mi panel</p>
-        <h1 className="mt-1 text-title font-black uppercase">
-          Hola{estado.perfil ? `, ${estado.perfil.nombre}` : ''}
-        </h1>
-        {urlPerfil && <CompartirPerfil url={urlPerfil} />}
+      <header className='bg-noa-navy text-noa-ink py-4'>
+        <div className='mx-auto max-w-6xl px-4'>
+          <p className="text-sm font-black uppercase tracking-widest text-noa-mist">Mi panel</p>
+          <h1 className="mt-1 text-title font-black uppercase text-ink">
+            Hola{estado.perfil ? `, ${estado.perfil.nombre}` : ''}
+          </h1>
+          {urlPerfil && <CompartirPerfil url={urlPerfil} />}
+        </div>
       </header>
 
       {estado.existePerfil && estado.promoReservada && (

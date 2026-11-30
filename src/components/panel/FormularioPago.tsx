@@ -204,7 +204,7 @@ export function FormularioPago({
 
         <div className="mt-6">
           <Button
-            variante="oscuro"
+            variante="primary"
             disabled={!puedePagar}
             cargando={pendiente}
             textoCargando={esPromo ? 'Activando…' : 'Abriendo el pago…'}

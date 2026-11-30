@@ -83,7 +83,7 @@ export default async function PaginaRiesgos({
                     <input type="hidden" name="signalId" value={senal.id} />
                     <input type="hidden" name="ruta" value={ruta} />
                     <input name="resolucion" className="campo w-64" placeholder="Cómo se resolvió" required />
-                    <button className="btn-oscuro px-3 py-2 text-sm" type="submit">
+                    <button className="btn-primario px-3 py-2 text-sm" type="submit">
                       Resolver
                     </button>
                   </form>
@@ -115,7 +115,7 @@ export default async function PaginaRiesgos({
           </select>
           <input name="valor" className="campo" placeholder="Email, WhatsApp o CUIT" required />
           <input name="motivo" className="campo" placeholder="Motivo" required />
-          <button className="btn-oscuro" type="submit">
+          <button className="btn-primario" type="submit">
             Bloquear
           </button>
         </form>
@@ -146,7 +146,7 @@ export default async function PaginaRiesgos({
                   <input type="hidden" name="tipo" value={bloqueo.type} />
                   <input type="hidden" name="ruta" value={ruta} />
                   <input name="valor" className="campo w-56" placeholder="Dato original" required />
-                  <button className="btn-linea px-3 py-1 text-sm" type="submit">
+                  <button className="btn-secundario px-3 py-1 text-sm" type="submit">
                     Desbloquear
                   </button>
                 </form>

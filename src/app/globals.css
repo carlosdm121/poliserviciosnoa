@@ -12,9 +12,12 @@
   --color-white: #ffffff;
   --color-surface: #f8fafc;
   --color-line: #e2e8f0;
+  --color-line-card: #dce8fb;
+  --color-line-field: #d6e3f8;
   --color-muted: #64748b;
   --color-blue: #0a84ff;
   --color-blue-rgb: 10 132 255;
+  --color-accent-ink: #04122e;
   --color-whatsapp: #25d366;
 }
 
@@ -39,9 +42,9 @@
 }
 
 @layer components {
-  /* BOTONES — pill, 48px de alto y un solo azul de acción. */
+  /* BOTONES — pill de 48px, un solo azul de acción y anillo de foco visible. */
   .btn {
-    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-line bg-paper px-6 py-3 text-sm font-bold text-ink shadow-card sm:text-base;
+    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border-[1.5px] border-transparent px-6 py-3 text-sm font-semibold text-ink;
     transition:
       background-color 180ms ease-out,
       color 180ms ease-out,
@@ -49,43 +52,52 @@
       box-shadow 180ms ease-out,
       transform 180ms ease-out;
   }
-  .btn:hover {
-    @apply bg-surface shadow-sm;
-    border-color: var(--color-muted);
+  .btn:disabled,
+  .btn[aria-busy='true'] {
+    @apply pointer-events-none opacity-50;
+  }
+  .btn:focus-visible {
+    @apply outline-none ring-2 ring-noa-blue/40 ring-offset-2;
   }
   .btn:active {
     transform: scale(0.98);
-    box-shadow: none;
-  }
-  .btn-whatsapp {
-    @apply btn border-transparent bg-whatsapp text-whatsapp-contrast shadow-none;
-  }
-  .btn-whatsapp:hover {
-    @apply border-transparent bg-whatsapp-dark;
-  }
-  .btn-oscuro {
-    @apply btn border-transparent bg-ink text-paper shadow-none;
-  }
-  .btn-oscuro:hover {
-    @apply border-transparent bg-noa-blue text-white;
   }
   .btn-primario {
-    @apply btn border-transparent bg-noa-blue text-white shadow-none;
+    @apply btn border-transparent bg-noa-blue text-white;
   }
   .btn-primario:hover {
     @apply border-transparent bg-noa-deep text-white;
   }
+  .btn-secundario {
+    @apply btn border-noa-blue bg-transparent text-noa-blue;
+  }
+  .btn-secundario:hover {
+    @apply bg-noa-blue/5 text-noa-deep;
+  }
+  .btn-ghost {
+    @apply btn border-transparent bg-transparent text-ink;
+  }
+  .btn-ghost:hover {
+    @apply bg-surface text-noa-blue;
+  }
   .btn-acento {
-    @apply btn border-transparent bg-noa-cyan text-noa-void shadow-none;
+    @apply btn border-transparent bg-noa-cyan text-accent-ink;
   }
   .btn-acento:hover {
-    @apply border-transparent bg-paper text-ink;
+    @apply bg-noa-cyan/90 text-accent-ink;
+  }
+  .btn-whatsapp {
+    @apply btn border-transparent bg-whatsapp text-whatsapp-contrast;
+  }
+  .btn-whatsapp:hover {
+    @apply border-transparent bg-whatsapp-dark;
+  }
+  /* Alias de la etapa anterior: se mantienen hasta terminar el barrido. */
+  .btn-oscuro {
+    @apply btn-primario;
   }
   .btn-linea {
-    @apply btn border-line bg-transparent text-ink shadow-none;
-  }
-  .btn-linea:hover {
-    @apply border-noa-blue/40 bg-noa-blue/5 text-noa-blue;
+    @apply btn-secundario;
   }
 
   /* NAV */
@@ -110,7 +122,7 @@
 
   /* ETIQUETAS / CHIPS / BADGES */
   .etiqueta {
-    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold text-ink;
+    @apply inline-flex items-center gap-1.5 rounded-full border border-line-field bg-surface px-3 py-1 text-xs font-semibold text-ink;
     transition:
       background-color 150ms ease,
       border-color 150ms ease;
@@ -125,24 +137,27 @@
     @apply h-3.5 w-3.5 shrink-0 text-noa-blue;
   }
 
-  /* CAMPOS */
+  /* CAMPOS — 52px de alto, 16px de texto y foco azul. */
   .campo {
-    @apply min-h-[48px] w-full rounded-xl border border-line bg-paper px-4 py-3 text-base text-ink placeholder:text-muted/70;
+    @apply min-h-[52px] w-full rounded-2xl border-[1.5px] border-line-field bg-paper px-4 py-3 text-base text-ink placeholder:text-muted/70;
     transition:
       border-color 150ms ease,
       box-shadow 150ms ease,
       background-color 150ms ease;
   }
   .campo:hover {
-    border-color: var(--color-muted);
+    border-color: var(--color-blue);
   }
   .campo:focus {
     border-color: var(--color-blue);
     box-shadow: 0 0 0 3px rgb(var(--color-blue-rgb) / 0.25);
     outline: none;
   }
+  .campo:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
   .campo-error {
-    @apply rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-base text-red-900;
+    @apply rounded-2xl border-[1.5px] border-red-300 bg-red-50 px-4 py-3 text-base text-red-900;
     transition:
       border-color 150ms ease,
       box-shadow 150ms ease;
@@ -161,14 +176,7 @@
 
   /* TARJETAS */
   .tarjeta {
-    @apply rounded-2xl border border-line bg-paper shadow-card;
-    transition:
-      box-shadow 200ms ease-out,
-      border-color 200ms ease-out,
-      transform 200ms ease-out;
-  }
-  .tarjeta:hover {
-    @apply border-noa-blue/25 shadow-suave;
+    @apply rounded-card border border-line-card bg-paper shadow-suave;
   }
 
   /* ERRORES / ÉXITO / PROGRESO */
@@ -214,8 +222,14 @@
   }
   .seccion-busqueda .grupos-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
     gap: 0.75rem;
+  }
+  @media (min-width: 640px) {
+    .seccion-busqueda .grupos-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
   @media (min-width: 768px) {
     .seccion-busqueda .grupos-grid {
@@ -227,14 +241,17 @@
       gap: 1.25rem;
     }
   }
+  .seccion-busqueda summary::-webkit-details-marker {
+    display: none;
+  }
   .seccion-busqueda .grupo-card {
-    @apply rounded-2xl border border-line bg-paper p-3.5 shadow-card sm:p-5;
+    @apply rounded-card border border-line-card bg-paper p-3.5 shadow-suave sm:p-5;
     transition:
       box-shadow 200ms ease-out,
       border-color 200ms ease-out;
   }
   .seccion-busqueda .grupo-card:hover {
-    @apply border-noa-blue/30 shadow-suave;
+    @apply border-noa-blue/30;
   }
   .seccion-busqueda .grupo-titulo {
     display: flex;

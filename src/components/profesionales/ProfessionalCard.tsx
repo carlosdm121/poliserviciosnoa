@@ -1,9 +1,11 @@
 import type { Province, ProfileType, TeamSize } from '@prisma/client'
 import { Check, MapPin } from 'lucide-react'
 import Image from 'next/image'
-import Link from 'next/link'
 
 import { BotonCorazon } from '@/components/votos/BotonCorazon'
+import { Badge } from '@/components/ui/Badge'
+import { ButtonLink, clasesBoton } from '@/components/ui/Button'
+import { Card } from '@/components/ui/Card'
 import { EQUIPOS, PROVINCIAS } from '@/lib/constantes'
 import type { MotivoNoVotable } from '@/services/votos'
 
@@ -85,9 +87,10 @@ export function ProfessionalCard({ profile, logueado, voto }: Props): React.Reac
   }
 
   return (
-    <article
+    <Card
+      as="article"
       aria-labelledby={`perfil-${profile.slug}-titulo`}
-      className="tarjeta flex h-full flex-col overflow-hidden hover:border-noa-blue"
+      className="flex h-full flex-col overflow-hidden hover:border-noa-blue"
     >
       {profile.image ? (
         <div className="relative aspect-[4/3] w-full border-b border-line bg-surface">
@@ -112,14 +115,14 @@ export function ProfessionalCard({ profile, logueado, voto }: Props): React.Reac
 
       <div className="flex flex-1 flex-col gap-3 p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="insignia-verificada">
+          <Badge tono="azul">
             <Check className="check-icon" aria-hidden="true" />
             WhatsApp verificado
-          </span>
+          </Badge>
           {esEmpresa && profile.companyVerified && (
-            <span className="insignia-verificada">Empresa verificada</span>
+            <Badge tono="azul">Empresa verificada</Badge>
           )}
-          {matricula && <span className="insignia-verificada">Matrícula informada</span>}
+          {matricula && <Badge tono="azul">Matrícula informada</Badge>}
         </div>
 
         <div className="flex items-start gap-3">
@@ -150,10 +153,8 @@ export function ProfessionalCard({ profile, logueado, voto }: Props): React.Reac
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <span className="etiqueta">{profile.primaryCategory}</span>
-          {profile.secondaryCategory && (
-            <span className="etiqueta">{profile.secondaryCategory}</span>
-          )}
+          <Badge>{profile.primaryCategory}</Badge>
+          {profile.secondaryCategory && <Badge>{profile.secondaryCategory}</Badge>}
         </div>
 
         {ubicacion && (
@@ -188,14 +189,14 @@ export function ProfessionalCard({ profile, logueado, voto }: Props): React.Reac
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`Contactar a ${nombre} por WhatsApp`}
-              className="btn-whatsapp w-full"
+              className={clasesBoton('whatsapp', 'w-full')}
             >
               WhatsApp
             </a>
 
-            <Link href={`/${profile.slug}`} className="btn-linea w-full">
+            <ButtonLink href={`/${profile.slug}`} variante="secondary" className="w-full">
               Ver perfil
-            </Link>
+            </ButtonLink>
           </div>
 
           {!logueado && (
@@ -205,6 +206,6 @@ export function ProfessionalCard({ profile, logueado, voto }: Props): React.Reac
           )}
         </div>
       </div>
-    </article>
+    </Card>
   )
 }

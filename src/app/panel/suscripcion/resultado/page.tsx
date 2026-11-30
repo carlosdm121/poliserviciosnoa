@@ -1,8 +1,7 @@
 import { SubscriptionStatus } from '@prisma/client'
 import type { Metadata } from 'next'
 import { getServerSession } from 'next-auth'
-import Link from 'next/link'
-
+import { ButtonLink, clasesBoton } from '@/components/ui/Button'
 import { authOptions } from '@/lib/auth'
 import { WHATSAPP_PUBLICO, enlaceComprobantePago } from '@/lib/constantes'
 import { formatArs } from '@/lib/dinero'
@@ -45,8 +44,8 @@ export default async function PaginaResultado(): Promise<React.ReactElement> {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
-      <header className="border-b-[3px] border-ink pb-6">
-        <h1 className="text-title font-black uppercase">Casi listo</h1>
+      <header className="border-b-[3px] border-noa-blue pb-6">
+        <h1 className="text-title font-extrabold text-ink">Casi listo</h1>
       </header>
 
       <div className="grid gap-8 lg:grid-cols-[240px_1fr]">
@@ -57,7 +56,7 @@ export default async function PaginaResultado(): Promise<React.ReactElement> {
             {activa ? (
               <>
                 <p className="etiqueta">Pago confirmado</p>
-                <h2 className="mt-4 text-2xl font-black uppercase">Ya sos parte</h2>
+                <h2 className="mt-4 text-2xl font-extrabold text-ink">Ya sos parte</h2>
                 <p className="mt-3 max-w-prose leading-relaxed">
                   Tu pago entró y tu suscripción está activa a {formatArs(suscripcion.planAmount)} por
                   mes. Te mandamos el detalle por email y vas a recibir un aviso antes de cada
@@ -73,7 +72,7 @@ export default async function PaginaResultado(): Promise<React.ReactElement> {
                   paso, que siempre es el mismo: volver al botón de pagar.
                 */}
                 <p className="etiqueta">Confirmando el pago</p>
-                <h2 className="mt-4 text-2xl font-black uppercase">Estamos verificando</h2>
+                <h2 className="mt-4 text-2xl font-extrabold text-ink">Estamos verificando</h2>
                 <p className="mt-3 max-w-prose leading-relaxed">
                   Mercado Pago nos está avisando del pago. Tarda unos segundos: la confirmación llega
                   sola y no hace falta que hagas nada. Si ya te descontaron y en un minuto tu perfil
@@ -83,15 +82,15 @@ export default async function PaginaResultado(): Promise<React.ReactElement> {
             )}
 
             <div className="mt-8">
-              <Link href="/panel/suscripcion" className="btn-oscuro">
+              <ButtonLink href="/panel/suscripcion" variante="primary">
                 Ir a mi suscripción
-              </Link>
+              </ButtonLink>
             </div>
           </div>
 
-          <div className="tarjeta border-[3px] border-ink p-6">
+          <div className="tarjeta p-6">
             <p className="etiqueta">Obligatorio</p>
-            <h2 className="mt-3 text-xl font-black uppercase">Enviá el comprobante de pago</h2>
+            <h2 className="mt-3 text-xl font-extrabold text-ink">Enviá el comprobante de pago</h2>
             <p className="mt-3 max-w-prose leading-relaxed">
               Mandanos el comprobante al WhatsApp{' '}
               <a
@@ -109,7 +108,7 @@ export default async function PaginaResultado(): Promise<React.ReactElement> {
               href={enlaceComprobantePago()}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-oscuro mt-6 inline-block"
+              className={clasesBoton('primary', 'mt-6 inline-block')}
             >
               Enviar comprobante por WhatsApp
             </a>

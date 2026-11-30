@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { getServerSession } from 'next-auth'
-import Link from 'next/link'
 
+import { ButtonLink, clasesBoton } from '@/components/ui/Button'
 import { FormularioArrepentimiento } from '@/components/baja/FormularioArrepentimiento'
 import { authOptions } from '@/lib/auth'
 import { DIAS_ARREPENTIMIENTO } from '@/lib/cancelaciones'
@@ -9,6 +9,7 @@ import { formatArs } from '@/lib/dinero'
 import { env } from '@/lib/env'
 import { prisma } from '@/lib/prisma'
 import { evaluarArrepentimiento } from '@/services/cancelaciones'
+import { Card } from '@/components/ui/Card'
 
 export const metadata: Metadata = {
   title: 'Botón de arrepentimiento',
@@ -50,36 +51,35 @@ export default async function PaginaArrepentimiento(): Promise<React.ReactElemen
   const evaluacion = perfil ? await evaluarArrepentimiento(perfil.id) : null
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12">
-      <header className="border-b-[3px] border-ink pb-6">
-        <p className="text-sm font-bold uppercase text-muted">Ley 24.240 · Resolución 424/2020</p>
-        <h1 className="mt-2 text-title font-black uppercase">Botón de arrepentimiento</h1>
-        <p className="mt-3 max-w-prose text-lg leading-relaxed">
-          Si contrataste la suscripción hace menos de {DIAS_ARREPENTIMIENTO} días corridos, podés
-          revocarla sin explicar el motivo. Te devolvemos el total, despublicamos tu perfil y
-          anulamos el comprobante fiscal.
-        </p>
-      </header>
+    <div className="mx-auto max-w-[760px] px-4 py-8">
+      <nav className="bg-[linear-gradient(180deg,#050B1A,#0A1F4D)] py-3 mb-8">
+  <div className="mx-auto max-w-6xl px-4">
+    <p className="text-sm font-bold uppercase text-noa-mist">Ley 24.240 · Resolución 424/2020</p>
+    <h1 className="text-2xl font-extrabold text-white">Botón de arrepentimiento</h1>
+  </div>
+</nav>
 
-      <div className="mt-8 space-y-6">
+      <Card className="p-6 sm:p-8">
+        <div className="mt-8 space-y-6">
         {!sesion && (
           <>
             <div className="tarjeta p-6">
-              <p className="font-black uppercase">Para revocar necesitamos identificarte</p>
+              <p className="font-extrabold text-ink">Para revocar necesitamos identificarte</p>
               <p className="mt-3 leading-relaxed">
                 Entrá con tu cuenta y la página te dice si el plazo sigue abierto. Si no podés
                 entrar, escribinos y lo resolvemos igual.
               </p>
-              <Link
+              <ButtonLink
                 href="/login?callbackUrl=%2Farrepentimiento"
-                className="btn-oscuro mt-6 inline-flex items-center"
+                variante="primary"
+                className="mt-6 inline-flex items-center"
               >
                 Entrar con mi email
-              </Link>
+              </ButtonLink>
             </div>
 
             <div className="tarjeta p-6">
-              <h2 className="text-xl font-black uppercase">Qué pasa si lo hacés</h2>
+              <h2 className="text-xl font-extrabold text-ink">Qué pasa si lo hacés</h2>
               <ul className="mt-3 space-y-2 leading-relaxed">
                 <li>Devolvemos el total del último pago, por el mismo medio.</li>
                 <li>Tu perfil se despublica en el momento.</li>
@@ -92,7 +92,7 @@ export default async function PaginaArrepentimiento(): Promise<React.ReactElemen
 
         {sesion && !perfil && (
           <div className="tarjeta p-6">
-            <p className="font-black uppercase">No encontramos tu perfil</p>
+            <p className="font-extrabold text-ink">No encontramos tu perfil</p>
             <p className="mt-3 leading-relaxed">
               Tu usuario no tiene un perfil asociado. Escribinos a{' '}
               <a href={`mailto:${env.contactEmail}`} className="font-bold underline">
@@ -113,7 +113,7 @@ export default async function PaginaArrepentimiento(): Promise<React.ReactElemen
 
         {evaluacion?.ok && !evaluacion.data.elegible && (
           <div className="tarjeta p-6">
-            <p className="font-black uppercase">
+            <p className="font-extrabold text-ink">
               {evaluacion.data.tramiteExistente
                 ? 'Tu arrepentimiento ya está registrado'
                 : 'El plazo de arrepentimiento no está abierto'}
@@ -131,12 +131,16 @@ export default async function PaginaArrepentimiento(): Promise<React.ReactElemen
             )}
 
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/baja" className="btn-linea inline-flex items-center">
+              <ButtonLink href="/baja" variante="secondary" className="inline-flex items-center">
                 Dar de baja la renovación
-              </Link>
-              <Link href="/libro-de-quejas" className="btn-linea inline-flex items-center">
+              </ButtonLink>
+              <ButtonLink
+                href="/libro-de-quejas"
+                variante="secondary"
+                className="inline-flex items-center"
+              >
                 Libro de quejas
-              </Link>
+              </ButtonLink>
             </div>
           </div>
         )}
@@ -154,26 +158,31 @@ export default async function PaginaArrepentimiento(): Promise<React.ReactElemen
           )}
 
         <div className="tarjeta p-6">
-          <h2 className="text-xl font-black uppercase">Si no estás de acuerdo con la respuesta</h2>
+          <h2 className="text-xl font-extrabold text-ink">Si no estás de acuerdo con la respuesta</h2>
           <p className="mt-3 leading-relaxed">
             Podés reclamar en nuestro libro de quejas o denunciar ante la Dirección de Comercio
             Interior de Tucumán.
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
-            <Link href="/libro-de-quejas" className="btn-linea inline-flex items-center">
+            <ButtonLink
+              href="/libro-de-quejas"
+              variante="secondary"
+              className="inline-flex items-center"
+            >
               Libro de quejas
-            </Link>
+            </ButtonLink>
             <a
               href="https://defensadelconsumidortucuman.gob.ar/"
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-linea inline-flex items-center"
+              className={clasesBoton('secondary', 'inline-flex items-center')}
             >
               Defensa del Consumidor
             </a>
           </div>
         </div>
       </div>
+    </Card>
     </div>
   )
 }

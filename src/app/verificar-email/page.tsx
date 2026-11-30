@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
+import { ButtonLink } from '@/components/ui/Button'
 import {
   verificarEmailConToken,
   type EstadoVerificacion,
@@ -64,30 +65,35 @@ export default async function PaginaVerificarEmail({
 
   return (
     <div className="mx-auto max-w-lg px-4 py-12 sm:py-20">
-      <p className="text-sm font-black uppercase tracking-widest">
+      <p className="text-sm font-bold uppercase tracking-widest text-ink">
         Verificación de email
       </p>
 
-      <h1 className="mt-2 text-title font-black uppercase">{mensaje.titulo}</h1>
+      <h1 className="mt-2 text-title font-extrabold text-ink">{mensaje.titulo}</h1>
       <p className="mt-4 text-lg leading-relaxed">{mensaje.texto}</p>
 
       <div className="mt-8 flex flex-wrap gap-3">
         {verificado ? (
-          <Link href="/panel" className="btn-oscuro inline-flex items-center">
+          <ButtonLink href="/panel" variante="primary" className="inline-flex items-center">
             Ir a mi panel
-          </Link>
+          </ButtonLink>
         ) : (
-          <Link
+          <ButtonLink
             href="/reenviar-verificacion"
-            className="btn-oscuro inline-flex items-center"
+            variante="primary"
+            className="inline-flex items-center"
           >
             Pedir un enlace nuevo
-          </Link>
+          </ButtonLink>
         )}
 
-        <Link href="/soporte" className="btn-linea inline-flex items-center">
+        <ButtonLink
+          href="/soporte"
+          variante="secondary"
+          className="inline-flex items-center"
+        >
           Necesito ayuda
-        </Link>
+        </ButtonLink>
       </div>
     </div>
   )

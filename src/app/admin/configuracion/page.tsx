@@ -1,6 +1,7 @@
 import { adminGuardarConfiguracion } from '@/app/actions/admin'
 import { Aviso } from '@/components/admin/Aviso'
 import { exigirAccesoPagina } from '@/lib/admin-auth'
+import { Button } from '@/components/ui/Button'
 import { obtenerConfiguracion } from '@/services/configuracion'
 
 export const metadata = { title: 'Configuración', robots: { index: false, follow: false } }
@@ -28,7 +29,7 @@ export default async function PaginaConfiguracion({
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
-      <h1 className="text-3xl font-black uppercase tracking-tight">Configuración</h1>
+      <h1 className="text-3xl font-extrabold text-ink tracking-tight">Configuración</h1>
       <p className="mt-2 text-muted">
         Los cambios se aplican al guardar. Quedan registrados en la auditoría con el valor anterior.
       </p>
@@ -41,7 +42,7 @@ export default async function PaginaConfiguracion({
         <input type="hidden" name="ruta" value="/admin/configuracion" />
 
         <fieldset className="tarjeta p-4">
-          <legend className="px-2 font-black uppercase">Aprobación de altas</legend>
+          <legend className="px-2 font-extrabold text-ink uppercase">Aprobación de altas</legend>
           <label className="mt-2 flex items-start gap-3">
             <input
               name="aprobacionManual"
@@ -61,7 +62,7 @@ export default async function PaginaConfiguracion({
         </fieldset>
 
         <fieldset className="tarjeta p-4">
-          <legend className="px-2 font-black uppercase">Rubros</legend>
+          <legend className="px-2 font-extrabold text-ink uppercase">Rubros</legend>
           <label className="mt-2 block">
             <span className="font-bold">Mínimo de perfiles para abrir un rubro</span>
             <span className="mb-1 block text-sm text-muted">
@@ -79,7 +80,7 @@ export default async function PaginaConfiguracion({
         </fieldset>
 
         <fieldset className="tarjeta p-4">
-          <legend className="px-2 font-black uppercase">Cobranza</legend>
+          <legend className="px-2 font-extrabold text-ink uppercase">Cobranza</legend>
           <label className="mt-2 block">
             <span className="font-bold">Días de gracia después de un pago rechazado</span>
             <span className="mb-1 block text-sm text-muted">
@@ -115,9 +116,9 @@ export default async function PaginaConfiguracion({
           </label>
         </fieldset>
 
-        <button className="btn-oscuro w-full" type="submit">
+                <Button type="submit" variante="primary" className="w-full">
           Guardar configuración
-        </button>
+        </Button>
       </form>
     </div>
   )

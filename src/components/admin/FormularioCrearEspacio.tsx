@@ -171,7 +171,7 @@ Cuando entres, cambiá la clave desde "Mi cuenta" y completá fotos y descripci�
           </p>
         ) : null}
 
-        <button type="submit" disabled={pendiente} className="btn-oscuro disabled:opacity-50">
+        <button type="submit" disabled={pendiente} className="btn-primario disabled:opacity-50">
           {pendiente ? 'Creando…' : 'Crear espacio'}
         </button>
       </form>
@@ -224,7 +224,7 @@ Cuando entres, cambiá la clave desde "Mi cuenta" y completá fotos y descripci�
             </div>
           </dl>
 
-          <button type="button" onClick={copiar} className="btn-oscuro">
+          <button type="button" onClick={copiar} className="btn-primario">
             {copiado ? 'Copiado' : 'Copiar mensaje para enviar'}
           </button>
         </section>

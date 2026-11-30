@@ -8,16 +8,18 @@ import { usePathname } from 'next/navigation'
 
 import { ArrowRight, Mail, Menu, Phone, Search, X } from 'lucide-react'
 
+import { ButtonLink } from '@/components/ui/Button'
+import { IconButton, IconLink } from '@/components/ui/IconButton'
 import { cn } from '@/lib/cn'
 import { enlaceWhatsApp, NOMBRE_PAGINA } from '@/lib/constantes'
 
 /**
  * Cabecera de la marca.
  *
- * Barra de utilidad navy con el contacto directo y el aviso de alta; barra
- * principal blanca con el logo, buscador y menú circular. El CTA azul queda
- * reservado a "Publicá tu servicio". El logo es el mismo archivo de siempre:
- * este componente solo lo escala.
+ * Barra de utilidad navy con el teléfono en píldora azul y el alta de
+ * profesionales; barra principal blanca con el logo, los enlaces actuales,
+ * IconButtons redondos y borde inferior azul de 3px. El logo es el mismo
+ * archivo de siempre: este componente solo lo escala.
  */
 export function Header(): JSX.Element {
   const pathname = usePathname()
@@ -45,27 +47,31 @@ export function Header(): JSX.Element {
     return () => window.removeEventListener('keydown', tecla)
   }, [abierto, cerrarMenu])
 
-  const activo = (href: string) =>
-    pathname === href || pathname.startsWith(`${href}/`)
+  const activo = (href: string) => pathname === href || pathname.startsWith(`${href}/`)
+
+  const enlaces = [
+    { href: '/buscar', etiqueta: 'Explorar servicios' },
+    { href: '/publica-tu-servicio', etiqueta: 'Para profesionales' },
+    { href: '/ayuda', etiqueta: 'Ayuda' },
+    { href: '/soporte', etiqueta: 'Contacto' },
+  ] as const
 
   return (
     <header className="relative z-40">
-      {/* ------------------------------------------------------------------
-       * Barra de utilidad: contacto + alta de profesionales.
-       * ---------------------------------------------------------------- */}
+      {/* Barra de utilidad: contacto + alta de profesionales. */}
       <div className="bg-noa-void text-paper">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2.5">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-1.5">
           <div className="flex items-center gap-2 sm:gap-4">
             <a
               href={enlaceWhatsApp('5493813845345')}
-              className="inline-flex min-h-[36px] items-center gap-2 rounded-full border border-paper/20 px-3.5 py-1.5 text-xs font-semibold transition-colors hover:border-paper/40 hover:bg-paper/5 sm:text-sm"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-noa-blue px-4 text-xs font-semibold text-white transition-colors hover:bg-noa-deep sm:text-sm"
             >
-              <Phone className="h-3.5 w-3.5 text-noa-cyan" aria-hidden="true" />
+              <Phone className="h-3.5 w-3.5" aria-hidden="true" />
               +5493813845345
             </a>
             <a
               href="mailto:poliserviciosnoa@gmail.com"
-              className="hidden min-h-[36px] items-center gap-2 text-xs font-medium text-noa-mist transition-colors hover:text-paper sm:inline-flex sm:text-sm"
+              className="hidden min-h-[44px] items-center gap-2 text-xs font-medium text-noa-mist transition-colors hover:text-paper sm:inline-flex sm:text-sm"
             >
               <Mail className="h-3.5 w-3.5" aria-hidden="true" />
               poliserviciosnoa@gmail.com
@@ -74,13 +80,10 @@ export function Header(): JSX.Element {
 
           <Link
             href="/publica-tu-servicio"
-            className="inline-flex min-h-[36px] items-center gap-2 rounded-full border border-noa-cyan/30 bg-noa-cyan/10 px-3.5 py-1.5 text-xs font-semibold text-noa-cyan transition-colors hover:border-noa-cyan/50 hover:bg-noa-cyan/15 sm:text-sm"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-noa-cyan/40 bg-noa-cyan/10 px-4 text-xs font-semibold text-noa-cyan transition-colors hover:border-noa-cyan/60 hover:bg-noa-cyan/15 sm:text-sm"
             aria-label="Tu espacio web en nuestra página — publicá tu servicio"
           >
-            <span
-              className="h-2 w-2 rounded-full bg-noa-cyan"
-              aria-hidden="true"
-            />
+            <span className="h-2 w-2 rounded-full bg-noa-cyan" aria-hidden="true" />
             <span className="hidden sm:inline">Tu espacio web en nuestra página</span>
             <span className="sm:hidden">Tu espacio web</span>
             <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -88,11 +91,9 @@ export function Header(): JSX.Element {
         </div>
       </div>
 
-      {/* ------------------------------------------------------------------
-       * Navegación principal: barra blanca con acento azul.
-       * ---------------------------------------------------------------- */}
-      <nav className="sticky top-0 z-50 border-b border-line bg-paper/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:py-3">
+      {/* Navegación principal: barra blanca con borde inferior azul. */}
+      <nav className="sticky top-0 z-50 border-b-[3px] border-noa-blue bg-paper/95 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2">
           <Link
             href="/"
             className="flex min-h-[44px] shrink-0 items-center gap-2"
@@ -110,12 +111,7 @@ export function Header(): JSX.Element {
 
           {/* Enlaces principales: solo en pantallas grandes. */}
           <div className="hidden flex-1 items-center justify-end gap-6 lg:flex">
-            {[
-              { href: '/buscar', etiqueta: 'Explorar servicios' },
-              { href: '/publica-tu-servicio', etiqueta: 'Para profesionales' },
-              { href: '/ayuda', etiqueta: 'Ayuda' },
-              { href: '/soporte', etiqueta: 'Contacto' },
-            ].map((item) => (
+            {enlaces.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
@@ -130,70 +126,55 @@ export function Header(): JSX.Element {
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
-            <Link
-              href="/buscar"
-              className="grid h-11 w-11 place-items-center rounded-full bg-noa-blue/10 text-noa-blue transition-colors hover:bg-noa-blue hover:text-white"
-              aria-label="Buscar profesionales"
-            >
+            <IconLink href="/buscar" aria-label="Buscar profesionales">
               <Search className="h-5 w-5" aria-hidden="true" />
-            </Link>
+            </IconLink>
 
-            <Link
+            <ButtonLink
               href="/registro"
-              className="hidden min-h-[44px] items-center justify-center rounded-full bg-noa-blue px-5 text-sm font-bold text-white transition-colors hover:bg-noa-deep md:inline-flex"
+              variante="primary"
+              className="hidden px-5 md:inline-flex"
             >
               Publicá tu servicio
-            </Link>
+            </ButtonLink>
 
-            <Link
+            <ButtonLink
               href="/login"
-              className="hidden min-h-[44px] items-center justify-center px-2 text-sm font-semibold text-ink transition-colors hover:text-noa-blue md:inline-flex"
+              variante="ghost"
+              className="hidden px-3 md:inline-flex"
             >
               Entrar
-            </Link>
+            </ButtonLink>
 
-            <button
+            <IconButton
               id="boton-menu-movil"
-              type="button"
               aria-expanded={abierto}
               aria-controls="menu-movil"
+              aria-label={abierto ? 'Cerrar menú' : 'Abrir menú'}
               onClick={toggleMenu}
-              className={cn(
-                'grid h-11 w-11 place-items-center rounded-full',
-                'bg-noa-blue/10 text-noa-blue transition-colors',
-                'hover:bg-noa-blue hover:text-white',
-                'lg:hidden',
-              )}
+              className="lg:hidden"
             >
               {abierto ? (
                 <X className="h-5 w-5" aria-hidden="true" />
               ) : (
                 <Menu className="h-5 w-5" aria-hidden="true" />
               )}
-            </button>
+            </IconButton>
           </div>
         </div>
       </nav>
 
-      {/* ------------------------------------------------------------------
-       * Menú móvil: panel accesible bajo la barra de navegación.
-       * ---------------------------------------------------------------- */}
+      {/* Menú móvil: panel accesible bajo la barra de navegación. */}
       {abierto && (
         <div
           id="menu-movil"
           role="menu"
           aria-label="Menú principal"
-          className="border-t border-line bg-paper shadow-lg"
+          className="border-b border-line bg-paper shadow-suave"
         >
           <div className="mx-auto max-w-7xl space-y-4 px-4 py-4">
             <ul role="none" className="space-y-1">
-              {[
-                { href: '/buscar', etiqueta: 'Explorar servicios' },
-                { href: '/publica-tu-servicio', etiqueta: 'Para profesionales' },
-                { href: '/ayuda', etiqueta: 'Ayuda' },
-                { href: '/soporte', etiqueta: 'Contacto' },
-                { href: '/login', etiqueta: 'Entrar' },
-              ].map((item) => (
+              {[...enlaces, { href: '/login', etiqueta: 'Entrar' }].map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
@@ -211,13 +192,9 @@ export function Header(): JSX.Element {
               ))}
             </ul>
 
-            <Link
-              href="/registro"
-              onClick={cerrarMenu}
-              className="btn-primario w-full"
-            >
+            <ButtonLink href="/registro" onClick={cerrarMenu} className="w-full">
               Publicá tu servicio
-            </Link>
+            </ButtonLink>
 
             <div className="space-y-2 border-t border-line pt-4">
               <a

@@ -1,5 +1,7 @@
 import Link from 'next/link'
+import { Card } from '@/components/ui/Card'
 
+import { Button } from '@/components/ui/Button'
 import { Aviso } from '@/components/admin/Aviso'
 import { soporteCrearTicket } from '@/app/actions/soporte'
 import {
@@ -28,13 +30,15 @@ export default async function PaginaSoporte({
   const error = uno(sp.error)
 
   return (
-    <div className="mx-auto max-w-lg px-4 py-12 sm:py-20">
-      <p className="text-sm font-black uppercase tracking-widest">
-        Soporte y tickets
-      </p>
+    <div className="mx-auto max-w-[760px] px-4 py-8">
+      <nav className="bg-[linear-gradient(180deg,#050B1A,#0A1F4D)] py-3 mb-8">
+        <div className="mx-auto max-w-6xl px-4">
+          <h1 className="text-2xl font-extrabold text-white">Centro de soporte</h1>
+        </div>
+      </nav>
 
-      <h1 className="mt-2 text-title font-black uppercase">Nuevo ticket</h1>
-      <p className="mt-4 text-lg leading-relaxed">
+      <Card className="p-6 sm:p-8">
+      <p className="mt-2 text-base leading-relaxed text-ink/90">
         Abrí un ticket si tenés un problema con tu cuenta, tu pago o tu perfil.
         Te respondemos por email con el número de trámite. Si no tenés cuenta
         todavía, dejanos tu nombre y email para poder responderte.
@@ -122,18 +126,19 @@ export default async function PaginaSoporte({
           </div>
         </div>
 
-        <button className="btn-oscuro px-4 py-3 text-base font-bold uppercase" type="submit">
+        <Button variante="primary" type="submit" className="min-h-[52px] px-6">
           Abrir ticket
-        </button>
+        </Button>
       </form>
 
-      <p className="mt-10 border-t-[3px] border-ink pt-6 text-sm text-muted">
+      <p className="mt-10 border-t-[3px] border-noa-blue pt-6 text-sm text-muted">
         ¿Tenés una duda común?{' '}
         <Link href="/ayuda" className="font-bold underline">
           Mirá el centro de ayuda
         </Link>{' '}
         — tal vez ya está respondida.
       </p>
+      </Card>
     </div>
   )
 }

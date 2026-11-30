@@ -66,11 +66,13 @@ export default function EditarEspacio(): React.ReactElement {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
-      <header className="border-b-[3px] border-ink pb-6">
-        <h1 className="text-title font-black uppercase">Tu espacio</h1>
-        <p className="mt-2 text-lg leading-relaxed">
-          Personalizá cómo se ve tu página pública para los clientes.
-        </p>
+      <header className='bg-noa-navy text-noa-ink py-4'>
+        <div className='mx-auto max-w-3xl px-4'>
+          <h1 className='text-2xl font-extrabold text-ink'>Tu espacio</h1>
+          <p className='mt-2 text-lg leading-relaxed'>
+            Personalizá cómo se ve tu página pública para los clientes.
+          </p>
+        </div>
       </header>
 
       {error && (
@@ -86,7 +88,7 @@ export default function EditarEspacio(): React.ReactElement {
 
       <form onClick={() => guardar()} className="tarjeta p-8 space-y-8" style={{ cursor: 'pointer' }}>
         <div className="space-y-4">
-          <label className="block text-sm font-black uppercase">Logo</label>
+          <label className="block text-sm font-extrabold text-ink">Logo</label>
           <Input
             label="URL del logo"
             value={datos.logoUrl ?? ''}
@@ -97,7 +99,7 @@ export default function EditarEspacio(): React.ReactElement {
         </div>
 
         <div className="space-y-4">
-          <label className="block text-sm font-black uppercase">Banner</label>
+          <label className="block text-sm font-extrabold text-ink">Banner</label>
           <Input
             label="URL del banner"
             value={datos.bannerUrl ?? ''}
@@ -112,7 +114,7 @@ export default function EditarEspacio(): React.ReactElement {
           <div className="grid gap-4 md:grid-cols-2">
             {COLOR_CAMPOS.map((campo) => (
               <div key={campo} className="space-y-2">
-                <label className="block text-sm font-black uppercase">{ETIQUETAS[campo]}</label>
+                <label className="block text-sm font-extrabold text-ink">{ETIQUETAS[campo]}</label>
                 <Input
                   label={ETIQUETAS[campo]}
                   value={datos.pageColors[campo] ?? ''}
@@ -136,7 +138,7 @@ export default function EditarEspacio(): React.ReactElement {
 
         <div className="mt-8 flex gap-4">
           <Button
-            variante="oscuro"
+            variante="primary"
             cargando={cargando}
             textoCargando="Guardando…"
             onClick={(e) => {

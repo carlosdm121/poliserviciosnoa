@@ -1,3 +1,5 @@
+import { Card } from '@/components/ui/Card'
+
 export type SeccionLegal = {
   /** Título de la sección. */
   titulo: string
@@ -20,11 +22,8 @@ export type Props = {
  * Layout compartido de los documentos legales (/terminos, /privacidad,
  * /politica-de-pagos).
  *
- * Estilo brutalist/editorial (D6): bordes gruesos, sin sombras, tipografía
- * grande y negra sobre blanco. Todo el contenido es estático: no consulta la
- * base de datos, así que la página es `force-dynamic` solo por coherencia con
- * el resto del sitio y para que no intente prerenderizarse con datos que aún
- * no existen.
+ * Estilo NOA: header navy corto, título blanco, contenido en card blanca
+ * centrada (máx. 760px), texto legible 16-17px, enlaces en azul.
  */
 export function PaginaLegal({
   titulo,
@@ -33,42 +32,48 @@ export function PaginaLegal({
   puntosAbogado,
 }: Props): React.ReactElement {
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:py-12">
-      <div className="tarjeta p-6 sm:p-8 mb-10">
-        <p className="text-xs font-black uppercase tracking-widest border-[3px] border-ink bg-ink text-paper p-2 inline-block">
-          BORRADOR — revisar con abogado antes de publicar
-        </p>
-        <h1 className="mt-4 text-display font-black uppercase tracking-tight leading-none">
+    <div className="mx-auto max-w-[760px] px-4 py-8">
+      {/* Header navy corto con título */}
+      <nav className="bg-[linear-gradient(180deg,#050B1A,#0A1F4D)] py-3 mb-8">
+        <div className="mx-auto max-w-6xl px-4">
+          <h1 className="text-2xl font-extrabold text-white">{titulo}</h1>
+        </div>
+      </nav>
+
+      {/* Contenido en card blanca */}
+      <Card className="mb-8 p-6 sm:p-8">
+        <h1 className="mb-4 text-display font-extrabold tracking-tight text-ink">
           {titulo}
         </h1>
-        <p className="mt-3 text-muted text-sm">
+
+        <p className="mb-4 text-sm text-muted">
           Última actualización: {ultimaActualizacion}
         </p>
-      </div>
 
-      {secciones.map((seccion) => (
-        <section key={seccion.titulo} className="mb-10">
-          <h2 className="text-title font-black uppercase mb-3 tracking-tight">
-            {seccion.titulo}
-          </h2>
-          <div className="space-y-4 text-base leading-relaxed">
-            {seccion.parrafos.map((parrafo, i) => (
-              <p key={i}>{parrafo}</p>
+        {secciones.map((seccion) => (
+          <section key={seccion.titulo} className="mb-8">
+            <h2 className="mb-3 text-2xl font-extrabold tracking-tight text-ink">
+              {seccion.titulo}
+            </h2>
+            <div className="space-y-4 text-base leading-relaxed text-ink/90">
+              {seccion.parrafos.map((parrafo, i) => (
+                <p key={i}>{parrafo}</p>
+              ))}
+            </div>
+          </section>
+        ))}
+
+        <div className="mt-14 border-t border-line pt-8">
+          <h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-ink">
+            Para revisar con el abogado antes de publicar
+          </h3>
+          <ul className="list-disc space-y-2 pl-6 text-sm leading-relaxed text-muted">
+            {puntosAbogado.map((punto, i) => (
+              <li key={i}>{punto}</li>
             ))}
-          </div>
-        </section>
-      ))}
-
-      <div className="mt-14 pt-8 border-t-[3px] border-ink">
-        <h3 className="text-sm font-black uppercase mb-3 tracking-wide">
-          Para revisar con el abogado antes de publicar
-        </h3>
-        <ul className="space-y-2 text-sm leading-relaxed list-disc pl-6">
-          {puntosAbogado.map((punto, i) => (
-            <li key={i}>{punto}</li>
-          ))}
-        </ul>
-      </div>
+          </ul>
+        </div>
+      </Card>
     </div>
   )
 }

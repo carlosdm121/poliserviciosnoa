@@ -124,7 +124,7 @@ export function FormularioPromo({
 
         <div className="mt-6">
           <Button
-            variante="oscuro"
+            variante="primary"
             disabled={!aceptaTerminos || codigo.trim().length === 0}
             cargando={pendiente}
             textoCargando="Activando…"

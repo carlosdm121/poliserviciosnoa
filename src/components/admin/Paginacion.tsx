@@ -37,7 +37,7 @@ export function Paginacion({
   return (
     <nav
       aria-label="Paginación"
-      className="flex flex-wrap items-center justify-between gap-3 border-t-[3px] border-ink pt-4 text-sm"
+      className="flex flex-wrap items-center justify-between gap-3 border-t-[3px] border-noa-blue pt-4 text-ink"
     >
       <p className="text-muted">
         {pagina.total === 0
@@ -47,11 +47,11 @@ export function Paginacion({
 
       <div className="flex items-center gap-2">
         {pagina.pagina > 1 ? (
-          <Link className="btn-linea min-h-[40px] px-3 py-1 text-sm" href={href(pagina.pagina - 1)}>
+          <Link className="btn-secundario min-h-[40px] px-3 py-1 text-sm" href={href(pagina.pagina - 1)}>
             Anterior
           </Link>
         ) : (
-          <span className="btn-linea min-h-[40px] cursor-not-allowed px-3 py-1 text-sm opacity-40">
+          <span className="btn-secundario min-h-[40px] cursor-not-allowed px-3 py-1 text-sm opacity-40">
             Anterior
           </span>
         )}
@@ -61,11 +61,11 @@ export function Paginacion({
         </span>
 
         {pagina.pagina < pagina.totalPaginas ? (
-          <Link className="btn-linea min-h-[40px] px-3 py-1 text-sm" href={href(pagina.pagina + 1)}>
+          <Link className="btn-secundario min-h-[40px] px-3 py-1 text-sm" href={href(pagina.pagina + 1)}>
             Siguiente
           </Link>
         ) : (
-          <span className="btn-linea min-h-[40px] cursor-not-allowed px-3 py-1 text-sm opacity-40">
+          <span className="btn-secundario min-h-[40px] cursor-not-allowed px-3 py-1 text-sm opacity-40">
             Siguiente
           </span>
         )}

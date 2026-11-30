@@ -33,11 +33,11 @@ export default async function PaginaWhatsApp(): Promise<React.ReactElement> {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
-      <header className="border-b-[3px] border-ink pb-6">
-        <h1 className="text-title font-black uppercase">Verificar WhatsApp</h1>
-        <p className="mt-2 max-w-prose text-lg leading-relaxed">
-          Confirmá que el número que cargaste es tuyo. Sin esto nadie te puede contactar.
-        </p>
+      <header className='bg-noa-navy text-noa-ink py-4'>
+        <div className='mx-auto max-w-6xl px-4'>
+          <h1 className='text-2xl font-extrabold text-ink'>Verificar WhatsApp</h1>
+          <p className='mt-2 max-w-prose text-lg leading-relaxed'>Confirmá que el número que cargaste es tuyo. Sin esto nadie te puede contactar.</p>
+        </div>
       </header>
 
       <div className="grid gap-8 lg:grid-cols-[240px_1fr]">

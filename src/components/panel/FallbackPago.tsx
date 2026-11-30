@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 
 import Image from 'next/image'
 
+import { Button } from '@/components/ui/Button'
 import { WHATSAPP_PUBLICO } from '@/lib/constantes'
 
 /**
@@ -41,7 +42,7 @@ export function FallbackPago({ puedePagar }: { puedePagar: boolean }): React.Rea
 
   return (
     <div className="mt-8 tarjeta p-6 border-l-4 border-l-noa-blue">
-      <h2 className="text-xl font-black uppercase text-noa-blue">
+      <h2 className="text-xl font-extrabold text-noa-blue">
         Pago manual (link + QR)
       </h2>
 
@@ -51,14 +52,9 @@ export function FallbackPago({ puedePagar }: { puedePagar: boolean }): React.Rea
       </p>
 
       <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center">
-        <button
-          type="button"
-          onClick={abrirLink}
-          disabled={!puedePagar}
-          className="btn-oscuro min-h-[48px] text-base font-black uppercase tracking-wide disabled:cursor-not-allowed disabled:opacity-40"
-        >
+        <Button variante="primary" type="button" onClick={abrirLink} disabled={!puedePagar}>
           Pagar con link
-        </button>
+        </Button>
 
         {!puedePagar && (
           <p className="text-sm font-bold">
@@ -82,7 +78,7 @@ export function FallbackPago({ puedePagar }: { puedePagar: boolean }): React.Rea
       </div>
 
       <div className="mt-6 p-4 bg-noa-void/5 border border-noa-blue/20">
-        <h3 className="font-bold uppercase text-sm">Pasos para completar el pago manual</h3>
+        <h3 className="font-extrabold text-ink uppercase text-sm">Pasos para completar el pago manual</h3>
         <ol className="mt-3 space-y-2 text-sm leading-relaxed">
           <li className="flex gap-2">
             <span aria-hidden="true" className="font-black text-noa-blue">1.</span>

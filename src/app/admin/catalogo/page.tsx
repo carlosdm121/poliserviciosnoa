@@ -9,6 +9,7 @@ import {
 } from '@/app/actions/admin'
 import { Aviso } from '@/components/admin/Aviso'
 import { exigirAccesoPagina } from '@/lib/admin-auth'
+import { Button } from '@/components/ui/Button'
 import { listarCatalogo } from '@/services/admin-catalogo'
 
 export const metadata = { title: 'Rubros y ciudades', robots: { index: false, follow: false } }
@@ -46,7 +47,7 @@ export default async function PaginaCatalogo({
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
-      <h1 className="text-3xl font-black uppercase tracking-tight">Rubros y ciudades</h1>
+      <h1 className="text-3xl font-extrabold text-ink tracking-tight">Rubros y ciudades</h1>
       <p className="mt-2 text-muted">
         Lo que se desactiva deja de aparecer en el sitio, pero los perfiles siguen existiendo.
       </p>
@@ -56,11 +57,11 @@ export default async function PaginaCatalogo({
       </div>
 
       <section className="mt-8">
-        <h2 className="text-xl font-black uppercase">Rubros</h2>
+        <h2 className="text-xl font-extrabold text-ink">Rubros</h2>
 
         {grupos.map((grupo) => (
           <div key={grupo.id} className="mt-5">
-            <h3 className="border-b-[3px] border-ink pb-1 font-black uppercase">
+            <h3 className="border-b-[3px] border-noa-blue pb-1 font-extrabold text-ink uppercase">
               {grupo.name} <span className="text-sm font-normal text-muted">({grupo.slug})</span>
             </h3>
 
@@ -110,7 +111,7 @@ export default async function PaginaCatalogo({
                         placeholder="Matrícula"
                       />
                     </label>
-                    <button className="btn-linea px-3 py-2 text-sm" type="submit">
+                    <button className="btn-secundario px-3 py-2 text-sm" type="submit">
                       Guardar
                     </button>
                   </form>
@@ -154,7 +155,7 @@ export default async function PaginaCatalogo({
               <input name="licenseLabel" className="campo" placeholder="Matrícula profesional" />
             </label>
             <div className="flex items-end">
-              <button className="btn-oscuro w-full" type="submit">
+              <button className="btn-primario w-full" type="submit">
                 Crear rubro
               </button>
             </div>
@@ -195,7 +196,7 @@ export default async function PaginaCatalogo({
                   />
                   Activa
                 </label>
-                <button className="btn-linea px-3 py-2 text-sm" type="submit">
+                <button className="btn-secundario px-3 py-2 text-sm" type="submit">
                   Guardar
                 </button>
               </form>
@@ -225,7 +226,7 @@ export default async function PaginaCatalogo({
               <input name="name" className="campo" required />
             </label>
             <div className="flex items-end">
-              <button className="btn-oscuro" type="submit">
+              <button className="btn-primario" type="submit">
                 Crear ciudad
               </button>
             </div>
@@ -261,7 +262,7 @@ export default async function PaginaCatalogo({
               </select>
             </label>
             <div className="flex items-end">
-              <button className="btn-linea" type="submit">
+              <button className="btn-secundario" type="submit">
                 Reasignar
               </button>
             </div>

@@ -157,10 +157,10 @@ export default async function PaginaPerfiles({
         </label>
 
         <div className="flex items-end gap-2">
-          <button className="btn-oscuro flex-1" type="submit">
+          <button className="btn-primario flex-1" type="submit">
             Filtrar
           </button>
-          <Link className="btn-linea" href="/admin/perfiles">
+          <Link className="btn-secundario" href="/admin/perfiles">
             Limpiar
           </Link>
         </div>
@@ -238,11 +238,11 @@ export default async function PaginaPerfiles({
                         />
                         <div className="flex flex-wrap gap-2">
                           {fila.moderationStatus === 'SUSPENDED' || fila.moderationStatus === 'REJECTED' ? (
-                            <button name="accion" value="reactivar" className="btn-linea px-3 py-1 text-sm">
+                            <button name="accion" value="reactivar" className="btn-secundario px-3 py-1 text-sm">
                               Reactivar
                             </button>
                           ) : (
-                            <button name="accion" value="suspender" className="btn-oscuro px-3 py-1 text-sm">
+                            <button name="accion" value="suspender" className="btn-primario px-3 py-1 text-sm">
                               Suspender
                             </button>
                           )}

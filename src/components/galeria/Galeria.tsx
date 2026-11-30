@@ -318,7 +318,7 @@ export function Galeria({ imagenesIniciales }: Props): React.ReactElement {
           />
 
           <Button
-            variante='oscuro'
+            variante='primary'
             disabled={lleno}
             cargando={subiendo !== null}
             textoCargando='Subiendo...'

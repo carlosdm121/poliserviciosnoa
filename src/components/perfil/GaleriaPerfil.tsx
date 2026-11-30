@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
 
+import { IconButton } from '@/components/ui/IconButton'
 import { urlMiniatura } from '@/lib/imagen'
 
 type Imagen = { id: string; url: string; width: number; height: number }
@@ -86,7 +87,7 @@ export function GaleriaPerfil({ imagenes, nombre }: Props): React.ReactElement {
     return (
       <div
         aria-hidden="true"
-        className="flex aspect-[16/10] w-full items-center justify-center border-[3px] border-ink bg-ink text-paper"
+        className="flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-card border border-line-card bg-surface text-muted"
       >
         <span className="font-display text-7xl uppercase">{inicial}</span>
       </div>
@@ -105,7 +106,7 @@ export function GaleriaPerfil({ imagenes, nombre }: Props): React.ReactElement {
               type="button"
               onClick={() => abrir(posicion)}
               aria-label={`Ampliar foto ${posicion + 1} de ${imagenes.length}`}
-              className="relative block aspect-[4/3] w-full border-[3px] border-ink bg-ink/5"
+              className="relative block aspect-[4/3] w-full overflow-hidden rounded-2xl border border-line-card bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-noa-blue/40 focus-visible:ring-offset-2"
             >
               <Image
                 src={urlMiniatura(imagen.url, 600)}
@@ -130,20 +131,19 @@ export function GaleriaPerfil({ imagenes, nombre }: Props): React.ReactElement {
           aria-label={`Fotos de ${nombre}`}
           className="fixed inset-0 z-50 flex flex-col bg-ink text-paper"
         >
-          <div className="flex items-center justify-between gap-3 border-b-[3px] border-paper px-3 py-2">
+          <div className="flex items-center justify-between gap-3 border-b border-line bg-noa-void px-3 py-2">
             <p className="font-mono text-sm" aria-live="polite">
               {posicionActual + 1} / {imagenes.length}
             </p>
 
-            <button
+            <IconButton
               ref={cerrar}
-              type="button"
+              variante="solido"
               onClick={() => setIndice(null)}
               aria-label="Cerrar galería"
-              className="inline-flex h-11 w-11 items-center justify-center border-[3px] border-paper"
             >
-              <X aria-hidden className="h-6 w-6" />
-            </button>
+              <X aria-hidden className="h-5 w-5" />
+            </IconButton>
           </div>
 
           <div className="relative min-h-0 flex-1">
@@ -158,8 +158,8 @@ export function GaleriaPerfil({ imagenes, nombre }: Props): React.ReactElement {
 
             {imagenes.length > 1 && (
               <>
-                <button
-                  type="button"
+                <IconButton
+                  variante="solido"
                   onClick={() =>
                     setIndice((posicion) =>
                       posicion === null
@@ -168,23 +168,23 @@ export function GaleriaPerfil({ imagenes, nombre }: Props): React.ReactElement {
                     )
                   }
                   aria-label="Foto anterior"
-                  className="absolute left-2 top-1/2 inline-flex h-12 w-12 -translate-y-1/2 items-center justify-center border-[3px] border-paper bg-ink"
+                  className="absolute left-2 top-1/2 -translate-y-1/2"
                 >
-                  <ChevronLeft aria-hidden className="h-7 w-7" />
-                </button>
+                  <ChevronLeft aria-hidden className="h-5 w-5" />
+                </IconButton>
 
-                <button
-                  type="button"
+                <IconButton
+                  variante="solido"
                   onClick={() =>
                     setIndice((posicion) =>
                       posicion === null ? posicion : (posicion + 1) % imagenes.length,
                     )
                   }
                   aria-label="Foto siguiente"
-                  className="absolute right-2 top-1/2 inline-flex h-12 w-12 -translate-y-1/2 items-center justify-center border-[3px] border-paper bg-ink"
+                  className="absolute right-2 top-1/2 -translate-y-1/2"
                 >
-                  <ChevronRight aria-hidden className="h-7 w-7" />
-                </button>
+                  <ChevronRight aria-hidden className="h-5 w-5" />
+                </IconButton>
               </>
             )}
           </div>

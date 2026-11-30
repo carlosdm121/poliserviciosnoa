@@ -38,7 +38,7 @@ export function HeroSlideshow({
 
   return (
     <section
-      className="relative w-full overflow-hidden bg-noa-void"
+      className="relative w-full overflow-hidden bg-[linear-gradient(180deg,#050B1A,#0A1F4D)]"
       data-con-texto={imagen.conTexto ? 'true' : 'false'}
     >
       {/* ======================= ESTADO BANNER (hero.webp) ======================= */}
@@ -81,14 +81,14 @@ export function HeroSlideshow({
           ))}
 
           {/* Overlay navy: las fotos quedan como textura, el texto manda. */}
-          <div className="absolute inset-0 z-10 bg-noa-void/90" aria-hidden="true" />
+          <div className="absolute inset-0 z-10 bg-noa-navy/85" aria-hidden="true" />
           <div
-            className="absolute inset-0 z-10 bg-gradient-to-br from-noa-void via-noa-void/80 to-noa-blue/40"
+            className="absolute inset-0 z-10 bg-gradient-to-b from-noa-navy/40 via-noa-navy/60 to-[#0A1F4D]/85"
             aria-hidden="true"
           />
           <div className="hero-grid absolute inset-0 z-10 opacity-70" aria-hidden="true" />
           <div
-            className="absolute -right-24 top-1/3 z-10 h-80 w-80 rounded-full bg-noa-cyan/15 blur-3xl"
+            className="absolute -top-24 -right-24 z-10 h-96 w-96 rounded-full bg-noa-cyan/15 blur-3xl"
             aria-hidden="true"
           />
 

@@ -71,7 +71,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#05080F',
+  themeColor: '#0A0A0A',
   width: 'device-width',
   initialScale: 1,
   // Sin zoom bloqueado: impedirlo rompe la accesibilidad para quien necesita
@@ -98,7 +98,7 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-status-bar-style" content="black" />
         <meta name="apple-mobile-web-app-title" content="PoliserviciosNOA" />
       </head>
-      <body className={cn('flex min-h-screen flex-col')}>
+      <body className={cn('flex min-h-screen flex-col bg-surface')}>
         <ServiceWorkerRegister />
         <a
           href="#contenido"

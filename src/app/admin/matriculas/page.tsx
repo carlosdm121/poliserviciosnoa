@@ -78,7 +78,7 @@ export default async function PaginaMatriculas({
                       <input type="hidden" name="profileId" value={fila.id} />
                       <input type="hidden" name="ruta" value={ruta} />
                       <input name="nota" className="campo w-48" placeholder="Nota" />
-                      <button className="btn-oscuro px-3 py-2 text-sm" type="submit">
+                      <button className="btn-primario px-3 py-2 text-sm" type="submit">
                         Marcar revisada
                       </button>
                     </form>

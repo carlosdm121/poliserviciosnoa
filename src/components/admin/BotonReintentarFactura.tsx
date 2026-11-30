@@ -37,7 +37,7 @@ export function BotonReintentarFactura({ invoiceId }: { invoiceId: string }): Re
 
   return (
     <div className="flex flex-col items-start gap-2">
-      <Button variante="linea" cargando={pendiente} textoCargando="Emitiendo." onClick={reintentar}>
+      <Button variante="secondary" cargando={pendiente} textoCargando="Emitiendo." onClick={reintentar}>
         Reintentar
       </Button>
 

@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react'
 
+import { Button } from '@/components/ui/Button'
+
 type Props = { url: string }
 
 /**
@@ -41,19 +43,19 @@ export function CompartirPerfil({ url }: Props): React.ReactElement {
 
   return (
     <div className="mt-4 flex flex-wrap items-center gap-2">
-      <div className="flex min-w-0 flex-1 items-center gap-2 border-[3px] border-ink bg-paper px-3 py-2">
+      <div className="flex min-w-0 flex-1 items-center gap-2 rounded-2xl border-[1.5px] border-line-field bg-surface px-3 py-2">
         <span aria-hidden="true">🌐</span>
         <span className="truncate font-mono text-sm" title={url}>
           {url}
         </span>
       </div>
       <div className="flex gap-2">
-        <button type="button" onClick={copiar} className="btn-linea px-3 py-1 text-sm">
+        <Button variante="secondary" onClick={copiar} className="min-h-[44px] px-4">
           {copiado ? '¡Copiado!' : 'Copiar'}
-        </button>
-        <button type="button" onClick={compartir} className="btn-oscuro px-3 py-1 text-sm">
+        </Button>
+        <Button onClick={compartir} className="min-h-[44px] px-4">
           Compartir
-        </button>
+        </Button>
       </div>
       <span aria-live="polite" className="sr-only">
         {copiado ? 'URL copiada al portapapeles' : ''}

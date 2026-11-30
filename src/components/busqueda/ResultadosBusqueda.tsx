@@ -1,5 +1,5 @@
-import Link from 'next/link'
-
+import { ButtonLink } from '@/components/ui/Button'
+import { Card } from '@/components/ui/Card'
 import { ProfessionalCard } from '@/components/profesionales/ProfessionalCard'
 import { ProfessionalCardSkeleton } from '@/components/profesionales/ProfessionalCardSkeleton'
 import type { PerfilResultadoBusqueda } from '@/server/search'
@@ -57,16 +57,16 @@ export function ResultadosBusqueda({
 
   if (perfiles.length === 0) {
     return (
-      <div className="rounded-none border-[3px] border-ink bg-paper p-8 text-center">
-        <h2 className="text-display font-black uppercase">Sin resultados</h2>
-        <p className="mt-2 text-sm leading-relaxed">
-          No encontramos profesionales que coincidan con tu búsqueda.
-          Intentá con otro rubro o sin filtros.
+      <Card className="p-8 text-center">
+        <h2 className="text-display font-extrabold tracking-tight text-ink">Sin resultados</h2>
+        <p className="mt-2 text-sm leading-relaxed text-muted">
+          No encontramos profesionales que coincidan con tu búsqueda. Intentá con otro rubro o sin
+          filtros.
         </p>
-        <Link href="/buscar" className="btn-oscuro mt-4 inline-block">
+        <ButtonLink href="/buscar" className="mt-6">
           Ver todos los profesionales
-        </Link>
-      </div>
+        </ButtonLink>
+      </Card>
     )
   }
 
@@ -85,23 +85,23 @@ export function ResultadosBusqueda({
       {paginas > 1 && (
         <nav className="mt-8 flex items-center justify-center gap-2" aria-label="Paginación">
           {hayAnterior && (
-            <Link
+            <ButtonLink
+              variante="secondary"
               href={urlConPagina(paginaActual - 1, filtros)}
-              className="btn-linea"
             >
               ← Anterior
-            </Link>
+            </ButtonLink>
           )}
           <span className="px-4 py-2 text-sm font-bold">
             Página {paginaActual} de {paginas}
           </span>
           {haySiguiente && (
-            <Link
+            <ButtonLink
+              variante="secondary"
               href={urlConPagina(paginaActual + 1, filtros)}
-              className="btn-linea"
             >
               Siguiente →
-            </Link>
+            </ButtonLink>
           )}
         </nav>
       )}

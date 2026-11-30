@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 
 import { darDeBaja } from '@/app/actions/cancelaciones'
-import { Button } from '@/components/ui/Button'
+import { Button, ButtonLink } from '@/components/ui/Button'
 import { Textarea } from '@/components/ui/Input'
 
 /**
@@ -43,7 +43,7 @@ export function FormularioBaja({ visibleHasta }: { visibleHasta: string }): Reac
   if (tramite) {
     return (
       <div className="tarjeta p-6" role="status">
-        <p className="font-black uppercase">Baja registrada</p>
+        <p className="font-extrabold text-ink">Baja registrada</p>
         <p className="mt-3 leading-relaxed">
           No se te va a cobrar nada más. Tu perfil sigue visible hasta el{' '}
           <strong>{visibleHasta}</strong>.
@@ -55,9 +55,9 @@ export function FormularioBaja({ visibleHasta }: { visibleHasta: string }): Reac
           Te mandamos un email con esta misma información. Guardalo por si necesitás reclamar.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link href="/panel/suscripcion" className="btn-oscuro inline-flex items-center">
+          <ButtonLink href="/panel/suscripcion" variante="primary" className="inline-flex items-center">
             Volver a mi suscripción
-          </Link>
+          </ButtonLink>
         </div>
       </div>
     )
@@ -66,7 +66,7 @@ export function FormularioBaja({ visibleHasta }: { visibleHasta: string }): Reac
   if (!confirmando) {
     return (
       <div className="tarjeta p-6">
-        <p className="font-black uppercase">¿Querés dar de baja tu suscripción?</p>
+        <p className="font-extrabold text-ink">¿Querés dar de baja tu suscripción?</p>
         <ul className="mt-4 space-y-2 leading-relaxed">
           <li>No se vuelve a cobrar el mes que viene.</li>
           <li>
@@ -78,12 +78,12 @@ export function FormularioBaja({ visibleHasta }: { visibleHasta: string }): Reac
         </ul>
 
         <div className="mt-6 flex flex-wrap gap-3">
-          <Button variante="oscuro" onClick={() => setConfirmando(true)}>
+          <Button variante="primary" onClick={() => setConfirmando(true)}>
             Sí, quiero darme de baja
           </Button>
-          <Link href="/panel/suscripcion" className="btn-linea inline-flex items-center">
+          <ButtonLink href="/panel/suscripcion" variante="secondary" className="inline-flex items-center">
             No, dejar como está
-          </Link>
+          </ButtonLink>
         </div>
       </div>
     )
@@ -91,7 +91,7 @@ export function FormularioBaja({ visibleHasta }: { visibleHasta: string }): Reac
 
   return (
     <div className="tarjeta p-6">
-      <p className="font-black uppercase">Confirmá la baja</p>
+      <p className="font-extrabold text-ink">Confirmá la baja</p>
 
       <p className="mt-3 leading-relaxed">
         Tu perfil queda visible hasta el <strong>{visibleHasta}</strong> y después se despublica.
@@ -115,14 +115,14 @@ export function FormularioBaja({ visibleHasta }: { visibleHasta: string }): Reac
 
       <div className="mt-6 flex flex-wrap gap-3">
         <Button
-          variante="oscuro"
+          variante="primary"
           cargando={pendiente}
           textoCargando="Dando de baja…"
           onClick={() => arrancarTransicion(() => void confirmar())}
         >
           Confirmar baja
         </Button>
-        <Button variante="linea" onClick={() => setConfirmando(false)} disabled={pendiente}>
+        <Button variante="secondary" onClick={() => setConfirmando(false)} disabled={pendiente}>
           Volver
         </Button>
       </div>

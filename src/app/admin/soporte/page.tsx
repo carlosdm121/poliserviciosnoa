@@ -189,7 +189,7 @@ export default async function BandejaSoporte({
                       className="campo w-40 hidden"
                       defaultValue={ticket.nombre ?? ''}
                     />
-                    <button className="btn-oscuro px-3 py-2 text-sm" type="submit">
+                    <button className="btn-primario px-3 py-2 text-sm" type="submit">
                       Responder
                     </button>
                   </form>
@@ -208,7 +208,7 @@ export default async function BandejaSoporte({
                         </option>
                       ))}
                     </select>
-                    <button className="btn-oscuro px-3 py-2 text-sm" type="submit">
+                    <button className="btn-primario px-3 py-2 text-sm" type="submit">
                       Asignar
                     </button>
                   </form>
@@ -233,7 +233,7 @@ export default async function BandejaSoporte({
                       )}
                     </select>
                     <input name="motivo" className="campo w-44 hidden" defaultValue="" />
-                    <button className="btn-oscuro px-3 py-2 text-sm" type="submit">
+                    <button className="btn-primario px-3 py-2 text-sm" type="submit">
                       Estado
                     </button>
                   </form>
@@ -251,7 +251,7 @@ export default async function BandejaSoporte({
                         placeholder="Motivo del cierre"
                         required
                       />
-                      <button className="btn-oscuro px-3 py-2 text-sm" type="submit">
+                      <button className="btn-primario px-3 py-2 text-sm" type="submit">
                         Cerrar
                       </button>
                     </form>

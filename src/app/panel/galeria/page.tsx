@@ -55,6 +55,12 @@ export default async function PaginaGaleria(): Promise<React.ReactElement> {
 
   return (
     <div className='mx-auto max-w-6xl px-4 py-8'>
+      <header className='bg-noa-navy text-noa-ink py-4 border-b-0'>
+        <div className='mx-auto max-w-6xl px-4'>
+          <h1 className='text-2xl font-extrabold text-white'>Mis fotos</h1>
+        </div>
+      </header>
+
       <div className='grid gap-8 lg:grid-cols-[240px_1fr]'>
         <PanelNavbar />
 

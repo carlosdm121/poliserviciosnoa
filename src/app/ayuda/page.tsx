@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { Card } from '@/components/ui/Card'
 
 export const metadata = {
   title: 'Centro de ayuda',
@@ -99,9 +100,15 @@ export default async function CentroAyuda({
   const resultados = filtrar(q)
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8">
-      <h1 className="text-4xl font-black uppercase tracking-tight">Centro de ayuda</h1>
-      <p className="mt-2 text-muted">
+    <div className="mx-auto max-w-[760px] px-4 py-8">
+      <nav className="bg-[linear-gradient(180deg,#050B1A,#0A1F4D)] py-3 mb-8">
+        <div className="mx-auto max-w-6xl px-4">
+          <h1 className="text-2xl font-extrabold text-white">Centro de ayuda</h1>
+        </div>
+      </nav>
+
+      <Card className="p-6 sm:p-8">
+      <p className="mt-2 text-base leading-relaxed text-ink/90">
         Preguntas frecuentes para clientes y profesionales. Si no encontrás lo
         que buscás, abrí un <Link href="/soporte">ticket de soporte</Link>.
       </p>
@@ -136,6 +143,7 @@ export default async function CentroAyuda({
           <li className="tarjeta p-6 text-muted">Seleccioná un tema o buscá arriba.</li>
         )}
       </ul>
+      </Card>
     </div>
   )
 }

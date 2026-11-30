@@ -71,8 +71,7 @@ export function FormularioLogin(): React.ReactElement {
   }
 
   return (
-    <form method="post" onSubmit={manejarEnvio} noValidate className="space-y-6">
-      {registroOk && (
+    <form method="post" onSubmit={manejarEnvio} noValidate className="space-y-6">      {registroOk && (
         <p role="status" className="exito">
           Cuenta creada. Ya podés entrar con tu contraseña.
         </p>
@@ -102,7 +101,7 @@ export function FormularioLogin(): React.ReactElement {
 
       <Button
         type="submit"
-        variante="oscuro"
+        variante="primary"
         cargando={estaProcesando}
         textoCargando="Entrando..."
         className="w-full"
@@ -110,7 +109,7 @@ export function FormularioLogin(): React.ReactElement {
         Entrar
       </Button>
 
-      <div className="space-y-2 border-t-[3px] border-ink pt-6 text-sm">
+      <div className="space-y-2 border-t border-line pt-6 text-sm">
         <p>
           ¿Problemas para entrar?{' '}
           <Link href="/soporte" className="font-bold underline">

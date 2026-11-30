@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { getServerSession } from 'next-auth'
-import Link from 'next/link'
 
+import { ButtonLink } from '@/components/ui/Button'
 import { authOptions } from '@/lib/auth'
 
 export const metadata: Metadata = {
@@ -33,7 +33,7 @@ export default async function PaginaNoAutorizado(): Promise<React.ReactElement> 
     <div className="mx-auto max-w-lg px-4 py-20 text-center">
       <p className="text-6xl font-black leading-none">403</p>
 
-      <h1 className="mt-4 text-title font-black uppercase">No tenés acceso acá</h1>
+      <h1 className="mt-4 text-title font-extrabold text-ink">No tenés acceso acá</h1>
 
       <p className="mt-4 text-lg leading-relaxed">
         {esAdmin
@@ -42,12 +42,12 @@ export default async function PaginaNoAutorizado(): Promise<React.ReactElement> 
       </p>
 
       <div className="mt-8 flex flex-wrap justify-center gap-3">
-        <Link href={destino} className="btn-oscuro">
+        <ButtonLink href={destino} variante="primary">
           {etiqueta}
-        </Link>
-        <Link href="/" className="btn-linea">
+        </ButtonLink>
+        <ButtonLink href="/" variante="secondary">
           Volver al inicio
-        </Link>
+        </ButtonLink>
       </div>
     </div>
   )

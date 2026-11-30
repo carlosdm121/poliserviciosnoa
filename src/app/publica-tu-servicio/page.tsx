@@ -1,6 +1,8 @@
-import Link from 'next/link'
 import type { Metadata } from 'next'
 
+import { ButtonLink } from '@/components/ui/Button'
+import { Card } from '@/components/ui/Card'
+import { SectionTitle } from '@/components/ui/SectionTitle'
 import { enlaceWhatsApp, NOMBRE_PAGINA } from '@/lib/constantes'
 import { getCurrentPlan } from '@/services/planes'
 
@@ -65,36 +67,31 @@ export default async function PaginaPublicaTuServicio(): Promise<React.ReactElem
       {/* ------------------------------------------------------------------
        * Hero: el profesional es el protagonista, no un título centrado.
        * ---------------------------------------------------------------- */}
-      <section className="border-b-[3px] border-ink">
-        <div className="mx-auto max-w-6xl px-4 py-12 sm:py-24">
-          <p className="text-sm font-black uppercase tracking-widest">
-            Para profesionales y oficios
-          </p>
+      <section className="bg-[linear-gradient(180deg,#050B1A,#0A1F4D)]">
+        <div className="mx-auto max-w-6xl px-4 py-12 sm:py-20">
+          <SectionTitle
+            etiqueta="Para profesionales y oficios"
+            titulo={
+              <>
+                Tu servicio,<br />
+                visible en tu zona.<br />
+                <span className="whitespace-nowrap">Sin comisiones.</span>
+              </>
+            }
+            como="h1"
+            classNameTitulo="text-white"
+          />
 
-          <h1 className="mt-4 max-w-4xl text-display font-black uppercase tracking-tight">
-            Tu servicio,<br />
-            visible en tu zona.<br />
-            <span className="whitespace-nowrap">Sin comisiones.</span>
-          </h1>
-
-          <p className="mt-6 max-w-prose text-lg leading-relaxed">
+          <p className="mt-6 max-w-2xl text-2xl md:text-3xl leading-relaxed text-[#C7D6F2]">
             Publicá tu perfil, recibí consultas directo por WhatsApp y crecí
             sin intermediarios que se lleven un porcentaje de cada cobro.
           </p>
 
-          <div className="mt-10 grid gap-4 sm:grid-cols-2">
-            <Link
-              href="/registro"
-              className="btn border-paper bg-paper text-ink hover:bg-ink hover:text-paper"
-            >
-              Empezar gratis
-            </Link>
-            <Link
-              href="/buscar"
-              className="btn border-paper bg-transparent text-ink hover:bg-paper hover:text-paper"
-            >
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 sm:max-w-xl">
+            <ButtonLink href="/registro">Empezar gratis</ButtonLink>
+            <ButtonLink href="/buscar" variante="secondary">
               Ver quiénes ya están
-            </Link>
+            </ButtonLink>
           </div>
         </div>
       </section>
@@ -103,9 +100,9 @@ export default async function PaginaPublicaTuServicio(): Promise<React.ReactElem
        * Propuesta de valor: qué gana el profesional.
        * ---------------------------------------------------------------- */}
       <section className="mx-auto max-w-6xl px-4 py-16">
-        <h2 className="text-title font-black uppercase">Qué tenés al publicar</h2>
+        <SectionTitle etiqueta="Beneficios" titulo="Qué tenés al publicar" />
 
-        <ul className="mt-10 grid gap-8 sm:grid-cols-3">
+        <ul className="mt-10 grid gap-6 sm:grid-cols-3">
           {[
             {
               titulo: 'Contactos directos por WhatsApp',
@@ -126,10 +123,10 @@ export default async function PaginaPublicaTuServicio(): Promise<React.ReactElem
                 'ni fotos. Eso genera confianza para quien te contrata.',
             },
           ].map((item, i) => (
-            <li key={i} className="border-[3px] border-ink p-5 sm:p-8">
-              <p className="font-black">{item.titulo}</p>
-              <p className="mt-3 text-muted leading-relaxed">{item.texto}</p>
-            </li>
+            <Card as="li" key={i} className="rounded-2xl border border-line bg-white p-5 sm:p-8 shadow-sm">
+              <p className="text-card font-bold text-ink">{item.titulo}</p>
+              <p className="mt-3 leading-relaxed text-muted">{item.texto}</p>
+            </Card>
           ))}
         </ul>
       </section>
@@ -137,12 +134,12 @@ export default async function PaginaPublicaTuServicio(): Promise<React.ReactElem
       {/* ------------------------------------------------------------------
        * Precio: leído de la base.
        * ---------------------------------------------------------------- */}
-      <section className="border-t-[3px] border-b-[3px] border-ink bg-ink text-paper py-16">
-        <div className="mx-auto max-w-6xl px-4">
-          <h2 className="text-title font-black uppercase">Cuánto cuesta</h2>
+      <section className="mx-auto max-w-6xl px-4 py-16">
+        <Card className="bg-gradient-to-br from-noa-navy to-noa-blue rounded-2xl border border-line shadow-md p-8 text-white">
+          <h2 className="text-title font-extrabold tracking-tight">Cuánto cuesta</h2>
 
-          <div className="mt-8 flex flex-col items-start gap-6 sm:flex-row sm:items-center">
-            <span className="text-6xl font-black tabular-nums">
+          <div className="mt-8 flex flex-col items-start gap-6 sm:flex-row sm:items-end">
+            <span className="text-6xl font-extrabold tabular-nums">
               {plan ? formatArsConMes(plan.monto) : 'Consultá precio'}
             </span>
             <span className="text-sm opacity-90">por mes</span>
@@ -159,8 +156,8 @@ export default async function PaginaPublicaTuServicio(): Promise<React.ReactElem
           </p>
 
           {plan && (
-            <div className="mt-10 border-t-[3px] border-paper/30 pt-8">
-              <p className="text-sm font-bold uppercase tracking-widest mb-3">
+            <div className="mt-10 border-t border-paper/20 pt-8">
+              <p className="mb-3 text-sm font-bold uppercase tracking-widest text-noa-cyan">
                 Promoción de lanzamiento
               </p>
               <p className="text-sm leading-relaxed opacity-90">
@@ -173,20 +170,20 @@ export default async function PaginaPublicaTuServicio(): Promise<React.ReactElem
                 href={enlaceWhatsApp(WHATSAPP_PROMO)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-4 inline-block font-black underline underline-offset-4"
+                className="mt-4 inline-block font-bold text-noa-cyan underline underline-offset-4 hover:text-paper"
               >
                 Pedir mi código
               </a>
             </div>
           )}
-        </div>
+        </Card>
       </section>
 
       {/* ------------------------------------------------------------------
        * Cómo funciona: 4 pasos.
        * ---------------------------------------------------------------- */}
       <section className="mx-auto max-w-6xl px-4 py-16">
-        <h2 className="text-title font-black uppercase">Cómo se hace</h2>
+        <SectionTitle etiqueta="En 4 pasos" titulo="Cómo se hace" />
 
         <ol className="mt-12 space-y-10">
           {[
@@ -219,13 +216,13 @@ export default async function PaginaPublicaTuServicio(): Promise<React.ReactElem
                 'búsquedas de tu zona y rubro.',
             },
           ].map((paso, i) => (
-            <li key={i} className="flex flex-col sm:flex-row items-start gap-6">
-              <span className="flex-none min-w-[3rem] h-[3rem] border-[3px] border-ink bg-paper items-center justify-center text-3xl font-black uppercase">
+            <li key={i} className="flex flex-col items-start gap-6 sm:flex-row">
+              <span className="grid h-12 w-12 flex-none place-items-center rounded-full bg-noa-blue text-xl font-bold text-white">
                 {paso.paso}
               </span>
               <div>
-                <p className="font-black">{paso.titulo}</p>
-                <p className="mt-2 text-muted leading-relaxed">{paso.texto}</p>
+                <p className="text-card font-bold text-ink">{paso.titulo}</p>
+                <p className="mt-2 leading-relaxed text-muted">{paso.texto}</p>
               </div>
             </li>
           ))}
@@ -236,43 +233,43 @@ export default async function PaginaPublicaTuServicio(): Promise<React.ReactElem
        * Preguntas frecuentes.
        * ---------------------------------------------------------------- */}
       <section className="mx-auto max-w-6xl px-4 py-16">
-        <h2 className="text-title font-black uppercase">Preguntas frecuentes</h2>
+        <SectionTitle etiqueta="Dudas" titulo="Preguntas frecuentes" />
 
-        <dl className="mt-10 divide-y divide-ink/30 border-y-[3px] border-ink space-y-6">
-          <div>
-            <dt className="font-black">¿Qué significa «WhatsApp verificado»?</dt>
-            <dd className="mt-2 text-muted leading-relaxed">
+        <dl className="mt-10 space-y-6 divide-y divide-line border-y border-line-card">
+          <div className="pt-6 first:pt-0">
+            <dt className="font-bold text-ink">¿Qué significa «WhatsApp verificado»?</dt>
+            <dd className="mt-2 leading-relaxed text-muted">
               Significa que confirmaste que el número de WhatsApp es tuyo. La
               plataforma te envía un código y lo escribís desde ese mismo
               número. No pedimos DNI, fotos ni reconocimiento facial: lo que se
               verifica es la titularidad del número, no la identidad civil.
             </dd>
           </div>
-          <div>
-            <dt className="font-black">¿Cuánto cuesta publicar?</dt>
-            <dd className="mt-2 text-muted leading-relaxed">
+          <div className="pt-6">
+            <dt className="font-bold text-ink">¿Cuánto cuesta publicar?</dt>
+            <dd className="mt-2 leading-relaxed text-muted">
               Una suscripción mensual que se paga por Mercado Pago. El monto lo
               define la plataforma y se puede cambiar con aviso previo.{' '}
               {plan ? `Hoy es ${formatArsConMes(plan.monto)}/mes.` : ''}
             </dd>
           </div>
-          <div>
-            <dt className="font-black">¿Puedo cancelar cuando quiera?</dt>
-            <dd className="mt-2 text-muted leading-relaxed">
+          <div className="pt-6">
+            <dt className="font-bold text-ink">¿Puedo cancelar cuando quiera?</dt>
+            <dd className="mt-2 leading-relaxed text-muted">
               Sí. Cancelar corta los cobros futuros y tu perfil sigue visible
               hasta que termine el mes que ya pagaste. No hay penalidad.
             </dd>
           </div>
-          <div>
-            <dt className="font-black">¿Y el botón de arrepentimiento?</dt>
-            <dd className="mt-2 text-muted leading-relaxed">
+          <div className="pt-6">
+            <dt className="font-bold text-ink">¿Y el botón de arrepentimiento?</dt>
+            <dd className="mt-2 leading-relaxed text-muted">
               Si te arrepentís dentro de los 10 días de pagar, te devolvemos el
               dinero y generamos una nota de crédito. Tu perfil se despublica.
             </dd>
           </div>
-          <div>
-            <dt className="font-black">¿Mis datos están seguros?</dt>
-            <dd className="mt-2 text-muted leading-relaxed">
+          <div className="pt-6">
+            <dt className="font-bold text-ink">¿Mis datos están seguros?</dt>
+            <dd className="mt-2 leading-relaxed text-muted">
               Tu número de WhatsApp se guarda en claro solo para que los
               clientes te puedan escribir, y hasheado para detectar duplicados.
               No pedimos ni guardamos DNI ni datos biométricos.
@@ -284,22 +281,22 @@ export default async function PaginaPublicaTuServicio(): Promise<React.ReactElem
       {/* ------------------------------------------------------------------
        * Testimonios (placeholders).
        * ---------------------------------------------------------------- */}
-      <section className="mx-auto max-w-6xl px-4 py-16 border-t-[3px] border-ink">
-        <h2 className="text-title font-black uppercase">Lo que dicen</h2>
+      <section className="mx-auto max-w-6xl border-t border-line-card px-4 py-16">
+        <SectionTitle etiqueta="Testimonios" titulo="Lo que dicen" />
         <p className="mt-4 text-muted">
           Testimonios de los primeros profesionales. Reemplazá con casos reales
           antes de lanzar.
         </p>
 
-        <ul className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {[1, 2, 3].map((i) => (
-            <li key={i} className="border-[3px] border-ink p-5">
-              <p className="text-muted leading-relaxed">
+            <Card as="li" key={i} className="p-5">
+              <p className="leading-relaxed text-muted">
                 «PoliserviciosNOA me trajo los primeros clientes sin tener que
                 pagar comisiones. El contacto es directo y rápido.»
               </p>
-              <p className="mt-4 font-black">Profesional • Rubro ejemplo</p>
-            </li>
+              <p className="mt-4 font-bold text-ink">Profesional • Rubro ejemplo</p>
+            </Card>
           ))}
         </ul>
       </section>
@@ -307,27 +304,27 @@ export default async function PaginaPublicaTuServicio(): Promise<React.ReactElem
       {/* ------------------------------------------------------------------
        * CTA final.
        * ---------------------------------------------------------------- */}
-      <section className="mx-auto max-w-6xl px-4 py-20 border-t-[3px] border-ink bg-ink text-paper">
-        <div className="border-[3px] border-paper p-8 sm:p-12 text-center">
-          <h2 className="text-4xl font-black uppercase">¿Empezamos?</h2>
-          <p className="mt-4 max-w-prose mx-auto text-lg leading-relaxed opacity-90">
-            Creá tu cuenta gratis, completá tu perfil y verificá tu WhatsApp. Los primeros 20
-            profesionales que publiquen reciben un código para 2 meses gratis.
-          </p>
-          <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link
-              href="/registro"
-              className="btn border-paper bg-paper text-ink hover:bg-ink hover:text-paper"
-            >
-              Crear mi cuenta
-            </Link>
-            <Link
-              href="/buscar"
-              className="btn border-paper bg-transparent text-paper hover:bg-paper hover:text-ink"
-            >
-              Buscar profesionales
-            </Link>
-          </div>
+      <section className="bg-ink py-20 text-paper">
+        <div className="mx-auto max-w-6xl px-4">
+          <Card className="border-paper/15 bg-paper/5 p-8 text-center text-paper sm:p-12">
+            <h2 className="text-title font-extrabold tracking-tight">¿Empezamos?</h2>
+            <p className="mx-auto mt-4 max-w-prose text-lg leading-relaxed text-paper/85">
+              Creá tu cuenta gratis, completá tu perfil y verificá tu WhatsApp. Los primeros 20
+              profesionales que publiquen reciben un código para 2 meses gratis.
+            </p>
+            <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
+              <ButtonLink href="/registro" variante="accent">
+                Crear mi cuenta
+              </ButtonLink>
+              <ButtonLink
+                href="/buscar"
+                variante="ghost"
+                className="border border-paper/40 text-paper hover:bg-paper/10 hover:text-paper"
+              >
+                Buscar profesionales
+              </ButtonLink>
+            </div>
+          </Card>
         </div>
       </section>
     </>

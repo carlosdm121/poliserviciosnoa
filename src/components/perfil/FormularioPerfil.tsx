@@ -8,7 +8,7 @@ import Link from 'next/link'
 import { guardarDatosPerfil } from '@/app/actions/perfil'
 import { registrarProfesional } from '@/app/actions/registro'
 import { Button } from '@/components/ui/Button'
-import { Input, Textarea } from '@/components/ui/Input'
+import { Input, Select, Textarea } from '@/components/ui/Input'
 import { SelectorRubro } from '@/components/catalogo/SelectorRubro'
 import type { CiudadCatalogo, GrupoCatalogo } from '@/services/catalogo'
 import type { EditarPerfil } from '@/services/perfil'
@@ -274,10 +274,10 @@ export function FormularioPerfil({
       {esAlta && (
         <section className="tarjeta p-6">
           <p className="etiqueta">Tu cuenta</p>
-          <h2 className="mt-3 text-xl font-black uppercase">Quién sos</h2>
+          <h2 className="mt-3 text-xl font-extrabold tracking-tight text-ink">Quién sos</h2>
 
           <div className="mt-6 grid gap-6 sm:grid-cols-2">
-            <label className="flex cursor-pointer items-center gap-3 border-[3px] border-ink p-4 font-bold">
+            <label className="flex cursor-pointer items-center gap-3 rounded-2xl border-[1.5px] border-line-field p-4 font-semibold transition-colors hover:border-noa-blue/40">
               <input
                 type="radio"
                 name="type"
@@ -286,7 +286,7 @@ export function FormularioPerfil({
               />
               <span>Trabajo yo</span>
             </label>
-            <label className="flex cursor-pointer items-center gap-3 border-[3px] border-ink p-4 font-bold">
+            <label className="flex cursor-pointer items-center gap-3 rounded-2xl border-[1.5px] border-line-field p-4 font-semibold transition-colors hover:border-noa-blue/40">
               <input
                 type="radio"
                 name="type"
@@ -366,10 +366,10 @@ export function FormularioPerfil({
       {!esAlta && (
         <section className="tarjeta p-6">
           <p className="etiqueta">Paso 1</p>
-          <h2 className="mt-3 text-xl font-black uppercase">Quién sos</h2>
+          <h2 className="mt-3 text-xl font-extrabold tracking-tight text-ink">Quién sos</h2>
 
           <div className="mt-6 grid gap-6 sm:grid-cols-2">
-            <label className="flex cursor-pointer items-center gap-3 border-[3px] border-ink p-4 font-bold">
+            <label className="flex cursor-pointer items-center gap-3 rounded-2xl border-[1.5px] border-line-field p-4 font-semibold transition-colors hover:border-noa-blue/40">
               <input
                 type="radio"
                 name="type"
@@ -378,7 +378,7 @@ export function FormularioPerfil({
               />
               <span>Trabajo yo</span>
             </label>
-            <label className="flex cursor-pointer items-center gap-3 border-[3px] border-ink p-4 font-bold">
+            <label className="flex cursor-pointer items-center gap-3 rounded-2xl border-[1.5px] border-line-field p-4 font-semibold transition-colors hover:border-noa-blue/40">
               <input
                 type="radio"
                 name="type"
@@ -429,7 +429,7 @@ export function FormularioPerfil({
       {(!esAlta || tipo === 'COMPANY') && (
         <section className="tarjeta p-6">
           {!esAlta && <p className="etiqueta">Paso 2</p>}
-          <h2 className="mt-3 text-xl font-black uppercase">Datos de la empresa</h2>
+          <h2 className="mt-3 text-xl font-extrabold tracking-tight text-ink">Datos de la empresa</h2>
 
           <div className="mt-6 grid gap-5 sm:grid-cols-2">
             <Input
@@ -458,20 +458,17 @@ export function FormularioPerfil({
             />
             {!esAlta && (
               <>
-                <label className="block space-y-1">
-                  <span className="block text-sm font-bold">Tamaño del equipo</span>
-                  <select
-                    value={equipo}
-                    onChange={(e) => setEquipo(e.target.value)}
-                    className="campo"
-                  >
-                    <option value="">Elegí una opción</option>
-                    <option value="T1_5">1 a 5 personas</option>
-                    <option value="T6_20">6 a 20 personas</option>
-                    <option value="T21_50">21 a 50 personas</option>
-                    <option value="T50_PLUS">Más de 50 personas</option>
-                  </select>
-                </label>
+                <Select
+                  label="Tamaño del equipo"
+                  value={equipo}
+                  onChange={(e) => setEquipo(e.target.value)}
+                >
+                  <option value="">Elegí una opción</option>
+                  <option value="T1_5">1 a 5 personas</option>
+                  <option value="T6_20">6 a 20 personas</option>
+                  <option value="T21_50">21 a 50 personas</option>
+                  <option value="T50_PLUS">Más de 50 personas</option>
+                </Select>
                 <Input
                   label="Año de fundación"
                   value={anio}
@@ -502,41 +499,35 @@ export function FormularioPerfil({
       {/* ---------------------------------------------------------------- */}
       <section className="tarjeta p-6">
         {!esAlta && <p className="etiqueta">Paso 3</p>}
-        <h2 className="mt-3 text-xl font-black uppercase">Dónde trabajás</h2>
+        <h2 className="mt-3 text-xl font-extrabold tracking-tight text-ink">Dónde trabajás</h2>
 
           <div className="mt-6 grid gap-5 sm:grid-cols-2">
-            <label className="block space-y-1">
-              <span className="block text-sm font-bold">Provincia</span>
-              <select
-                value={provincia}
-                onChange={(e) => cambiarProvincia(e.target.value)}
-                className="campo"
-              >
-                <option value="">Elegí una provincia</option>
-                {PROVINCIAS_LISTA.map((p) => (
-                  <option key={p} value={p}>
-                    {PROVINCIAS[p].nombre}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <Select
+              label="Provincia"
+              value={provincia}
+              onChange={(e) => cambiarProvincia(e.target.value)}
+            >
+              <option value="">Elegí una provincia</option>
+              {PROVINCIAS_LISTA.map((p) => (
+                <option key={p} value={p}>
+                  {PROVINCIAS[p].nombre}
+                </option>
+              ))}
+            </Select>
 
-            <label className="block space-y-1">
-              <span className="block text-sm font-bold">Ciudad base</span>
-              <select
-                value={ciudad}
-                onChange={(e) => setCiudad(e.target.value)}
-                disabled={!provincia}
-                className="campo"
-              >
-                <option value="">Elegí una ciudad</option>
-                {ciudadesDeProvincia.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.nombre}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <Select
+              label="Ciudad base"
+              value={ciudad}
+              onChange={(e) => setCiudad(e.target.value)}
+              disabled={!provincia}
+            >
+              <option value="">Elegí una ciudad</option>
+              {ciudadesDeProvincia.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.nombre}
+                </option>
+              ))}
+            </Select>
           </div>
 
           {!esAlta && (
@@ -560,7 +551,7 @@ export function FormularioPerfil({
                   </p>
                   <p className="mt-1 text-sm text-muted">La ciudad base ya está cubierta.</p>
 
-                  <div className="mt-4 grid max-h-64 gap-2 overflow-y-auto border-[3px] border-ink p-4 sm:grid-cols-2">
+                  <div className="mt-4 grid max-h-64 gap-2 overflow-y-auto rounded-2xl border-[1.5px] border-line-field p-4 sm:grid-cols-2">
                     {ciudadesDeProvincia
                       .filter((c) => c.id !== ciudad)
                       .map((c) => (
@@ -605,7 +596,7 @@ export function FormularioPerfil({
       {/* ---------------------------------------------------------------- */}
       <section className="tarjeta p-6">
         {!esAlta && <p className="etiqueta">Paso 4</p>}
-        <h2 className="mt-3 text-xl font-black uppercase">Qué hacés</h2>
+        <h2 className="mt-3 text-xl font-extrabold tracking-tight text-ink">Qué hacés</h2>
 
           <p className="mt-3 text-sm text-muted">
             Rubros: <span className="font-mono">{rubroPrincipal ? 1 : 0}/{LIMITES_PERFIL.rubros}</span>
@@ -716,7 +707,7 @@ export function FormularioPerfil({
       )}
 
       <Button
-        variante="oscuro"
+        variante="primary"
         type="submit"
         cargando={pendiente}
         textoCargando={esAlta ? 'Creando cuenta…' : 'Guardando…'}

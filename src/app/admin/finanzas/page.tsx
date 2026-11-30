@@ -71,7 +71,7 @@ export default async function PaginaFinanzas({
             {MESES[mes - 1] ?? mes} de {anio} · montos en pesos
           </p>
         </div>
-        <Link className="btn-linea px-3 py-2 text-sm" href="/admin/facturacion">
+        <Link className="btn-secundario px-3 py-2 text-sm" href="/admin/facturacion">
           Ir a facturación
         </Link>
       </div>
@@ -91,7 +91,7 @@ export default async function PaginaFinanzas({
           <span className="block text-xs font-bold uppercase">Año</span>
           <input name="anio" type="number" defaultValue={anio} className="campo w-32" />
         </label>
-        <button className="btn-oscuro" type="submit">
+        <button className="btn-primario" type="submit">
           Ver
         </button>
       </form>

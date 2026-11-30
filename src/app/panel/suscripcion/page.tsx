@@ -69,7 +69,7 @@ export default async function PaginaSuscripcion(): Promise<React.ReactElement> {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
-      <header className="border-b-[3px] border-ink pb-6">
+      <header className="border-b-[3px] border-noa-blue pb-6">
         <h1 className="text-title font-black uppercase">Mi suscripción</h1>
         <p className="mt-2 max-w-prose text-lg leading-relaxed">
           Tu perfil aparece en las búsquedas mientras la suscripción esté activa. Sin ella, tu

@@ -16,8 +16,15 @@ const config: Config = {
         paper: '#FFFFFF',
         // Fondo de secciones y campos, un gris azulado muy suave.
         surface: '#F8FAFC',
-        line: '#E2E8F0',
+        // Bordes: general, de tarjeta y de campo (un azul muy claro).
+        line: {
+          DEFAULT: '#E2E8F0',
+          card: '#DCE8FB',
+          field: '#D6E3F8',
+        },
         muted: '#64748B',
+        // Texto sobre el acento cian.
+        'accent-ink': '#04122E',
         // ÚNICO color reservado al botón de contacto.
         whatsapp: {
           DEFAULT: '#25D366',
@@ -26,12 +33,14 @@ const config: Config = {
         },
         // Colores de la marca.
         noa: {
+          navy: '#050B1A',
           void: '#040A14',
           blue: '#0A84FF',
           deep: '#0757C7',
           cyan: '#22D3EE',
           silver: '#DCE6F2',
           mist: '#8FA9C2',
+          ink: '#0B1220',
         },
       },
       fontFamily: {
@@ -44,6 +53,9 @@ const config: Config = {
         display: ['clamp(2.5rem, 9vw, 5rem)', { lineHeight: '1.02', letterSpacing: '-0.035em' }],
         title: ['clamp(1.75rem, 6vw, 2.75rem)', { lineHeight: '1.1', letterSpacing: '-0.025em' }],
         card: ['1.125rem', { lineHeight: '1.3', letterSpacing: '-0.01em' }],
+      },
+      borderRadius: {
+        card: '20px',
       },
       boxShadow: {
         suave: '0 12px 32px -16px rgb(11 18 32 / 0.18)',

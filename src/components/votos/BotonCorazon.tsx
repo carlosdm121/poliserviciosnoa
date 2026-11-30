@@ -4,6 +4,7 @@ import { Heart } from 'lucide-react'
 import { useState, useTransition } from 'react'
 
 import { votar } from '@/app/actions/votos'
+import { Button } from '@/components/ui/Button'
 import { cn } from '@/lib/cn'
 import type { MotivoNoVotable } from '@/services/votos'
 
@@ -91,23 +92,14 @@ export function BotonCorazon({
 
   return (
     <div className="flex flex-col items-stretch gap-1">
-      <button
-        type="button"
+      <Button
+        variante="ghost"
         onClick={alternar}
         disabled={procesando}
         aria-pressed={votado}
         aria-label={`${votado ? 'Quitar voto' : 'Valorar'}: ${conteo} ${conteo === 1 ? 'corazón' : 'corazones'}`}
         title={texto}
-        className={cn(
-          'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors',
-          votado
-            ? 'border-noa-blue/30 bg-noa-blue/5 text-noa-blue'
-            : 'border-line bg-paper text-ink',
-          puedeVotar
-            ? 'hover:border-noa-blue/40 hover:bg-noa-blue/5 hover:text-noa-blue'
-            : 'cursor-help text-muted',
-          procesando && 'opacity-60',
-        )}
+        className={cn('min-h-11 justify-start gap-2 px-0 text-sm font-semibold', votado ? 'text-noa-blue' : 'text-ink', !puedeVotar && 'opacity-50', procesando && 'opacity-60', 'hover:bg-transparent')}
       >
         <Heart
           aria-hidden
@@ -116,7 +108,7 @@ export function BotonCorazon({
           strokeWidth={votado ? 2.5 : 2}
         />
         <span aria-hidden>{conteo}</span>
-      </button>
+      </Button>
 
       {error && (
         <p role="status" className="max-w-[240px] text-xs font-bold leading-tight">

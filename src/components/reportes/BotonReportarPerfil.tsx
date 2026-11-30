@@ -2,6 +2,10 @@
 
 import { useState } from 'react'
 
+import { Button } from '@/components/ui/Button'
+import { Card } from '@/components/ui/Card'
+import { Select, Textarea } from '@/components/ui/Input'
+
 type Props = {
   slug: string
 }
@@ -56,28 +60,26 @@ export function BotonReportarPerfil({ slug }: Props): React.ReactElement {
 
   return (
     <>
-      <button
-        type="button"
+      <Button
+        variante="secondary"
         onClick={() => setAbierto(true)}
-        className="min-h-[44px] border-[3px] border-ink px-3 text-sm font-bold text-muted hover:bg-ink hover:text-paper"
+        className="min-h-[44px] px-4 text-sm text-muted"
       >
         Reportar perfil
-      </button>
+      </Button>
 
       {abierto && (
         <dialog
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-transparent p-4 backdrop:bg-ink/40"
           onClick={(e) => {
             if (e.target === e.currentTarget) setAbierto(false)
           }}
         >
-          <div className="bg-paper border-[3px] border-ink p-6 w-full max-w-md shadow-lg">
-            <h2 className="font-black uppercase text-lg mb-4">
-              Reportar perfil
-            </h2>
-            <p className="text-sm text-muted mb-4">
-              Tu reporte es anónimo y ayuda a mantener la plataforma segura.
-              No se revelan tus datos al profesional.
+          <Card className="w-full max-w-md p-6">
+            <h2 className="text-lg font-extrabold tracking-tight text-ink">Reportar perfil</h2>
+            <p className="mt-2 text-sm text-muted">
+              Tu reporte es anónimo y ayuda a mantener la plataforma segura. No se revelan tus
+              datos al profesional.
             </p>
 
             <form
@@ -85,54 +87,35 @@ export function BotonReportarPerfil({ slug }: Props): React.ReactElement {
                 e.preventDefault()
                 enviar(e.currentTarget)
               }}
-              className="space-y-3"
+              className="mt-4 space-y-3"
             >
-              <div>
-                <label className="block text-xs font-bold uppercase mb-1">
-                  Motivo
-                </label>
-                <select
-                  name="motivo"
-                  required
-                  className="w-full min-h-[44px] border-[3px] border-ink px-2 font-black bg-paper"
-                >
-                  {motivos.map((m) => (
-                    <option key={m.valor} value={m.valor}>
-                      {m.texto}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <Select name="motivo" label="Motivo" required defaultValue="">
+                <option value="" disabled>
+                  Elegí un motivo
+                </option>
+                {motivos.map((m) => (
+                  <option key={m.valor} value={m.valor}>
+                    {m.texto}
+                  </option>
+                ))}
+              </Select>
 
-              <div>
-                <label className="block text-xs font-bold uppercase mb-1">
-                  Comentario (opcional)
-                </label>
-                <textarea
-                  name="detalle"
-                  rows={3}
-                  className="w-full min-h-[44px] border-[3px] border-ink px-2 font-black bg-paper"
-                />
-              </div>
+              <Textarea name="detalle" label="Comentario (opcional)" rows={3} />
 
-              <div className="flex gap-2 pt-4">
-                <button
-                  type="button"
+              <div className="flex gap-2 pt-2">
+                <Button
+                  variante="secondary"
                   onClick={() => {
                     setResultado(null)
                     setAbierto(false)
                   }}
-                  className="flex-1 min-h-[44px] border-[3px] border-ink px-3 font-bold"
+                  className="flex-1"
                 >
                   Cancelar
-                </button>
-                <button
-                  type="submit"
-                  disabled={enviando}
-                  className="flex-1 min-h-[44px] bg-ink text-paper border-[3px] border-ink px-3 font-bold disabled:opacity-50"
-                >
+                </Button>
+                <Button type="submit" disabled={enviando} cargando={enviando} className="flex-1">
                   Enviar reporte
-                </button>
+                </Button>
               </div>
             </form>
 
@@ -144,7 +127,7 @@ export function BotonReportarPerfil({ slug }: Props): React.ReactElement {
                 {resultado.mensaje}
               </p>
             )}
-          </div>
+          </Card>
         </dialog>
       )}
     </>

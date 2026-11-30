@@ -163,7 +163,7 @@ export function VerificarWhatsApp({
         />
 
         {!codigo && (
-          <Button variante="oscuro" onClick={pedir} cargando={pendiente} textoCargando="Generando…">
+          <Button variante="primary" onClick={pedir} cargando={pendiente} textoCargando="Generando…">
             Generar código
           </Button>
         )}

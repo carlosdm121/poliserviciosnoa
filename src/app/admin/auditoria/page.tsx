@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import { Button, ButtonLink } from '@/components/ui/Button'
 import { Paginacion } from '@/components/admin/Paginacion'
 import { fechaHora } from '@/lib/admin'
 import { exigirAccesoPagina } from '@/lib/admin-auth'
@@ -38,7 +39,7 @@ export default async function PaginaAuditoria({
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
-      <h1 className="text-3xl font-black uppercase tracking-tight">Auditoría</h1>
+      <h1 className="text-3xl font-extrabold text-ink tracking-tight">Auditoría</h1>
       <p className="mt-2 text-muted">
         Cada acción del panel deja una fila. No se puede editar ni borrar desde acá.
       </p>
@@ -52,18 +53,18 @@ export default async function PaginaAuditoria({
           <span className="block text-xs font-bold uppercase">Actor</span>
           <input name="actorEmail" defaultValue={actorEmail} className="campo" placeholder="email" />
         </label>
-        <button className="btn-oscuro" type="submit">
+        <Button variante="primary" type="submit">
           Filtrar
-        </button>
-        <Link className="btn-linea" href="/admin/auditoria">
+        </Button>
+        <ButtonLink variante="secondary" href="/admin/auditoria">
           Limpiar
-        </Link>
+        </ButtonLink>
       </form>
 
       <div className="mt-6 overflow-x-auto">
         <table className="w-full min-w-[900px] border-collapse text-sm">
           <thead>
-            <tr className="border-b-[3px] border-ink text-left uppercase">
+            <tr className="border-b-[3px] border-noa-blue text-ink text-left uppercase">
               <th className="p-2">Cuándo</th>
               <th className="p-2">Actor</th>
               <th className="p-2">Acción</th>
@@ -80,7 +81,7 @@ export default async function PaginaAuditoria({
               </tr>
             ) : (
               filas.map((fila) => (
-                <tr key={fila.id} className="border-b border-ink/30 align-top">
+                <tr key={fila.id} className="border-b border-noa-blue/30 align-top">
                   <td className="whitespace-nowrap p-2">{fechaHora(fila.createdAt)}</td>
                   <td className="p-2">{fila.actorEmail}</td>
                   <td className="p-2 font-bold">{fila.action}</td>
@@ -92,8 +93,8 @@ export default async function PaginaAuditoria({
                   </td>
                   <td className="p-2">
                     <details>
-                      <summary className="cursor-pointer text-xs font-bold uppercase">Ver</summary>
-                      <pre className="mt-1 max-w-md overflow-x-auto bg-ink/5 p-2 text-xs">
+                      <summary className="cursor-pointer text-xs font-bold text-ink uppercase">Ver</summary>
+                      <pre className="mt-1 max-w-md overflow-x-auto bg-surface p-2 text-xs">
                         {JSON.stringify({ antes: fila.before, despues: fila.after }, null, 2)}
                       </pre>
                     </details>

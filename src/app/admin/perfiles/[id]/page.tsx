@@ -138,16 +138,16 @@ export default async function PaginaPerfil({
                 placeholder="Motivo (obligatorio al rechazar o suspender)"
               />
               <div className="flex flex-wrap gap-2">
-                <button name="accion" value="aprobar" className="btn-oscuro px-3 py-1 text-sm">
+                <button name="accion" value="aprobar" className="btn-primario px-3 py-1 text-sm">
                   Aprobar y publicar
                 </button>
-                <button name="accion" value="rechazar" className="btn-linea px-3 py-1 text-sm">
+                <button name="accion" value="rechazar" className="btn-secundario px-3 py-1 text-sm">
                   Rechazar
                 </button>
-                <button name="accion" value="suspender" className="btn-linea px-3 py-1 text-sm">
+                <button name="accion" value="suspender" className="btn-secundario px-3 py-1 text-sm">
                   Suspender
                 </button>
-                <button name="accion" value="reactivar" className="btn-linea px-3 py-1 text-sm">
+                <button name="accion" value="reactivar" className="btn-secundario px-3 py-1 text-sm">
                   Reactivar
                 </button>
               </div>
@@ -166,7 +166,7 @@ export default async function PaginaPerfil({
               <input type="hidden" name="profileId" value={perfil.id} />
               <input type="hidden" name="ruta" value={ruta} />
               <input name="motivo" className="campo" placeholder="Cómo se confirmó" required />
-              <button className="btn-linea px-3 py-1 text-sm" type="submit">
+              <button className="btn-secundario px-3 py-1 text-sm" type="submit">
                 Marcar verificado
               </button>
             </form>
@@ -192,7 +192,7 @@ export default async function PaginaPerfil({
                 Marcar como verificado
               </label>
               <input name="motivo" className="campo" placeholder="Motivo (obligatorio)" required />
-              <button className="btn-oscuro px-3 py-1 text-sm" type="submit">
+              <button className="btn-primario px-3 py-1 text-sm" type="submit">
                 Guardar número
               </button>
             </form>
@@ -211,10 +211,10 @@ export default async function PaginaPerfil({
             <input type="hidden" name="ruta" value={ruta} />
             <input name="motivo" className="campo" placeholder="Motivo del rechazo (si aplica)" />
             <div className="flex gap-2">
-              <button name="decision" value="aprobar" className="btn-oscuro px-3 py-1 text-sm">
+              <button name="decision" value="aprobar" className="btn-primario px-3 py-1 text-sm">
                 Aprobar constancia
               </button>
-              <button name="decision" value="rechazar" className="btn-linea px-3 py-1 text-sm">
+              <button name="decision" value="rechazar" className="btn-secundario px-3 py-1 text-sm">
                 Rechazar
               </button>
             </div>
@@ -229,7 +229,7 @@ export default async function PaginaPerfil({
             <input type="hidden" name="profileId" value={perfil.id} />
             <input type="hidden" name="ruta" value={ruta} />
             <input name="nota" className="campo" placeholder="Nota de la revisión (opcional)" />
-            <button className="btn-oscuro px-3 py-1 text-sm" type="submit">
+            <button className="btn-primario px-3 py-1 text-sm" type="submit">
               Marcar revisada
             </button>
           </form>
@@ -257,7 +257,7 @@ export default async function PaginaPerfil({
                     placeholder={imagen.isHidden ? 'Motivo para mostrarla' : 'Por qué la ocultás'}
                     required
                   />
-                  <button className="btn-linea w-full px-3 py-1 text-sm" type="submit">
+                  <button className="btn-secundario w-full px-3 py-1 text-sm" type="submit">
                     {imagen.isHidden ? 'Mostrar de nuevo' : 'Ocultar'}
                   </button>
                 </form>
@@ -285,7 +285,7 @@ export default async function PaginaPerfil({
                   <input type="hidden" name="voteId" value={voto.id} />
                   <input type="hidden" name="ruta" value={ruta} />
                   <input name="motivo" className="campo w-56" placeholder="Motivo" required />
-                  <button className="btn-linea px-3 py-1 text-sm" type="submit">
+                  <button className="btn-secundario px-3 py-1 text-sm" type="submit">
                     Anular
                   </button>
                 </form>
@@ -307,7 +307,7 @@ export default async function PaginaPerfil({
                   <input type="hidden" name="signalId" value={senal.id} />
                   <input type="hidden" name="ruta" value={ruta} />
                   <input name="resolucion" className="campo max-w-md" placeholder="Cómo se resolvió" required />
-                  <button className="btn-linea px-3 py-1 text-sm" type="submit">
+                  <button className="btn-secundario px-3 py-1 text-sm" type="submit">
                     Resolver
                   </button>
                 </form>

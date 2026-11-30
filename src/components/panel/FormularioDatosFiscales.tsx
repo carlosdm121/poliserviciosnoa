@@ -172,7 +172,7 @@ export function FormularioDatosFiscales({
 
       <div className="mt-8">
         <Button
-          variante="oscuro"
+          variante="primary"
           cargando={pendiente}
           textoCargando="Guardando…"
           onClick={() => arrancarTransicion(() => void enviar())}

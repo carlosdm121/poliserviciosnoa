@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
+import { Button } from '@/components/ui/Button'
 import { reenviarVerificacion } from '@/app/actions/verificacion-email'
 import { Aviso } from '@/components/admin/Aviso'
 
@@ -24,11 +25,11 @@ export default async function PaginaReenviarVerificacion({
 
   return (
     <div className="mx-auto max-w-lg px-4 py-12 sm:py-20">
-      <p className="text-sm font-black uppercase tracking-widest">
+      <p className="text-sm font-extrabold text-ink tracking-widest">
         Verificación de email
       </p>
 
-      <h1 className="mt-2 text-title font-black uppercase">Reenviar el enlace</h1>
+      <h1 className="mt-2 text-title font-extrabold text-ink">Reenviar el enlace</h1>
       <p className="mt-4 text-lg leading-relaxed">
         Escribí el email con el que te registraste y te mandamos un enlace
         nuevo. El anterior deja de funcionar.
@@ -54,15 +55,12 @@ export default async function PaginaReenviarVerificacion({
           />
         </div>
 
-        <button
-          className="btn-oscuro px-4 py-3 text-base font-bold uppercase"
-          type="submit"
-        >
+        <Button variante="primary" type="submit" className="min-h-[52px] px-6">
           Mandarme el enlace
-        </button>
+        </Button>
       </form>
 
-      <p className="mt-10 border-t-[3px] border-ink pt-6 text-sm text-muted">
+      <p className="mt-10 border-t-[3px] border-noa-blue pt-6 text-sm text-muted">
         ¿Ya lo verificaste y no podés entrar?{' '}
         <Link href="/soporte" className="font-bold underline">
           Escribinos

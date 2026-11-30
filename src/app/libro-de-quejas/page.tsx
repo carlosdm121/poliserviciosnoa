@@ -1,8 +1,12 @@
 import type { Metadata } from 'next'
 
 import { FormularioReclamo } from '@/components/reclamos/FormularioReclamo'
+import { Card } from '@/components/ui/Card'
+
+// Render por request...
 import { NOMBRE_PAGINA } from '@/lib/constantes'
 import { env } from '@/lib/env'
+import { clasesBoton } from '@/components/ui/Button'
 
 // Render por request: si se prerenderiza, Next no inyecta el nonce de la CSP.
 export const dynamic = 'force-dynamic'
@@ -23,18 +27,17 @@ export const metadata: Metadata = {
  */
 export default function PaginaLibroDeQuejas(): React.ReactElement {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12">
-      <header className="border-b-[3px] border-ink pb-6">
-        <h1 className="text-title font-black uppercase">Libro de quejas</h1>
-        <p className="mt-3 max-w-prose text-lg leading-relaxed">
-          Si algo no funcionó, escribilo acá. Queda registrado con un número de trámite y te
-          respondemos al email que dejes.
-        </p>
-      </header>
+    <div className="mx-auto max-w-[760px] px-4 py-8">
+      <nav className="bg-[linear-gradient(180deg,#050B1A,#0A1F4D)] py-3 mb-8">
+        <div className="mx-auto max-w-6xl px-4">
+          <h1 className="text-2xl font-extrabold text-white">Libro de quejas</h1>
+        </div>
+      </nav>
 
-      <div className="mt-8 space-y-8">
+      <Card className="p-6 sm:p-8">
+        <div className="mt-8 space-y-8">
         <section>
-          <h2 className="text-xl font-black uppercase">Registrar un reclamo</h2>
+          <h2 className="text-xl font-extrabold text-ink">Registrar un reclamo</h2>
           <p className="mt-2 leading-relaxed">
             No hace falta tener sesión. Los campos marcados son obligatorios.
           </p>
@@ -44,7 +47,7 @@ export default function PaginaLibroDeQuejas(): React.ReactElement {
         </section>
 
         <section className="tarjeta p-6">
-          <h2 className="text-xl font-black uppercase">Datos del proveedor</h2>
+          <h2 className="text-xl font-extrabold text-ink">Datos del proveedor</h2>
           <dl className="mt-4 space-y-2 leading-relaxed">
             <div>
               <dt className="inline font-bold">Responsable: </dt>
@@ -69,7 +72,7 @@ export default function PaginaLibroDeQuejas(): React.ReactElement {
         </section>
 
         <section className="tarjeta p-6">
-          <h2 className="text-xl font-black uppercase">Defensa del Consumidor</h2>
+          <h2 className="text-xl font-extrabold text-ink">Defensa del Consumidor</h2>
           <p className="mt-3 leading-relaxed">
             Si no quedás conforme con nuestra respuesta, o preferís reclamar directamente ante el
             organismo oficial, podés hacerlo en la Dirección de Comercio Interior de Tucumán.
@@ -105,12 +108,13 @@ export default function PaginaLibroDeQuejas(): React.ReactElement {
             href="https://defensadelconsumidortucuman.gob.ar/"
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-linea mt-6 inline-flex items-center"
+            className={clasesBoton('secondary', 'mt-6 inline-flex items-center')}
           >
             Ir al sitio oficial
           </a>
         </section>
-      </div>
+        </div>
+      </Card>
     </div>
   )
 }

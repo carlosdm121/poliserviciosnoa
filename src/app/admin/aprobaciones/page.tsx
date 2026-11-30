@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import { Button } from '@/components/ui/Button'
 import { adminAccionPerfil } from '@/app/actions/admin'
 import { Aviso } from '@/components/admin/Aviso'
 import { Paginacion } from '@/components/admin/Paginacion'
@@ -41,7 +42,7 @@ export default async function PaginaAprobaciones({
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
-      <h1 className="text-3xl font-black uppercase tracking-tight">Altas por aprobar</h1>
+      <h1 className="text-3xl font-extrabold text-ink tracking-tight">Altas por aprobar</h1>
       <p className="mt-2 text-muted">
         Solo aparecen acá si la revisión manual está activada. Aprobar publica el perfil.
       </p>
@@ -58,7 +59,7 @@ export default async function PaginaAprobaciones({
             <li key={fila.id} className="tarjeta p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <Link className="text-lg font-black underline underline-offset-2" href={`/admin/perfiles/${fila.id}`}>
+                  <Link className="text-lg font-extrabold text-ink underline underline-offset-2" href={`/admin/perfiles/${fila.id}`}>
                     {fila.name}
                   </Link>
                   <p className="text-sm">
@@ -94,12 +95,12 @@ export default async function PaginaAprobaciones({
                   <input type="hidden" name="profileId" value={fila.id} />
                   <input type="hidden" name="ruta" value={ruta} />
                   <input name="motivo" className="campo w-64" placeholder="Motivo si rechazás" />
-                  <button name="accion" value="aprobar" className="btn-oscuro px-3 py-2 text-sm">
+                  <Button type="submit" name="accion" value="aprobar" variante="primary" className="px-3 py-2 text-sm">
                     Aprobar
-                  </button>
-                  <button name="accion" value="rechazar" className="btn-linea px-3 py-2 text-sm">
+                  </Button>
+                  <Button type="submit" name="accion" value="rechazar" variante="secondary" className="px-3 py-2 text-sm">
                     Rechazar
-                  </button>
+                  </Button>
                 </form>
               </div>
             </li>

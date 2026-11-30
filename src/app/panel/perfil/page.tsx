@@ -41,8 +41,20 @@ export default async function PaginaPerfil(): Promise<React.ReactElement> {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
+      <nav className="bg-noa-navy text-noa-ink py-4 shadow-sm">
+        <div className="mx-auto max-w-6xl px-4">
+          <h1 className="text-2xl font-extrabold text-white">Mi perfil</h1>
+        </div>
+      </nav>
+
+      <header className='bg-noa-navy text-noa-ink py-4 border-b-0'>
+        <div className='mx-auto max-w-6xl px-4'>
+          <h2 className="text-2xl font-extrabold text-white">Mi perfil</h2>
+        </div>
+      </header>
+
       <header className="border-b-[3px] border-ink pb-6">
-        <h1 className="text-title font-black uppercase">Mi perfil</h1>
+        <h2 className="text-title font-black uppercase">Mi perfil</h2>
         <p className="mt-2 max-w-prose text-lg leading-relaxed">
           Esto es lo que ven los clientes cuando te buscan. Con más detalle, te eligen más.
         </p>

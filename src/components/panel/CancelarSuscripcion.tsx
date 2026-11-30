@@ -75,7 +75,7 @@ export function CancelarSuscripcion(): React.ReactElement {
 
         <div className="mt-6 flex flex-wrap gap-3">
           <Button
-            variante="oscuro"
+            variante="primary"
             cargando={pendiente}
             textoCargando="Cancelando…"
             onClick={() => arrancarTransicion(() => void cancelar())}
@@ -83,7 +83,7 @@ export function CancelarSuscripcion(): React.ReactElement {
             Sí, cancelar
           </Button>
 
-          <Button variante="linea" onClick={() => setConfirmando(false)} disabled={pendiente}>
+          <Button variante="secondary" onClick={() => setConfirmando(false)} disabled={pendiente}>
             No, dejar como está
           </Button>
         </div>
@@ -93,7 +93,7 @@ export function CancelarSuscripcion(): React.ReactElement {
 
   return (
     <div>
-      <Button variante="linea" onClick={() => setConfirmando(true)}>
+      <Button variante="secondary" onClick={() => setConfirmando(true)}>
         Cancelar renovación automática
       </Button>
 

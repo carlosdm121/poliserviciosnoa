@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+
+import { ButtonLink } from '@/components/ui/Button'
 
 export const metadata: Metadata = {
   title: 'Baja de invitaciones',
@@ -11,8 +12,8 @@ export const dynamic = 'force-dynamic'
 export default function PaginaBajaInvitaciones(): React.ReactElement {
   return (
     <div className="mx-auto max-w-3xl px-4 py-12">
-      <header className="border-b-[3px] border-ink pb-6">
-        <h1 className="text-title font-black uppercase">Baja de invitaciones</h1>
+      <header className="border-b-[3px] border-noa-blue pb-6">
+        <h1 className="text-title font-extrabold text-ink">Baja de invitaciones</h1>
         <p className="mt-3 max-w-prose leading-relaxed">
           Ya no vas a recibir más invitaciones a valorar profesionales por email.
         </p>
@@ -24,9 +25,9 @@ export default function PaginaBajaInvitaciones(): React.ReactElement {
           profesional al que contactaste haya pasado más de 48 horas y no haya
           una invitación previa pendiente.
         </p>
-        <Link href="/" className="btn-linea inline-flex items-center">
+        <ButtonLink href="/" variante="secondary" className="inline-flex items-center">
           Volver al inicio
-        </Link>
+        </ButtonLink>
       </div>
     </div>
   )

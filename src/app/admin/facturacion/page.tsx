@@ -111,7 +111,7 @@ export default async function PaginaFacturacion({
 
             <a
               href={`/api/admin/facturacion/reporte?anio=${anio}&mes=${mes}`}
-              className="btn-oscuro"
+              className="btn-primario"
             >
               Bajar CSV
             </a>

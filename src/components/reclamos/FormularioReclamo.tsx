@@ -119,7 +119,7 @@ export function FormularioReclamo(): React.ReactElement {
         </p>
       )}
 
-      <Button type="submit" variante="oscuro" cargando={pendiente} textoCargando="Enviando…">
+      <Button type="submit" variante="primary" cargando={pendiente} textoCargando="Enviando…">
         Enviar reclamo
       </Button>
     </form>

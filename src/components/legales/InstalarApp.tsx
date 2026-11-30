@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react'
 
+import { Button } from '@/components/ui/Button'
+import { Card } from '@/components/ui/Card'
+
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>
@@ -61,22 +64,23 @@ export function InstalarApp(): React.ReactElement | null {
       className="fixed inset-x-0 bottom-4 z-20 flex items-center justify-center pointer-events-none"
       aria-label="Instalar PoliserviciosNOA como app"
     >
-      <div className="tarjeta pointer-events-auto animate-[fade-in_0.3s_ease-out] p-4 shadow-suave">
+      <Card className="pointer-events-auto animate-[fade-in_0.3s_ease-out] p-4">
         <p className="text-sm font-bold leading-relaxed">
           ¿Instalás PoliserviciosNOA como app? Se abre más rápido y sin barra de navegador.
         </p>
         <div className="mt-3 flex items-center gap-2">
-          <button
-            onClick={instalar}
-            className="btn-oscuro px-4 py-2 text-sm"
-          >
+          <Button onClick={instalar} className="min-h-[44px] px-4">
             Instalar
-          </button>
-          <button onClick={ocultar} className="text-xs underline decoration-1 underline-offset-2 hover:opacity-60">
+          </Button>
+          <button
+            type="button"
+            onClick={ocultar}
+            className="min-h-[44px] rounded-full px-3 text-xs font-medium text-muted underline decoration-1 underline-offset-2 transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-noa-blue/40 focus-visible:ring-offset-2"
+          >
             No, gracias
           </button>
         </div>
-      </div>
+      </Card>
     </div>
   )
 }

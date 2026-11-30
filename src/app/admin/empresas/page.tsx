@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import { Button } from '@/components/ui/Button'
 import { adminResolverEmpresa } from '@/app/actions/admin'
 import { Aviso } from '@/components/admin/Aviso'
 import { Paginacion } from '@/components/admin/Paginacion'
@@ -33,7 +34,7 @@ export default async function PaginaEmpresas({
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
-      <h1 className="text-3xl font-black uppercase tracking-tight">Constancias de empresa</h1>
+      <h1 className="text-3xl font-extrabold text-ink tracking-tight">Constancias de empresa</h1>
       <p className="mt-2 text-muted">
         Al aprobar o rechazar se borra el archivo. La decisión queda en la auditoría.
       </p>
@@ -50,7 +51,7 @@ export default async function PaginaEmpresas({
             <li key={fila.id} className="tarjeta p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <Link className="text-lg font-black underline underline-offset-2" href={`/admin/perfiles/${fila.id}`}>
+                  <Link className="text-lg font-extrabold text-ink underline underline-offset-2" href={`/admin/perfiles/${fila.id}`}>
                     {fila.companyName ?? fila.name}
                   </Link>
                   <p className="text-sm">
@@ -70,10 +71,10 @@ export default async function PaginaEmpresas({
                   <input type="hidden" name="profileId" value={fila.id} />
                   <input type="hidden" name="ruta" value={ruta} />
                   <input name="motivo" className="campo w-64" placeholder="Motivo si rechazás" />
-                  <button name="decision" value="aprobar" className="btn-oscuro px-3 py-2 text-sm">
+                  <button name="decision" value="aprobar" className="btn-primario px-3 py-2 text-sm">
                     Aprobar
                   </button>
-                  <button name="decision" value="rechazar" className="btn-linea px-3 py-2 text-sm">
+                  <button name="decision" value="rechazar" className="btn-secundario px-3 py-2 text-sm">
                     Rechazar
                   </button>
                 </form>

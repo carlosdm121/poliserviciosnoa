@@ -1,7 +1,9 @@
-import Link from 'next/link'
 import { Search } from 'lucide-react'
 
-import { cn } from '@/lib/cn'
+import { Button } from '@/components/ui/Button'
+import { Card } from '@/components/ui/Card'
+import { ChipProvincia } from '@/components/ui/ChipProvincia'
+import { Input, Select } from '@/components/ui/Input'
 import { PROVINCIAS, PROVINCIAS_LISTA } from '@/lib/constantes'
 
 /**
@@ -16,54 +18,48 @@ import { PROVINCIAS, PROVINCIAS_LISTA } from '@/lib/constantes'
  */
 export function BuscadorHome(): React.ReactElement {
   return (
-    <form
-      action="/buscar"
-      method="get"
-      className="w-full max-w-3xl rounded-2xl border border-line bg-paper p-2 shadow-suave"
-    >
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-        <div className="relative w-full flex-1">
-          <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
-            aria-hidden="true"
-          />
-          <label htmlFor="q" className="sr-only">
-            ¿Qué servicio necesitás?
-          </label>
-          <input
-            id="q"
-            name="q"
-            type="search"
-            placeholder="Plomero, corte de pelo, flete…"
-            className="campo min-h-[48px] border-0 bg-surface pl-10 text-base focus:bg-paper"
-            defaultValue=""
-          />
-        </div>
-
-        <div className="grid grid-cols-[1fr_auto] gap-2 sm:flex sm:items-center">
-          <div className="sm:w-[190px]">
-            <label htmlFor="provincia" className="sr-only">
-              Provincia
-            </label>
-            <select
-              id="provincia"
-              name="provincia"
-              className="campo min-h-[48px] border-0 bg-surface text-base focus:bg-paper"
-            >
-              <option value="">Toda la región</option>
-              {PROVINCIAS_LISTA.map((provincia) => (
-                <option key={provincia} value={PROVINCIAS[provincia].slug}>
-                  {PROVINCIAS[provincia].nombre}
-                </option>
-              ))}
-            </select>
+    <form action="/buscar" method="get" className="w-full max-w-3xl">
+      <Card
+        className="p-2 rounded-[24px] border-line-field bg-paper shadow-suave"
+      >
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+          <div className="w-full flex-1">
+            <Input
+              id="q"
+              name="q"
+              type="search"
+              label="¿Qué servicio necesitás?"
+              labelOculto
+              placeholder="Plomero, corte de pelo, flete…"
+              iconoIzquierdo={<Search className="h-4 w-4" />}
+              defaultValue=""
+            />
           </div>
 
-          <button type="submit" className="btn-primario min-h-[48px] px-6">
-            Buscar
-          </button>
+          <div className="grid grid-cols-[1fr_auto] gap-2 sm:flex sm:items-end">
+            <div className="sm:w-[190px]">
+              <Select
+                id="provincia"
+                name="provincia"
+                label="Provincia"
+                labelOculto
+                defaultValue=""
+              >
+                <option value="">Toda la región</option>
+                {PROVINCIAS_LISTA.map((provincia) => (
+                  <option key={provincia} value={PROVINCIAS[provincia].slug}>
+                    {PROVINCIAS[provincia].nombre}
+                  </option>
+                ))}
+              </Select>
+            </div>
+
+            <Button type="submit" className="min-h-[52px] px-6 rounded-full bg-noa-blue text-white">
+              Buscar
+            </Button>
+          </div>
         </div>
-      </div>
+      </Card>
     </form>
   )
 }
@@ -90,18 +86,10 @@ export function AccesosPorProvincia(): React.ReactElement {
 
           return (
             <li key={provincia}>
-              <Link
-                href={`/${datos.slug}`}
-                className={cn(
-                  'inline-flex min-h-[44px] items-center rounded-full border px-5 text-sm font-semibold transition-colors',
-                  indice === 0
-                    ? 'border-noa-blue bg-noa-blue text-white hover:bg-noa-deep'
-                    : 'border-line bg-paper text-ink hover:border-noa-blue/40 hover:text-noa-blue',
-                )}
-              >
+              <ChipProvincia href={`/${datos.slug}`} activo={indice === 0}>
                 {datos.nombre}
                 <span className="sr-only">, {datos.capital}</span>
-              </Link>
+              </ChipProvincia>
             </li>
           )
         })}

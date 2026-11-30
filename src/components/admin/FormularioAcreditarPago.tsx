@@ -51,7 +51,7 @@ export function FormularioAcreditarPago({
 
   if (!abierto) {
     return (
-      <button type="button" className="btn-linea px-3 py-2 text-sm" onClick={() => setAbierto(true)}>
+      <button type="button" className="btn-secundario px-3 py-2 text-sm" onClick={() => setAbierto(true)}>
         Acreditar pago
       </button>
     )
@@ -100,10 +100,10 @@ export function FormularioAcreditarPago({
       ) : null}
 
       <div className="flex gap-2">
-        <button type="submit" disabled={pendiente} className="btn-oscuro disabled:opacity-50">
+        <button type="submit" disabled={pendiente} className="btn-primario disabled:opacity-50">
           {pendiente ? 'Registrando…' : 'Registrar pago'}
         </button>
-        <button type="button" className="btn-linea" onClick={() => setAbierto(false)}>
+        <button type="button" className="btn-secundario" onClick={() => setAbierto(false)}>
           Cancelar
         </button>
       </div>

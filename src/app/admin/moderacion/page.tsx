@@ -126,7 +126,7 @@ export default async function PaginaModeracion({
                         <option value="DESCARTADO">Descartado</option>
                       </select>
                       <input name="resolucion" className="campo w-64" placeholder="Qué se hizo" required />
-                      <button className="btn-oscuro px-3 py-2 text-sm" type="submit">
+                      <button className="btn-primario px-3 py-2 text-sm" type="submit">
                         Guardar
                       </button>
                     </form>
@@ -177,7 +177,7 @@ export default async function PaginaModeracion({
                         <option value="RESUELTO">Resuelto</option>
                       </select>
                       <input name="resolucion" className="campo w-64" placeholder="Qué se hizo" required />
-                      <button className="btn-oscuro px-3 py-2 text-sm" type="submit">
+                      <button className="btn-primario px-3 py-2 text-sm" type="submit">
                         Guardar
                       </button>
                     </form>

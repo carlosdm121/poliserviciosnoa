@@ -113,7 +113,7 @@ export default async function PaginaPrecios({
             ></textarea>
           </div>
 
-          <button className="btn-oscuro px-4 py-3 text-base font-bold uppercase" type="submit">
+          <button className="btn-primario px-4 py-3 text-base font-bold uppercase" type="submit">
             Programar aumento
           </button>
         </form>
@@ -200,7 +200,7 @@ export default async function PaginaPrecios({
                       <form action={preciosCancelarAumento} className="flex flex-wrap items-end gap-2">
                         <input type="hidden" name="aumentoId" value={aumento.id} />
                         <input type="hidden" name="ruta" value={ruta} />
-                        <button className="btn-oscuro px-3 py-2 text-sm" type="submit">
+                        <button className="btn-primario px-3 py-2 text-sm" type="submit">
                           Cancelar
                         </button>
                       </form>

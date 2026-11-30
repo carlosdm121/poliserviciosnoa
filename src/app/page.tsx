@@ -2,6 +2,7 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 
 import {
+  ChevronDown,
   GraduationCap,
   Heart,
   House,
@@ -18,10 +19,12 @@ import { AccesosPorProvincia, BuscadorHome } from '@/components/home/BuscadorHom
 import { HeroSlideshow } from '@/components/home/HeroSlideshow'
 import { InstalarApp } from '@/components/legales/InstalarApp'
 import { ProfessionalCard } from '@/components/profesionales/ProfessionalCard'
+import { ButtonLink } from '@/components/ui/Button'
+import { Card } from '@/components/ui/Card'
+import { SectionTitle } from '@/components/ui/SectionTitle'
 import { prisma } from '@/lib/prisma'
 import { NOMBRE_PAGINA, PROVINCIAS, PROVINCIAS_LISTA } from '@/lib/constantes'
 import { searchProfiles } from '@/server/search'
-import { CONDICION_PERFIL_PUBLICO } from '@/services/publicacion'
 
 /**
  * Metadatos de la home. Los hereda del layout, pero se declaran acá para
@@ -78,7 +81,7 @@ const PASOS = [
   },
   {
     titulo: 'Elegí un profesional',
-    descripcion: 'Mirá su perfil, sus fotos y sus valoraciones.',
+    descripcion: 'Mirá su perfil, sus fotos y las valoraciones.',
   },
   {
     titulo: 'Escribile por WhatsApp',
@@ -112,24 +115,6 @@ export default async function HomePage(): Promise<React.ReactElement> {
     },
   })
 
-  // Conteo de perfiles visibles por rubro.
-  //
-  // Va aparte porque Prisma no permite filtrar dentro de `_count` cuando la
-  // relación es de tipo muchos-a-muchos implícito (ProfileCategory). La
-  // alternativa —traer todos los perfiles publicados y contarlos en memoria—
-  // trae la tabla entera al servidor en cada visita a la home.
-  const conteo = await prisma.profileCategory.groupBy({
-    by: ['categoryId'],
-    where: {
-      // El filtro va en la relación, que sí es uno-a-muchos desde
-      // ProfileCategory hacia Profile.
-      profile: CONDICION_PERFIL_PUBLICO,
-    },
-    _count: { _all: true },
-  })
-
-  const perfilesPorRubro = new Map(conteo.map((fila) => [fila.categoryId, fila._count._all]))
-
   // Mejor valorados.
   //
   // `searchProfiles` ya ordena por corazones descendente, así que se reutiliza
@@ -141,9 +126,8 @@ export default async function HomePage(): Promise<React.ReactElement> {
   return (
     <>
       {/* ------------------------------------------------------------------
-       * Hero: slideshow de fotos con overlay navy. El texto y el buscador
-       * van como children desde el server para no romper la frontera
-       * server -> client.
+       * Hero: fondo navy con degradado, brillo cian arriba a la derecha,
+       * foto de fondo con overlay navy. Label provincias en cyan y mayúsculas.
        * ---------------------------------------------------------------- */}
       <HeroSlideshow
         items={[
@@ -196,44 +180,64 @@ export default async function HomePage(): Promise<React.ReactElement> {
        * ---------------------------------------------------------------- */}
       <section
         aria-labelledby="titulo-rubros"
-        className="seccion-busqueda mx-auto max-w-6xl px-4"
+        className="seccion-busqueda bg-surface mx-auto max-w-6xl px-4"
       >
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-noa-blue">Rubros</p>
-        <h2
-          id="titulo-rubros"
-          className="mt-2 text-title font-extrabold tracking-tight text-ink"
-        >
-          ¿Qué estás buscando?
-        </h2>
+        <SectionTitle etiqueta="Rubros" id="titulo-rubros" titulo="¿Qué estás buscando?" />
 
         <div className="grupos-grid mt-8 sm:mt-10">
           {grupos.map((grupo) => {
             const Icono = ICONOS_GRUPO[grupo.icon] ?? Sparkles
+            const total = grupo.categories.length
+            const preview = grupo.categories.slice(0, 3)
+            const restantes = total - preview.length
 
             return (
-              <div key={grupo.id} className="grupo-card">
-                <div className="grupo-titulo">
+              <details
+                key={grupo.id}
+                className="group rounded-card border border-line-card bg-paper shadow-suave transition-colors hover:border-noa-blue/30 open:border-noa-blue/50"
+              >
+                <summary className="flex cursor-pointer list-none items-start gap-3 p-3.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-noa-blue/40 focus-visible:ring-offset-2 sm:p-5 [&::-webkit-details-marker]:hidden">
                   <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-noa-blue/10 text-noa-blue">
                     <Icono className="h-[18px] w-[18px]" aria-hidden="true" />
                   </span>
-                  <h3 className="grupo-titulo-texto">{grupo.name}</h3>
-                </div>
 
-                <ul className="mt-3 flex flex-wrap gap-1.5">
-                  {grupo.categories.map((rubro) => (
-                    <li key={rubro.id}>
-                      <Link href={`/buscar?rubro=${rubro.slug}`} className="chip-busqueda">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="grupo-titulo-texto">{grupo.name}</h3>
+                      <ChevronDown
+                        className="h-5 w-5 shrink-0 text-muted transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
+                        aria-hidden="true"
+                      />
+                    </div>
+
+                    <p className="mt-1 text-sm text-muted group-open:hidden">
+                      {preview.map((rubro, i) => (
+                        <span key={rubro.id}>
+                          {i > 0 && <span className="mx-1.5">·</span>}
+                          {rubro.name}
+                        </span>
+                      ))}
+                      {restantes > 0 && (
+                        <span className="ml-1.5">+{restantes} más</span>
+                      )}
+                    </p>
+                  </div>
+                </summary>
+
+                <div className="px-3.5 pb-3.5 sm:p-5">
+                  <div className="flex flex-wrap gap-2">
+                    {grupo.categories.map((rubro) => (
+                      <Link
+                        key={rubro.id}
+                        href={`/buscar?rubro=${rubro.slug}`}
+                        className="inline-flex h-10 items-center rounded-full bg-[#EAF2FF] px-3 text-sm font-semibold text-[#0B63E5] transition-colors hover:bg-[#0B63E5] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-noa-blue/40 focus-visible:ring-offset-2"
+                      >
                         {rubro.name}
-                        {/* El contador solo se muestra si hay oferta. Decir "0"
-                            en un rubro es lo peor que puede mostrar la home. */}
-                        {(perfilesPorRubro.get(rubro.id) ?? 0) > 0 && (
-                          <span className="conteo">{perfilesPorRubro.get(rubro.id)}</span>
-                        )}
                       </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+                    ))}
+                  </div>
+                </div>
+              </details>
             )
           })}
         </div>
@@ -242,7 +246,7 @@ export default async function HomePage(): Promise<React.ReactElement> {
       {mejorValorados.length > 0 && (
         <section
           aria-labelledby="titulo-mejor-valorados"
-          className="mx-auto mt-16 max-w-6xl px-4"
+          className="bg-paper mx-auto mt-16 max-w-6xl px-4"
         >
           <h2
             id="titulo-mejor-valorados"
@@ -263,7 +267,7 @@ export default async function HomePage(): Promise<React.ReactElement> {
         </section>
       )}
 
-      <div className="mx-auto max-w-6xl px-4">
+      <div className="bg-surface mx-auto max-w-6xl px-4">
         <AccesosPorProvincia />
       </div>
 
@@ -274,15 +278,9 @@ export default async function HomePage(): Promise<React.ReactElement> {
        * ---------------------------------------------------------------- */}
       <section
         aria-labelledby="titulo-como-funciona"
-        className="mx-auto mt-16 max-w-6xl px-4"
+        className="bg-paper mx-auto mt-16 max-w-6xl px-4"
       >
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-noa-blue">Simple</p>
-        <h2
-          id="titulo-como-funciona"
-          className="mt-2 text-title font-extrabold tracking-tight text-ink"
-        >
-          Cómo funciona
-        </h2>
+        <SectionTitle etiqueta="Simple" id="titulo-como-funciona" titulo="Cómo funciona" />
 
         <ol className="mt-8 grid gap-6 sm:grid-cols-3">
           {PASOS.map((paso, indice) => (
@@ -302,8 +300,8 @@ export default async function HomePage(): Promise<React.ReactElement> {
       {/* ------------------------------------------------------------------
        * Llamado a publicar
        * ---------------------------------------------------------------- */}
-      <section className="mx-auto mt-16 max-w-6xl px-4">
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-noa-blue to-noa-deep p-7 text-paper shadow-suave sm:p-12">
+      <section className="bg-surface mx-auto mt-16 max-w-6xl px-4">
+        <Card className="relative overflow-hidden rounded-3xl border-0 bg-gradient-to-br from-noa-blue to-noa-deep p-7 text-paper sm:p-12">
           <div
             className="absolute -right-20 -top-24 h-64 w-64 rounded-full bg-noa-cyan/20 blur-3xl"
             aria-hidden="true"
@@ -316,18 +314,19 @@ export default async function HomePage(): Promise<React.ReactElement> {
               por WhatsApp. La suscripción renewea sola y te avisamos antes de cada cobro.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/registro" className="btn-acento">
+              <ButtonLink href="/registro" variante="accent">
                 Publicá tu servicio
-              </Link>
-              <Link
+              </ButtonLink>
+              <ButtonLink
                 href="/publica-tu-servicio"
-                className="btn border-paper/30 bg-transparent text-paper shadow-none hover:border-paper/60 hover:bg-paper/10 hover:text-paper"
+                variante="ghost"
+                className="border border-paper/30 text-paper hover:bg-paper/10 hover:text-paper"
               >
                 Saber más
-              </Link>
+              </ButtonLink>
             </div>
           </div>
-        </div>
+        </Card>
       </section>
     </>
   )
