@@ -61,7 +61,7 @@ export function InstalarApp(): React.ReactElement | null {
       className="fixed inset-x-0 bottom-4 z-20 flex items-center justify-center pointer-events-none"
       aria-label="Instalar PoliserviciosNOA como app"
     >
-      <div className="pointer-events-auto tarjeta p-4 shadow-[0_8px_24px_rgba(0,0,0,0.25)] animate-[fade-in_0.3s_ease-out]">
+      <div className="tarjeta pointer-events-auto animate-[fade-in_0.3s_ease-out] p-4 shadow-suave">
         <p className="text-sm font-bold leading-relaxed">
           ¿Instalás PoliserviciosNOA como app? Se abre más rápido y sin barra de navegador.
         </p>

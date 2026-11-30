@@ -87,10 +87,10 @@ export function ProfessionalCard({ profile, logueado, voto }: Props): React.Reac
   return (
     <article
       aria-labelledby={`perfil-${profile.slug}-titulo`}
-      className="tarjeta flex h-full flex-col hover:border-noa-blue"
+      className="tarjeta flex h-full flex-col overflow-hidden hover:border-noa-blue"
     >
       {profile.image ? (
-        <div className="relative aspect-[4/3] w-full border-b-[3px] border-ink bg-ink/5">
+        <div className="relative aspect-[4/3] w-full border-b border-line bg-surface">
           <Image
             src={profile.image.url}
             alt={`Foto de ${profile.name}`}
@@ -102,9 +102,11 @@ export function ProfessionalCard({ profile, logueado, voto }: Props): React.Reac
       ) : (
         <div
           aria-hidden="true"
-          className="flex aspect-[4/3] w-full items-center justify-center border-b-[3px] border-ink bg-ink text-paper"
+          className="flex aspect-[4/3] w-full items-center justify-center bg-noa-void text-paper"
         >
-          <span className="font-display text-6xl uppercase">{inicial}</span>
+          <span className="font-display text-6xl font-extrabold uppercase text-noa-cyan">
+            {inicial}
+          </span>
         </div>
       )}
 
@@ -127,20 +129,20 @@ export function ProfessionalCard({ profile, logueado, voto }: Props): React.Reac
               alt={`Logo de ${nombre}`}
               width={48}
               height={48}
-              className="h-12 w-12 shrink-0 border-[3px] border-ink bg-paper object-contain p-1"
+              className="h-12 w-12 shrink-0 rounded-xl border border-line bg-paper object-contain p-1"
             />
           )}
 
           <div className="min-w-0">
             <h3
               id={`perfil-${profile.slug}-titulo`}
-              className="text-balance font-display text-[1.75rem] uppercase leading-[0.95] tracking-tight"
+              className="text-balance font-display text-xl font-extrabold capitalize leading-tight tracking-tight sm:text-2xl"
             >
               {nombre}
             </h3>
 
             {esEmpresa && profile.teamSize && (
-              <p className="mt-1 font-mono text-xs uppercase tracking-wide">
+              <p className="mt-1 text-xs font-medium text-muted">
                 {EQUIPOS[profile.teamSize]}
               </p>
             )}
@@ -155,22 +157,22 @@ export function ProfessionalCard({ profile, logueado, voto }: Props): React.Reac
         </div>
 
         {ubicacion && (
-          <p className="flex items-start gap-1 text-sm font-bold">
-            <MapPin aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
+          <p className="flex items-start gap-1 text-sm font-medium">
+            <MapPin aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-noa-blue" />
             {ubicacion}
           </p>
         )}
 
-        {cobertura && <p className="text-xs font-bold leading-snug">{cobertura}</p>}
+        {cobertura && <p className="text-xs font-medium leading-snug text-muted">{cobertura}</p>}
 
         {profile.shortBio && (
-          <p className="line-clamp-2 text-sm leading-snug">{profile.shortBio}</p>
+          <p className="line-clamp-2 text-sm leading-relaxed text-muted">{profile.shortBio}</p>
         )}
 
         {/* Corazones + acciones + nota: empujados al fondo de la card. La nota
             de login va al final, después de los botones, para no competir con
             el WhatsApp. */}
-        <div className="mt-auto space-y-3 border-t-2 border-ink/10 pt-3">
+        <div className="mt-auto space-y-3 border-t border-line pt-3">
           <BotonCorazon
             profileId={profile.id}
             corazones={profile.heartsCount}

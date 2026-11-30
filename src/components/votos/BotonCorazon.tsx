@@ -99,8 +99,13 @@ export function BotonCorazon({
         aria-label={`${votado ? 'Quitar voto' : 'Valorar'}: ${conteo} ${conteo === 1 ? 'corazón' : 'corazones'}`}
         title={texto}
         className={cn(
-          'inline-flex min-h-[44px] items-center justify-center gap-2 border-[3px] border-ink px-3 font-black',
-          puedeVotar ? 'hover:bg-ink hover:text-paper' : 'cursor-help text-muted',
+          'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors',
+          votado
+            ? 'border-noa-blue/30 bg-noa-blue/5 text-noa-blue'
+            : 'border-line bg-paper text-ink',
+          puedeVotar
+            ? 'hover:border-noa-blue/40 hover:bg-noa-blue/5 hover:text-noa-blue'
+            : 'cursor-help text-muted',
           procesando && 'opacity-60',
         )}
       >

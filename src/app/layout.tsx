@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next'
+import { Inter, Manrope } from 'next/font/google'
 
 import { Footer } from '@/components/layout/Footer'
 import { Header } from '@/components/layout/Header'
@@ -7,6 +8,25 @@ import { cn } from '@/lib/cn'
 import { NOMBRE_PAGINA } from '@/lib/constantes'
 
 import './globals.css'
+
+/**
+ * Tipografías del sistema visual.
+ *
+ * `next/font` las descarga en el build y las sirve desde el propio dominio:
+ * no hay pedido a Google en tiempo de ejecución ni cambio de fuente visible.
+ * Manrope para titulares, Inter para texto.
+ */
+const inter = Inter({
+  subsets: ['latin'],
+  variable: '--font-sans',
+  display: 'swap',
+})
+
+const manrope = Manrope({
+  subsets: ['latin'],
+  variable: '--font-display',
+  display: 'swap',
+})
 
 /**
  * Metadata raíz.
@@ -51,7 +71,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#0A0A0A',
+  themeColor: '#05080F',
   width: 'device-width',
   initialScale: 1,
   // Sin zoom bloqueado: impedirlo rompe la accesibilidad para quien necesita
@@ -65,7 +85,7 @@ export default function RootLayout({
   children: React.ReactNode
 }): React.ReactElement {
   return (
-    <html lang="es-AR">
+    <html lang="es-AR" className={cn(inter.variable, manrope.variable)}>
       <head>
         <link rel="manifest" href="/manifest.json" />
         <link

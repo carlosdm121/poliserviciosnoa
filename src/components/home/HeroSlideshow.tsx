@@ -12,6 +12,7 @@ export function HeroSlideshow({
   items,
   texto,
   buscador,
+  extras,
 }: {
   items: readonly ItemHero[]
   /** Contenido del texto (etiqueta + título + párrafo). Se muestra solo en
@@ -19,6 +20,8 @@ export function HeroSlideshow({
   texto?: React.ReactNode
   /** El buscador. Siempre visible, en todos los slides. */
   buscador?: React.ReactNode
+  /** Chips de confianza debajo del buscador. */
+  extras?: React.ReactNode
 }): JSX.Element {
   const [activo, setActivo] = useState(0)
 
@@ -35,18 +38,13 @@ export function HeroSlideshow({
 
   return (
     <section
-      className={cn(
-        'relative w-full border-b-[3px] border-ink overflow-hidden',
-        imagen.conTexto ? 'hero-foto' : 'hero-banner',
-      )}
+      className="relative w-full overflow-hidden bg-noa-void"
       data-con-texto={imagen.conTexto ? 'true' : 'false'}
     >
       {/* ======================= ESTADO BANNER (hero.webp) ======================= */}
       {!imagen.conTexto && (
-        <div className="w-full flex flex-col">
-          {/* Banner: ancho 100%, aspect-ratio real de la imagen (2048/768 ≈ 8/3).
-              La imagen se ve COMPLETA con object-fit: contain. */}
-          <div className="relative w-full banner-imagen" style={{ aspectRatio: '8 / 3' }}>
+        <div className="flex w-full flex-col">
+          <div className="banner-imagen relative w-full" style={{ aspectRatio: '8 / 3' }}>
             <Image
               fill
               src={imagen.src}
@@ -56,27 +54,17 @@ export function HeroSlideshow({
               className="object-contain transition-opacity duration-1000 ease-in-out"
               style={{ opacity: 1 }}
             />
-            {/* Overlay sutil degradé inferior para integrar con la franja navy */}
-            <div
-              className="absolute inset-0 pointer-events-none"
-              aria-hidden="true"
-              style={{
-                background:
-                  'linear-gradient(180deg, transparent 60%, rgba(5,8,15,0.4) 100%)',
-              }}
-            />
           </div>
 
-          {/* Franja navy sólida (funda con el lado izq. de la imagen) + buscador en flujo normal */}
-          <div className="relative z-20 w-full px-4 sm:px-6 py-6 sm:py-8 banner-franja">
-            <div className="hero-buscador">{buscador}</div>
+          <div className="banner-franja relative z-20 w-full px-4 sm:px-6">
+            <div className="hero-buscador mx-auto max-w-6xl">{buscador}</div>
           </div>
         </div>
       )}
 
       {/* ======================= ESTADO FOTOS (trabajo1-4) ======================= */}
       {imagen.conTexto && (
-        <div className="relative w-full flex flex-col hero-altura">
+        <div className="hero-altura">
           {items.map((fondo, i) => (
             <Image
               fill
@@ -85,33 +73,34 @@ export function HeroSlideshow({
               alt=""
               loading={i === 0 ? 'eager' : 'lazy'}
               className={cn(
-                i === activo ? 'opacity-100 z-10 hero-zoom' : 'opacity-0 z-0 pointer-events-none',
+                'object-cover object-center',
+                i === activo ? 'hero-zoom z-0 opacity-100' : 'pointer-events-none z-0 opacity-0',
                 'transition-opacity duration-1000 ease-in-out',
               )}
             />
           ))}
 
-          {/* Overlay degradé navy solo en slides con texto (fotos trabajo1-4) */}
+          {/* Overlay navy: las fotos quedan como textura, el texto manda. */}
+          <div className="absolute inset-0 z-10 bg-noa-void/90" aria-hidden="true" />
           <div
-            className="absolute inset-0 z-10 pointer-events-none"
+            className="absolute inset-0 z-10 bg-gradient-to-br from-noa-void via-noa-void/80 to-noa-blue/40"
             aria-hidden="true"
-            style={{
-              background:
-                'linear-gradient(180deg, rgba(5,8,15,0.92) 0%, rgba(5,8,15,0.75) 35%, rgba(11,18,32,0.55) 100%)',
-            }}
+          />
+          <div className="hero-grid absolute inset-0 z-10 opacity-70" aria-hidden="true" />
+          <div
+            className="absolute -right-24 top-1/3 z-10 h-80 w-80 rounded-full bg-noa-cyan/15 blur-3xl"
+            aria-hidden="true"
           />
 
-          {/* Capa de texto: siempre en el DOM; en banner se oculta visualmente con CSS */}
-          <div className="relative z-20 w-full px-4 sm:px-6">
+          <div className="relative z-20 mx-auto w-full max-w-6xl px-4">
             {texto}
-          </div>
 
-          {/* Buscador: siempre visible, en flujo normal, debajo del texto. */}
-          {buscador && (
-            <div className="relative z-20 w-full px-4 sm:px-6 mt-6 sm:mt-8">
+            <div className="mt-7 w-full max-w-3xl sm:mt-8">
               <div className="hero-buscador">{buscador}</div>
             </div>
-          )}
+
+            {extras && <div className="mt-4 sm:mt-5">{extras}</div>}
+          </div>
         </div>
       )}
     </section>

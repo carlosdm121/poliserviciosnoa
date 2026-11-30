@@ -14,15 +14,10 @@ import { enlaceWhatsApp, NOMBRE_PAGINA } from '@/lib/constantes'
 /**
  * Cabecera de la marca.
  *
- * Dirección visual: un solo logo combinado (escudo + POLISERVICIOS NOA,
- * guarda la imagen en public/logo-noa.webp) sobre barra blanca, con azul noa
- * como único color de acento. Barra de utilidad con teléfono/mail y alerta
- * animada de alta de profesionales; navegación principal con CTA "Publicá tu
- * servicio" y menú móvil accesible.
- *
- * Requisito: guardar la imagen combinada (Image 3) como
- *   public/logo-noa.webp
- * antes de usar en producción; de lo contrario next/image fallará silencioso.
+ * Barra de utilidad navy con el contacto directo y el aviso de alta; barra
+ * principal blanca con el logo, buscador y menú circular. El CTA azul queda
+ * reservado a "Publicá tu servicio". El logo es el mismo archivo de siempre:
+ * este componente solo lo escala.
  */
 export function Header(): JSX.Element {
   const pathname = usePathname()
@@ -56,155 +51,103 @@ export function Header(): JSX.Element {
   return (
     <header className="relative z-40">
       {/* ------------------------------------------------------------------
-       * Barra de utilidad: contacto + alerta de alta de profesionales.
+       * Barra de utilidad: contacto + alta de profesionales.
        * ---------------------------------------------------------------- */}
-      <div className="bg-[#03070E] text-white text-xs sm:text-sm">
-        <div className="mx-auto max-w-7xl px-3 sm:px-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
-            <div
-              className={cn(
-                'flex items-center gap-3 sm:gap-5',
-                'bg-gradient-to-r from-noa-blue via-[#0B6EE6] to-[#085FBF]',
-                'px-4 sm:px-5 py-2 sm:py-2.5 pr-10 sm:pr-14',
-                // Angulo superior derecho de la pieza de contacto.
-                '[clip-path:polygon(0_0,100%_0,calc(100%-16px)_100%,0_100%)]',
-              )}
+      <div className="bg-noa-void text-paper">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2.5">
+          <div className="flex items-center gap-2 sm:gap-4">
+            <a
+              href={enlaceWhatsApp('5493813845345')}
+              className="inline-flex min-h-[36px] items-center gap-2 rounded-full border border-paper/20 px-3.5 py-1.5 text-xs font-semibold transition-colors hover:border-paper/40 hover:bg-paper/5 sm:text-sm"
             >
-              <a
-                href={enlaceWhatsApp('5493813845345')}
-                className="flex items-center gap-1.5 font-bold text-white hover:underline underline-offset-2 decoration-noa-blue/40"
-              >
-                <Phone className="h-3.5 w-3.5" aria-hidden="true" />
-                +5493813845345
-              </a>
-              <a
-                href="mailto:poliserviciosnoa@gmail.com"
-                className="hidden sm:flex items-center gap-1.5 font-bold text-noa-silver/90 hover:text-white underline-offset-2 decoration-noa-blue/40 hover:underline"
-              >
-                <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-                poliserviciosnoa@gmail.com
-              </a>
-            </div>
-
-            <Link
-              href="/publica-tu-servicio"
-              className={cn(
-                'alerta-brillo relative z-10',
-                'inline-flex items-center gap-2 overflow-hidden whitespace-nowrap',
-                'border border-noa-blue/35 bg-noa-blue/10 px-3 sm:px-3.5 py-1.5 sm:py-2',
-                'font-bold text-noa-mist hover:text-white transition-colors',
-              )}
-              aria-label="Tu espacio web en nuestra página — publicá tu servicio"
+              <Phone className="h-3.5 w-3.5 text-noa-cyan" aria-hidden="true" />
+              +5493813845345
+            </a>
+            <a
+              href="mailto:poliserviciosnoa@gmail.com"
+              className="hidden min-h-[36px] items-center gap-2 text-xs font-medium text-noa-mist transition-colors hover:text-paper sm:inline-flex sm:text-sm"
             >
-              <span className="relative z-10 h-2.5 w-2.5 rounded-full bg-noa-cyan shadow-[0_0_10px_rgba(34,211,238,0.7)]" />
-              <span className="hidden sm:inline">Tu espacio web en nuestra página</span>
-              <span className="sm:hidden">Tu espacio web</span>
-              <ArrowRight className="h-3 w-3" aria-hidden="true" />
-            </Link>
+              <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+              poliserviciosnoa@gmail.com
+            </a>
           </div>
+
+          <Link
+            href="/publica-tu-servicio"
+            className="inline-flex min-h-[36px] items-center gap-2 rounded-full border border-noa-cyan/30 bg-noa-cyan/10 px-3.5 py-1.5 text-xs font-semibold text-noa-cyan transition-colors hover:border-noa-cyan/50 hover:bg-noa-cyan/15 sm:text-sm"
+            aria-label="Tu espacio web en nuestra página — publicá tu servicio"
+          >
+            <span
+              className="h-2 w-2 rounded-full bg-noa-cyan"
+              aria-hidden="true"
+            />
+            <span className="hidden sm:inline">Tu espacio web en nuestra página</span>
+            <span className="sm:hidden">Tu espacio web</span>
+            <ArrowRight className="h-3 w-3" aria-hidden="true" />
+          </Link>
         </div>
       </div>
 
       {/* ------------------------------------------------------------------
-       * Navegación principal: barra blanca con acento azul noa.
+       * Navegación principal: barra blanca con acento azul.
        * ---------------------------------------------------------------- */}
-      <nav className="sticky top-0 z-50 border-b-[2px] border-noa-blue/60 bg-white text-ink">
-        <div className="mx-auto max-w-7xl px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-3">
+      <nav className="sticky top-0 z-50 border-b border-line bg-paper/95 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:py-3">
           <Link
             href="/"
-            className="flex items-center gap-2 shrink-0 min-h-[44px]"
+            className="flex min-h-[44px] shrink-0 items-center gap-2"
             aria-label={`Ir al inicio de ${NOMBRE_PAGINA}`}
           >
-            {/* Logo único: escudo + POLISERVICIOS NOA (guarda la imagen en
-                 public/logo.webp; aquí se usa una copia de img/logo3.webp
-                 mientras tanto). */}
             <Image
               src="/logo.webp"
               width={2172}
               height={724}
               alt=""
               priority
-              className="h-10 sm:h-12 w-auto"
+              className="h-9 w-auto sm:h-11"
             />
           </Link>
 
           {/* Enlaces principales: solo en pantallas grandes. */}
-          <div className="hidden lg:flex flex-1 items-end gap-1 sm:gap-2 text-end">
-            <Link
-              href="/buscar"
-              className={cn(
-                'link-nav font-bold uppercase tracking-wide px-1',
-                activo('/buscar')
-                  ? 'link-nav-activo text-noa-blue'
-                  : 'text-muted hover:text-noa-blue',
-              )}
-            >
-              Explorar servicios
-            </Link>
-            <Link
-              href="/publica-tu-servicio"
-              className={cn(
-                'link-nav font-bold uppercase tracking-wide px-1',
-                activo('/publica-tu-servicio')
-                  ? 'link-nav-activo text-noa-blue'
-                  : 'text-muted hover:text-noa-blue',
-              )}
-            >
-              Para profesionales
-            </Link>
-            <Link
-              href="/ayuda"
-              className={cn(
-                'link-nav font-bold uppercase tracking-wide px-1',
-                activo('/ayuda')
-                  ? 'link-nav-activo text-noa-blue'
-                  : 'text-muted hover:text-noa-blue',
-              )}
-            >
-              Ayuda
-            </Link>
-            <Link
-              href="/soporte"
-              className={cn(
-                'link-nav font-bold uppercase tracking-wide px-1',
-                activo('/soporte')
-                  ? 'link-nav-activo text-noa-blue'
-                  : 'text-muted hover:text-noa-blue',
-              )}
-            >
-              Contacto
-            </Link>
+          <div className="hidden flex-1 items-center justify-end gap-6 lg:flex">
+            {[
+              { href: '/buscar', etiqueta: 'Explorar servicios' },
+              { href: '/publica-tu-servicio', etiqueta: 'Para profesionales' },
+              { href: '/ayuda', etiqueta: 'Ayuda' },
+              { href: '/soporte', etiqueta: 'Contacto' },
+            ].map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  'link-nav text-sm font-semibold transition-colors',
+                  activo(item.href) ? 'link-nav-activo text-noa-blue' : 'text-muted hover:text-noa-blue',
+                )}
+              >
+                {item.etiqueta}
+              </Link>
+            ))}
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex shrink-0 items-center gap-2">
             <Link
               href="/buscar"
-              className="flex h-9 w-9 items-center justify-center rounded-none border border-ink/20 bg-ink/5 text-ink hover:bg-noa-blue hover:text-paper hover:border-noa-blue transition-colors"
+              className="grid h-11 w-11 place-items-center rounded-full bg-noa-blue/10 text-noa-blue transition-colors hover:bg-noa-blue hover:text-white"
               aria-label="Buscar profesionales"
             >
-              <Search className="h-4 w-4" aria-hidden="true" />
+              <Search className="h-5 w-5" aria-hidden="true" />
             </Link>
 
-            {/* CTA principal: misma jerarquía que el "JOIN NOW" de referencia. */}
             <Link
               href="/registro"
-              className={cn(
-                'hidden md:flex min-h-[44px] items-center justify-center gap-2',
-                'border-b-[3px] border-noa-blue bg-noa-blue text-[#040A14]',
-                'px-4 py-2 font-black uppercase tracking-wide text-sm sm:text-base whitespace-nowrap',
-              )}
+              className="hidden min-h-[44px] items-center justify-center rounded-full bg-noa-blue px-5 text-sm font-bold text-white transition-colors hover:bg-noa-deep md:inline-flex"
             >
               Publicá tu servicio
             </Link>
 
             <Link
               href="/login"
-              className={cn(
-                'hidden md:flex min-h-[44px] items-center justify-center gap-2',
-                'border-b-[3px] border-transparent px-4 py-2',
-                'font-bold uppercase tracking-wide text-sm sm:text-base',
-                'text-ink hover:text-noa-blue hover:border-noa-blue transition-colors',
-              )}
+              className="hidden min-h-[44px] items-center justify-center px-2 text-sm font-semibold text-ink transition-colors hover:text-noa-blue md:inline-flex"
             >
               Entrar
             </Link>
@@ -216,10 +159,10 @@ export function Header(): JSX.Element {
               aria-controls="menu-movil"
               onClick={toggleMenu}
               className={cn(
-                'flex h-9 w-9 items-center justify-center rounded-none',
-                'border border-ink/20 bg-ink/5 text-ink',
-                'hover:bg-noa-blue hover:text-paper hover:border-noa-blue transition-colors',
-                'md:hidden',
+                'grid h-11 w-11 place-items-center rounded-full',
+                'bg-noa-blue/10 text-noa-blue transition-colors',
+                'hover:bg-noa-blue hover:text-white',
+                'lg:hidden',
               )}
             >
               {abierto ? (
@@ -240,9 +183,9 @@ export function Header(): JSX.Element {
           id="menu-movil"
           role="menu"
           aria-label="Menú principal"
-          className="border-t-[2px] border-noa-blue/60 bg-white text-ink"
+          className="border-t border-line bg-paper shadow-lg"
         >
-          <div className="mx-auto max-w-7xl px-3 sm:px-4 py-4 space-y-3">
+          <div className="mx-auto max-w-7xl space-y-4 px-4 py-4">
             <ul role="none" className="space-y-1">
               {[
                 { href: '/buscar', etiqueta: 'Explorar servicios' },
@@ -256,11 +199,10 @@ export function Header(): JSX.Element {
                     href={item.href}
                     onClick={cerrarMenu}
                     className={cn(
-                      'flex w-full items-center gap-2 border-b border-ink/10 px-3 py-2.5',
-                      'text-base font-bold uppercase tracking-wide',
+                      'flex min-h-[48px] w-full items-center rounded-xl px-3 text-base font-semibold transition-colors',
                       activo(item.href)
-                        ? 'text-noa-blue border-noa-blue bg-ink/5'
-                        : 'text-ink hover:text-noa-blue',
+                        ? 'bg-noa-blue/10 text-noa-blue'
+                        : 'text-ink hover:bg-surface',
                     )}
                   >
                     {item.etiqueta}
@@ -272,25 +214,21 @@ export function Header(): JSX.Element {
             <Link
               href="/registro"
               onClick={cerrarMenu}
-              className={cn(
-                'flex min-h-[44px] w-full items-center justify-center gap-2',
-                'border-b-[3px] border-noa-blue bg-noa-blue text-[#040A14]',
-                'px-4 py-2.5 font-black uppercase tracking-wide text-sm whitespace-nowrap',
-              )}
+              className="btn-primario w-full"
             >
               Publicá tu servicio
             </Link>
 
-            <div className="border-t border-ink/10 pt-4 space-y-2">
+            <div className="space-y-2 border-t border-line pt-4">
               <a
                 href={enlaceWhatsApp('5493813845345')}
-                className="flex items-center gap-2 font-bold text-ink hover:underline underline-offset-2 decoration-noa-blue/40"
+                className="flex min-h-[44px] items-center gap-2 rounded-xl px-2 font-semibold text-ink transition-colors hover:bg-surface"
               >
-                <Phone className="h-4 w-4" aria-hidden="true" /> +5493813845345
+                <Phone className="h-4 w-4 text-noa-blue" aria-hidden="true" /> +5493813845345
               </a>
               <a
                 href="mailto:poliserviciosnoa@gmail.com"
-                className="flex items-center gap-2 font-bold text-muted hover:text-ink underline-offset-2 decoration-noa-blue/40"
+                className="flex min-h-[44px] items-center gap-2 rounded-xl px-2 font-medium text-muted transition-colors hover:bg-surface hover:text-ink"
               >
                 <Mail className="h-4 w-4" aria-hidden="true" /> poliserviciosnoa@gmail.com
               </a>
