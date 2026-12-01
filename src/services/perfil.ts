@@ -36,6 +36,8 @@ export async function obtenerPerfilParaEditar(userId: string): Promise<EditarPer
       teamSize: true,
       yearFounded: true,
       website: true,
+      facebookUrl: true,
+      instagramUrl: true,
       licenseNumber: true,
       baseCityId: true,
       baseCity: { select: { province: true } },
@@ -65,6 +67,8 @@ export async function obtenerPerfilParaEditar(userId: string): Promise<EditarPer
       yearFounded: perfil.yearFounded,
       website: perfil.website ?? '',
     },
+    facebookUrl: perfil.facebookUrl ?? '',
+    instagramUrl: perfil.instagramUrl ?? '',
     province: perfil.baseCity?.province ?? null,
     baseCityId: perfil.baseCityId,
     coversWholeProvince: perfil.coversWholeProvince,
@@ -90,6 +94,8 @@ export type EditarPerfil = {
     yearFounded: number | null
     website: string
   }
+  facebookUrl: string
+  instagramUrl: string
   province: string | null
   baseCityId: string | null
   coversWholeProvince: boolean
@@ -407,6 +413,8 @@ async function escribirPerfil(
       teamSize: esEmpresa ? datos.company.teamSize ?? null : null,
       yearFounded: esEmpresa ? datos.company.yearFounded ?? null : null,
       website: esEmpresa ? datos.company.website || null : null,
+      facebookUrl: datos.facebookUrl || null,
+      instagramUrl: datos.instagramUrl || null,
       licenseNumber: datos.catalogo.licenseNumber?.trim() || null,
     },
   })

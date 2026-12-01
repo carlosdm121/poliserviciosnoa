@@ -26,6 +26,8 @@ function perfil(overrides: Partial<PerfilParaPublicar> = {}): PerfilParaPublicar
     licenseNumber: null,
     description: 'Instalaciones eléctricas y reparaciones en el día.',
     shortBio: 'Electricista matriculada.',
+    facebookUrl: null,
+    instagramUrl: null,
     companyVerifiedAt: null,
     coversWholeProvince: false,
     coversOtherProvinces: [],
@@ -155,6 +157,21 @@ describe('JSON-LD', () => {
     expect('areaServed' in datos).toBe(false)
     expect('image' in datos).toBe(false)
     expect('description' in datos).toBe(false)
+  })
+
+  it('incluye las redes sociales como sameAs', () => {
+    const datos = construirJsonLd(
+      perfil({
+        facebookUrl: 'https://facebook.com/ana.electrica',
+        instagramUrl: 'https://instagram.com/ana.electrica',
+      }),
+      'https://poliservicios-noa.com.ar',
+    )
+
+    expect(datos.sameAs).toEqual([
+      'https://facebook.com/ana.electrica',
+      'https://instagram.com/ana.electrica',
+    ])
   })
 
   it('escapa el cierre de script en la serialización', () => {

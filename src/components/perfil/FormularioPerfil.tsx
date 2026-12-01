@@ -44,6 +44,8 @@ export function FormularioPerfil({
     type: 'PERSON',
     name: '',
     description: '',
+    facebookUrl: '',
+    instagramUrl: '',
     company: {
       companyName: '',
       tradeName: '',
@@ -75,6 +77,8 @@ export function FormularioPerfil({
   const [equipo, setEquipo] = useState(inicial.company.teamSize ?? '')
   const [anio, setAnio] = useState(inicial.company.yearFounded?.toString() ?? '')
   const [sitio, setSitio] = useState(inicial.company.website)
+  const [facebook, setFacebook] = useState(inicial.facebookUrl)
+  const [instagram, setInstagram] = useState(inicial.instagramUrl)
 
   const [provincia, setProvincia] = useState(inicial.province ?? '')
   const [ciudad, setCiudad] = useState(inicial.baseCityId ?? '')
@@ -179,6 +183,8 @@ export function FormularioPerfil({
         type: tipo,
         name: nombre,
         description: descripcion,
+        facebookUrl: facebook,
+        instagramUrl: instagram,
         company: {
           companyName: razonSocial,
           cuit,
@@ -236,6 +242,8 @@ export function FormularioPerfil({
         type: tipo,
         name: nombre,
         description: descripcion,
+        facebookUrl: facebook,
+        instagramUrl: instagram,
         company: {
           companyName: razonSocial,
           tradeName: nombreComercial,
@@ -424,6 +432,33 @@ export function FormularioPerfil({
           </div>
         </section>
       )}
+
+      {/* ---------------------------------------------------------------- */}
+      <section className="tarjeta p-6">
+        <h2 className="text-xl font-extrabold tracking-tight text-ink">Redes sociales</h2>
+        <p className="mt-2 text-sm text-muted">
+          Opcional. Si tenés página de Facebook o perfil de Instagram, pegá el link completo.
+        </p>
+
+        <div className="mt-6 grid gap-5 sm:grid-cols-2">
+          <Input
+            label="Facebook"
+            value={facebook}
+            onChange={(e) => setFacebook(e.target.value)}
+            maxLength={300}
+            placeholder="https://facebook.com/tu-pagina"
+            ayuda="Opcional."
+          />
+          <Input
+            label="Instagram"
+            value={instagram}
+            onChange={(e) => setInstagram(e.target.value)}
+            maxLength={300}
+            placeholder="https://instagram.com/tu-perfil"
+            ayuda="Opcional."
+          />
+        </div>
+      </section>
 
       {/* ---------------------------------------------------------------- */}
       {(!esAlta || tipo === 'COMPANY') && (

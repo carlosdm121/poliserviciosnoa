@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { digitoVerificador, validarCuit } from '@/lib/cuit'
-import { perfilSchema, LIMITES_PERFIL } from '@/schemas/perfil'
+import { perfilSchema, LIMITES_PERFIL, urlRedSocial } from '@/schemas/perfil'
 
 /**
  * Validación del formulario de perfil.
@@ -169,5 +169,46 @@ describe('perfilSchema', () => {
 
   it('no acepta una provincia que no existe', () => {
     expect(perfilSchema.safeParse(con({ ubicacion: { ...VALIDO.ubicacion, province: 'MISIONES' } })).success).toBe(false)
+  })
+})
+
+describe('redes sociales', () => {
+  it('acepta links completos de Facebook e Instagram', () => {
+    expect(
+      perfilSchema.safeParse(
+        con({
+          facebookUrl: 'https://facebook.com/ana.electrica',
+          instagramUrl: 'https://www.instagram.com/ana.electrica',
+        }),
+      ).success,
+    ).toBe(true)
+  })
+
+  it('acepta que no se cargue ninguna', () => {
+    expect(perfilSchema.safeParse(con({ facebookUrl: '', instagramUrl: '' })).success).toBe(true)
+  })
+
+  it('rechaza un link de otra red en el campo equivocado', () => {
+    expect(
+      perfilSchema.safeParse(con({ facebookUrl: 'https://instagram.com/ana' })).success,
+    ).toBe(false)
+  })
+
+  it('rechaza dominios parecidos y javascript:', () => {
+    expect(
+      perfilSchema.safeParse(con({ instagramUrl: 'https://instagram.com.evil.test/ana' }))
+        .success,
+    ).toBe(false)
+    expect(perfilSchema.safeParse(con({ facebookUrl: 'javascript:alert(1)' })).success).toBe(
+      false,
+    )
+  })
+
+  it('normaliza la URL y descarta lo que no es de la red', () => {
+    expect(urlRedSocial('https://m.facebook.com/ana', 'facebook')).toBe(
+      'https://m.facebook.com/ana',
+    )
+    expect(urlRedSocial('https://facebook.com.evil.test/ana', 'facebook')).toBeNull()
+    expect(urlRedSocial('', 'instagram')).toBeNull()
   })
 })

@@ -12,6 +12,7 @@ import {
   publicIdTieneTraversal,
   TRANSFORMACION_SUBIDA,
   urlMiniatura,
+  urlSinRecorte,
 } from '@/lib/imagen'
 
 /**
@@ -138,6 +139,23 @@ describe('urlMiniatura', () => {
   it('deja la URL intacta si no es de Cloudinary', () => {
     const externa = 'https://ejemplo.com/foto.jpg'
     expect(urlMiniatura(externa)).toBe(externa)
+  })
+})
+
+describe('urlSinRecorte', () => {
+  const url = 'https://res.cloudinary.com/demo/image/upload/perfiles/abc/foto.jpg'
+
+  it('usa c_limit para no recortar la proporción original', () => {
+    expect(urlSinRecorte(url)).toContain('/upload/c_limit,w_400,q_auto,f_auto/')
+  })
+
+  it('respeta el ancho pedido', () => {
+    expect(urlSinRecorte(url, 1200)).toContain('w_1200')
+  })
+
+  it('deja la URL intacta si no es de Cloudinary', () => {
+    const externa = 'https://ejemplo.com/foto.jpg'
+    expect(urlSinRecorte(externa)).toBe(externa)
   })
 })
 

@@ -10,7 +10,7 @@ import {
   comprimirEnCliente,
   esFormatoPermitido,
   LIMITE_IMAGENES,
-  urlMiniatura,
+  urlSinRecorte,
 } from '@/lib/imagen'
 import { confirmarImagen, guardarOrden, borrarImagen } from '@/app/actions/galeria'
 import type { ImagenGaleria } from '@/schemas/galeria'
@@ -380,11 +380,11 @@ export function Galeria({ imagenesIniciales }: Props): React.ReactElement {
                 sobran.
               */}
               <Image
-                src={urlMiniatura(imagen.url)}
+                src={urlSinRecorte(imagen.url)}
                 alt={`Foto ${indice + 1} de tu galería`}
-                width={400}
-                height={400}
-                className='aspect-square h-full w-full object-cover'
+                width={imagen.width}
+                height={imagen.height}
+                className='block h-auto w-full object-contain'
                 unoptimized
               />
 

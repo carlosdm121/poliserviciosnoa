@@ -47,6 +47,8 @@ export type PerfilParaPublicar = {
   licenseNumber: string | null
   description: string | null
   shortBio: string | null
+  facebookUrl: string | null
+  instagramUrl: string | null
   companyVerifiedAt: Date | null
   coversWholeProvince: boolean
   coversOtherProvinces: Province[]
@@ -243,6 +245,12 @@ export function construirJsonLd(
   if (descripcion) datos.description = descripcion
   if (perfil.logoUrl) datos.logo = perfil.logoUrl
   if (perfil.images.length > 0) datos.image = perfil.images.map((imagen) => imagen.url)
+
+  const redes = [perfil.facebookUrl, perfil.instagramUrl].filter(
+    (url): url is string => Boolean(url),
+  )
+
+  if (redes.length > 0) datos.sameAs = redes
 
   return datos
 }

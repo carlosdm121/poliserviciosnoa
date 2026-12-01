@@ -541,6 +541,11 @@ model Profile {
   // Texto corto para la card en búsqueda; se recorta con line-clamp.
   shortBio    String?
 
+  // --- Redes sociales ---
+  // URL completa y validada contra el dominio de cada red. Null si no la cargó.
+  facebookUrl  String?
+  instagramUrl String?
+
   // --- Ubicación ---
   baseCityId String?
   baseCity   City?   @relation("BaseCity", fields: [baseCityId], references: [id], onDelete: SetNull)

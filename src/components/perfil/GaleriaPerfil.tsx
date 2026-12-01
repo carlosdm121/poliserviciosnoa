@@ -5,7 +5,7 @@ import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
 
 import { IconButton } from '@/components/ui/IconButton'
-import { urlMiniatura } from '@/lib/imagen'
+import { urlSinRecorte } from '@/lib/imagen'
 
 type Imagen = { id: string; url: string; width: number; height: number }
 
@@ -87,42 +87,62 @@ export function GaleriaPerfil({ imagenes, nombre }: Props): React.ReactElement {
     return (
       <div
         aria-hidden="true"
-        className="flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-card border border-line-card bg-surface text-muted"
+        className="flex aspect-[4/3] w-full max-w-[480px] items-center justify-center overflow-hidden rounded-card bg-[#0B63E5] text-white"
       >
-        <span className="font-display text-7xl uppercase">{inicial}</span>
+        <span className="font-display text-7xl font-extrabold uppercase">{inicial}</span>
       </div>
     )
   }
 
   const posicionActual = indice ?? 0
   const actual = indice === null ? null : imagenes[indice]
+  const principal = imagenes[0]!
+  const resto = imagenes.slice(1)
 
   return (
     <>
-      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-        {imagenes.map((imagen, posicion) => (
-          <li key={imagen.id} className={posicion === 0 ? 'col-span-2 sm:col-span-3' : ''}>
-            <button
-              type="button"
-              onClick={() => abrir(posicion)}
-              aria-label={`Ampliar foto ${posicion + 1} de ${imagenes.length}`}
-              className="relative block aspect-[4/3] w-full overflow-hidden rounded-2xl border border-line-card bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-noa-blue/40 focus-visible:ring-offset-2"
-            >
-              <Image
-                src={urlMiniatura(imagen.url, 600)}
-                alt={`Trabajo ${posicion + 1} de ${nombre}`}
-                fill
-                sizes={
-                  posicion === 0
-                    ? '(max-width: 640px) 100vw, 60vw'
-                    : '(max-width: 640px) 50vw, 33vw'
-                }
-                className="object-cover"
-              />
-            </button>
-          </li>
-        ))}
-      </ul>
+      {/* Foto principal: proporción real, sin recorte ni recorte circular. */}
+      <div className="max-w-[480px] overflow-hidden rounded-card bg-[#EAF2FF]">
+        <button
+          type="button"
+          onClick={() => abrir(0)}
+          aria-label={`Ampliar foto 1 de ${imagenes.length}`}
+          className="block w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-noa-blue/40 focus-visible:ring-offset-2"
+        >
+          <Image
+            src={urlSinRecorte(principal.url, 1200)}
+            alt={`Trabajo 1 de ${nombre}`}
+            width={principal.width}
+            height={principal.height}
+            sizes="(max-width: 768px) 100vw, 480px"
+            className="block h-auto max-h-[75vh] w-full object-contain"
+          />
+        </button>
+      </div>
+
+      {resto.length > 0 && (
+        <ul className="columns-1 gap-3 sm:columns-2">
+          {resto.map((imagen, posicion) => (
+            <li key={imagen.id} className="mb-3 break-inside-avoid">
+              <button
+                type="button"
+                onClick={() => abrir(posicion + 1)}
+                aria-label={`Ampliar foto ${posicion + 2} de ${imagenes.length}`}
+                className="block w-full overflow-hidden rounded-card border border-line-card bg-[#EAF2FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-noa-blue/40 focus-visible:ring-offset-2"
+              >
+                <Image
+                  src={urlSinRecorte(imagen.url, 600)}
+                  alt={`Trabajo ${posicion + 2} de ${nombre}`}
+                  width={imagen.width}
+                  height={imagen.height}
+                  sizes="(max-width: 640px) 100vw, 50vw"
+                  className="block h-auto w-full object-contain"
+                />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
 
       {actual && (
         <div
@@ -148,7 +168,7 @@ export function GaleriaPerfil({ imagenes, nombre }: Props): React.ReactElement {
 
           <div className="relative min-h-0 flex-1">
             <Image
-              src={urlMiniatura(actual.url, 1600)}
+              src={urlSinRecorte(actual.url, 1600)}
               alt={`Trabajo ${posicionActual + 1} de ${nombre}`}
               fill
               sizes="100vw"

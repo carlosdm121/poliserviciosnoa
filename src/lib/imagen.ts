@@ -142,6 +142,19 @@ export function urlMiniatura(url: string, ancho = 400): string {
   return url.replace('/upload/', `/upload/c_fill,g_auto,w_${ancho},q_auto,f_auto/`)
 }
 
+/**
+ * URL de Cloudinary que solo limita el ancho, sin recortar.
+ *
+ * `c_limit` escala la foto hasta `ancho` conservando su proporción y deja el
+ * encuadre completo: la galería pública no puede cortar trabajos verticales ni
+ * panorámicos.
+ */
+export function urlSinRecorte(url: string, ancho = 400): string {
+  if (!url.includes('/upload/')) return url
+
+  return url.replace('/upload/', `/upload/c_limit,w_${ancho},q_auto,f_auto/`)
+}
+
 /** Mensaje del límite, en un solo lugar para que UI y servidor digan lo mismo. */
 export function mensajeLimiteAlcanzado(): string {
   return `Ya tenés las ${LIMITE_IMAGENES} fotos. Borrá alguna para subir otra.`

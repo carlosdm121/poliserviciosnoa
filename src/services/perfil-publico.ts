@@ -35,6 +35,8 @@ export async function obtenerPerfilPublico(slug: string) {
       companyVerifiedAt: true,
       description: true,
       shortBio: true,
+      facebookUrl: true,
+      instagramUrl: true,
       coversWholeProvince: true,
       coversOtherProvinces: true,
       baseCity: { select: { name: true, province: true } },

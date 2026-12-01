@@ -93,21 +93,21 @@ export function ProfessionalCard({ profile, logueado, voto }: Props): React.Reac
       className="flex h-full flex-col overflow-hidden hover:border-noa-blue"
     >
       {profile.image ? (
-        <div className="relative aspect-[4/3] w-full border-b border-line bg-surface">
+        <div className="relative h-52 w-full border-b border-line bg-[#EAF2FF]">
           <Image
             src={profile.image.url}
             alt={`Foto de ${profile.name}`}
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            className="object-cover"
+            className="object-contain"
           />
         </div>
       ) : (
         <div
           aria-hidden="true"
-          className="flex aspect-[4/3] w-full items-center justify-center bg-noa-void text-paper"
+          className="flex h-52 w-full items-center justify-center bg-[#0B63E5] text-white"
         >
-          <span className="font-display text-6xl font-extrabold uppercase text-noa-cyan">
+          <span className="font-display text-6xl font-extrabold uppercase">
             {inicial}
           </span>
         </div>

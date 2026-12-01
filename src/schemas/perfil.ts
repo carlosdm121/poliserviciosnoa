@@ -63,6 +63,51 @@ const nombreMostrarSchema = z
   .min(2, 'Escribí tu nombre.')
   .max(80, 'El nombre es demasiado largo.')
 
+/** Dominio de cada red social y nombre para los mensajes de error. */
+const REDES_SOCIALES = {
+  facebook: { nombre: 'Facebook', dominio: 'facebook.com' },
+  instagram: { nombre: 'Instagram', dominio: 'instagram.com' },
+} as const
+
+type RedSocial = keyof typeof REDES_SOCIALES
+
+/**
+ * URL de una red social, o `null` si no es del dominio que corresponde.
+ *
+ * Se usa al guardar y al renderizar: un dato editado a mano en la base no
+ * puede terminar en un `href` con `javascript:`.
+ */
+export function urlRedSocial(
+  valor: string | null | undefined,
+  red: RedSocial,
+): string | null {
+  if (!valor) return null
+
+  try {
+    const url = new URL(valor.trim())
+    const host = url.hostname.toLowerCase()
+    const dominio = REDES_SOCIALES[red].dominio
+
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return null
+    if (host !== dominio && !host.endsWith(`.${dominio}`)) return null
+
+    return url.toString()
+  } catch {
+    return null
+  }
+}
+
+const redSocialSchema = (red: RedSocial) =>
+  z
+    .string()
+    .trim()
+    .max(300, 'El link es demasiado largo.')
+    .refine(
+      (valor) => valor === '' || urlRedSocial(valor, red) !== null,
+      `Pegá el link completo de ${REDES_SOCIALES[red].nombre}.`,
+    )
+    .optional()
+
 const cuitSchema = z
   .string()
   .trim()
@@ -136,6 +181,8 @@ export const perfilBaseSchema = z
     type: tipoPerfilSchema,
     name: nombreMostrarSchema,
     description: descripcionSchema,
+    facebookUrl: redSocialSchema('facebook'),
+    instagramUrl: redSocialSchema('instagram'),
     company: empresaSchema.default({}),
     ubicacion: ubicacionSchema,
     catalogo: catalogoSchema,
