@@ -112,7 +112,11 @@ export function etiquetaMatricula(perfil: PerfilParaPublicar): string | null {
 
   if (!numero) return null
 
-  const etiqueta = rubroPrincipal(perfil)?.licenseLabel ?? 'Matrícula'
+  // La etiqueta sale del primer rubro REGULADO, no del principal: si el que
+  // exige matrícula es el secundario, la etiqueta del principal (que no regula
+  // nada) diría cualquier cosa menos el dato que se está mostrando.
+  const regulado = perfil.categories.find((c) => c.category.requiresLicense)?.category
+  const etiqueta = regulado?.licenseLabel ?? rubroPrincipal(perfil)?.licenseLabel ?? 'Matrícula'
 
   return `${etiqueta}: ${numero}`
 }

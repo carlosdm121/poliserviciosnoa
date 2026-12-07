@@ -399,10 +399,20 @@ async function asegurarRequisitos(
  * @param entrada Aceptación de los términos y código promocional, ya validados
  *   por el servidor.
  */
+/**
+ * Resultado de un alta: a dónde seguir y, si hubo código de meses gratis, qué
+ * pasó con él. `reservada` = quedó guardado en la suscripción y se activa sola
+ * cuando se completen los requisitos; `activa` = ya se activó en este acto.
+ */
+export type ResultadoAltaSuscripcion = {
+  urlCheckout: string
+  promo?: { mesesGratis: number; estado: 'activa' | 'reservada' }
+}
+
 export async function crearSuscripcion(
   profileId: string,
   entrada: unknown,
-): Promise<Resultado<{ urlCheckout: string }>> {
+): Promise<Resultado<ResultadoAltaSuscripcion>> {
   const aceptado = aceptarTerminosSchema.safeParse(entrada)
 
   if (!aceptado.success) {
@@ -417,6 +427,7 @@ export async function crearSuscripcion(
   let montoConDescuento: number | null = null
   let mesesGratis = 0
   let cupoIdUsado: string | null = null
+  let codigoCuponCanonico: string | null = null
   let rubroSlug: string | null = null
   let provincia: string | null = null
   let whatsappHashParaCupon: string | null = null
@@ -457,11 +468,19 @@ export async function crearSuscripcion(
     mesesGratis = mesesGratisDeCupon(validacion.data.cupo.tipo, validacion.data.cupo.valor)
     montoConDescuento = mesesGratis > 0 ? null : validacion.data.montoFinal
     cupoIdUsado = validacion.data.cupo.id
+    codigoCuponCanonico = validacion.data.cupo.codigo
   }
 
   /**
-   * Cupón de meses gratis: reserva sin requerir aceptación de cuenta titular ni
-   * requisitos de pago. El pago real (checkout) sí los exige.
+   * Cupón de meses gratis: no se cobra nada, así que no hace falta la casilla del
+   * titular. Sí hacen falta los requisitos de pago: son la puerta a publicar.
+   *
+   * Si ya están todos, se activa en este acto. Si falta alguno, el código queda
+   * reservado en la suscripción (`pendingCouponCode`) y se activa solo cuando el
+   * último requisito se cumple: la verificación del email, la del WhatsApp
+   * (incluido el enlace), los datos fiscales o la próxima entrada al panel.
+   * Sin reserva, el profesional tendría que acordarse del código después de
+   * verificar, y nadie se acuerda.
    */
   if (mesesGratis > 0) {
     const plan = await leerPlanVigente()
@@ -486,16 +505,96 @@ export async function crearSuscripcion(
       plan.monto,
     )
 
-    return activarMesesGratis({
-      profileId,
-      plan,
-      montoBase,
-      codigoCupon: codigoCupon!,
-      mesesGratis,
-      rubroSlug,
-      provincia,
-      whatsappHash: whatsappHashParaCupon,
-      cuitHash: cuitHashParaCupon,
+    const faltantesPromo = await requisitosDePago(profileId)
+
+    if (faltantesPromo.length === 0) {
+      return activarMesesGratis({
+        profileId,
+        plan,
+        montoBase,
+        codigoCupon: codigoCupon!,
+        mesesGratis,
+        rubroSlug,
+        provincia,
+        whatsappHash: whatsappHashParaCupon,
+        cuitHash: cuitHashParaCupon,
+      })
+    }
+
+    const ahoraPromo = new Date()
+
+    try {
+      await prisma.$transaction(
+        async (tx) => {
+          await tx.$queryRaw`
+            SELECT id FROM "Profile" WHERE id = ${profileId} FOR UPDATE
+          `
+
+          const vigente = await tx.plan.findUnique({
+            where: { id: plan.id },
+            select: { isActive: true },
+          })
+
+          if (!vigente?.isActive) {
+            throw new ErrorSuscripcion(
+              'El precio que vemos y el que está cargado no coinciden. Recargá la pantalla.',
+              ERROR_CODES.ESTADO_INVALIDO,
+            )
+          }
+
+          // El `update` no toca `mpPreapprovalId` a propósito: si había un
+          // checkout abierto de un intento anterior, ese cobro recurrente sigue
+          // registrado y lo cancela la activación diferida al aplicar la promo.
+          await tx.subscription.upsert({
+            where: { profileId },
+            create: {
+              profileId,
+              planId: plan.id,
+              planAmount: new Prisma.Decimal(montoBase),
+              priceFrozen: actual?.priceFrozen ?? false,
+              status: SubscriptionStatus.PENDING,
+              pendingCouponCode: codigoCuponCanonico,
+              termsVersion: VERSION_TERMINOS,
+              termsAcceptedAt: ahoraPromo,
+            },
+            update: {
+              planId: plan.id,
+              planAmount: new Prisma.Decimal(montoBase),
+              status: SubscriptionStatus.PENDING,
+              pendingCouponCode: codigoCuponCanonico,
+              cancelAtPeriodEnd: false,
+              cancelledAt: null,
+              pastDueSince: null,
+              graceUntil: null,
+              currentPeriodStart: null,
+              currentPeriodEnd: null,
+              termsVersion: VERSION_TERMINOS,
+              termsAcceptedAt: ahoraPromo,
+            },
+          })
+        },
+        { timeout: 15000, maxWait: 5000 },
+      )
+    } catch (error: unknown) {
+      if (error instanceof ErrorSuscripcion) {
+        return err(error.message, error.code)
+      }
+
+      logger.error('suscripción: no se pudo reservar el código promocional', {
+        profileId,
+        error,
+      })
+      return err('No pudimos guardar tu código. Probá de nuevo.', ERROR_CODES.DESCONOCIDO)
+    }
+
+    // Entre la lectura de requisitos y esta escritura pudo completarse el último
+    // que faltaba. Se intenta una activación acá mismo para no dejar la promo
+    // esperando un evento que ya pasó.
+    const activada = await activarPromocionSiCorresponde(profileId)
+
+    return ok({
+      urlCheckout: '/panel/suscripcion',
+      promo: { mesesGratis, estado: activada ? 'activa' : 'reservada' },
     })
   }
 
@@ -693,6 +792,9 @@ export async function crearSuscripcion(
             planId: plan.id,
             planAmount: new Prisma.Decimal(monto),
             status: SubscriptionStatus.PENDING,
+            // Un alta con cobro reemplaza cualquier promo reservada: las dos
+            // puertas a publicar encima de la misma suscripción no conviven.
+            pendingCouponCode: null,
             mpPreapprovalId: creado.id,
             cancelAtPeriodEnd: false,
             cancelledAt: null,
@@ -808,6 +910,11 @@ export async function activarPromocionSiCorresponde(profileId: string): Promise<
     const faltantes = evaluarRequisitosPago(datos)
     if (faltantes.length > 0) return false
 
+    // El preapproval que esta activación deja atrás, si había un checkout abierto.
+    // Se anota adentro de la transacción y se cancela después del commit: una
+    // llamada de red adentro bloquearía la fila del perfil mientras tarda.
+    let preapprovalReemplazado: string | null = null
+
     // Transacción
     await prisma.$transaction(
       async (tx) => {
@@ -818,7 +925,13 @@ export async function activarPromocionSiCorresponde(profileId: string): Promise<
         // Releer suscripción dentro de la transacción
         const actual = await tx.subscription.findUnique({
           where: { profileId },
-          select: { id: true, status: true, pendingCouponCode: true, planAmount: true },
+          select: {
+            id: true,
+            status: true,
+            pendingCouponCode: true,
+            planAmount: true,
+            mpPreapprovalId: true,
+          },
         })
 
         if (!actual || actual.status !== SubscriptionStatus.PENDING || actual.pendingCouponCode === null) {
@@ -885,6 +998,11 @@ export async function activarPromocionSiCorresponde(profileId: string): Promise<
         const ahora = new Date()
         const fin = sumarMeses(ahora, meses)
 
+        // Se anota el preapproval anterior ANTES de anular el campo: leerlo
+        // después del `update` siempre daría `null` y el cobro recurrente
+        // anterior quedaría vivo sin registro.
+        preapprovalReemplazado = actual.mpPreapprovalId
+
         await tx.subscription.update({
           where: { id: actual.id },
           data: {
@@ -895,19 +1013,13 @@ export async function activarPromocionSiCorresponde(profileId: string): Promise<
             pendingCouponCode: null,
           },
         })
-
-        // Cancelar preapproval anterior si existe
-        const anterior = await tx.subscription.findUnique({
-          where: { profileId },
-          select: { mpPreapprovalId: true },
-        })
-
-        if (anterior?.mpPreapprovalId) {
-          await cancelarPreapproval(anterior.mpPreapprovalId)
-        }
       },
       { timeout: 15000, maxWait: 5000 },
     )
+
+    if (preapprovalReemplazado) {
+      await cancelarPreapproval(preapprovalReemplazado)
+    }
 
     // Sincronizar publicación después del commit
     const sincronizacion = await sincronizarPublicacion(profileId)
@@ -949,9 +1061,13 @@ export async function activarPromocionPorEmail(email: string): Promise<boolean> 
 }
 
 /**
- * Activa un período sin cobro con un cupón de meses gratis.
+ * Activa un período sin cobro con un cupón de meses gratis, en este acto.
  *
- * Reemplazada por `activarPromocionSiCorresponde`. Se mantiene por compatibilidad.
+ * Es el camino directo: `crearSuscripcion` lo usa solo cuando la promo llega con
+ * todos los requisitos ya cumplidos. Si falta alguno, el código se reserva y
+ * quien activa es `activarPromocionSiCorresponde`. La transacción reevalúa los
+ * requisitos adentro (`asegurarRequisitos`), así que un requisito que se perdió
+ * entre medio aborta con rollback en vez de regalar el período.
  */
 async function activarMesesGratis(params: {
   profileId: string
@@ -963,7 +1079,7 @@ async function activarMesesGratis(params: {
   provincia: string | null
   whatsappHash: string | null
   cuitHash: string | null
-}): Promise<Resultado<{ urlCheckout: string }>> {
+}): Promise<Resultado<ResultadoAltaSuscripcion>> {
   const ahora = new Date()
   const fin = sumarMeses(ahora, params.mesesGratis)
   const reemplazados: string[] = []
@@ -1013,6 +1129,7 @@ async function activarMesesGratis(params: {
             planId: params.plan.id,
             planAmount: new Prisma.Decimal(params.montoBase),
             status: SubscriptionStatus.ACTIVE,
+            pendingCouponCode: null,
             mpPreapprovalId: null,
             cancelAtPeriodEnd: false,
             cancelledAt: null,
@@ -1074,7 +1191,10 @@ async function activarMesesGratis(params: {
     })
   }
 
-  return ok({ urlCheckout: '/panel/suscripcion' })
+  return ok({
+    urlCheckout: '/panel/suscripcion',
+    promo: { mesesGratis: params.mesesGratis, estado: 'activa' },
+  })
 }
 
 // ---------------------------------------------------------------------------

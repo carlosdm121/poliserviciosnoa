@@ -83,12 +83,12 @@ export type EvaluacionPublicacion = {
 /**
  * Evalúa si un perfil cumple las condiciones para ser visible.
  *
- * Las cuatro de siempre: email verificado, WhatsApp verificado, suscripción
- * activa y perfil completo. Son las que sedefinieron al descartar el KYC: el
- * email y el pago los valida el sistema o la pasarela, y el WhatsApp prueba
- * que hay un teléfono real detrás.
+ * Acá no se exige WhatsApp verificado: es requisito de pago
+ * (`evaluarRequisitosPago`), no de publicación. Lo que sí se exige es email
+ * verificado, suscripción vigente, rubro principal, al menos una imagen y
+ * perfil completo.
  *
- * Se agrega una quinta: la moderación. Con la bandera `requireManualApproval`
+ * Se agrega la moderación. Con la bandera `requireManualApproval`
  * apagada (el valor por defecto), `PENDING_REVIEW` no bloquea: el perfil se
  * publica normalmente. Con la bandera prendida, hace falta `APPROVED`.
  *

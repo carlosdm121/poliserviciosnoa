@@ -49,37 +49,56 @@ export function VerificarWhatsApp({
    * Se corta sola cuando no queda nada pendiente: seguir consultando después de
    * verificar es tráfico de sobra cada 3 segundos.
    */
-  const consultar = useCallback(async () => {
+  const consultar = useCallback(async (): Promise<string | null> => {
     try {
       const respuesta = await fetch('/api/panel/whatsapp/estado', { cache: 'no-store' })
-      if (!respuesta.ok) return
+      if (!respuesta.ok) return null
 
       const estado = (await respuesta.json()) as
         | { status: string; restanteSegundos: number | null }
         | null
 
-      if (!estado) return
+      if (!estado) return null
 
       if (estado.status === 'VERIFIED') {
         detenerIntervalo()
         window.location.reload()
-        return
+        return estado.status
       }
 
       if (estado.status === 'PENDING' && estado.restanteSegundos !== null) {
         setRestante(estado.restanteSegundos)
-        return
+        return estado.status
       }
 
       // EXPIRED, LOCKED o CANCELED: no queda nada que esperar.
       detenerIntervalo()
       setCodigo(null)
       setRestante(null)
+      return estado.status
     } catch {
       // Fallo de red. No se corta el polling: puede ser el celular perdiendo
       // señal un segundo y volver al siguiente.
+      return null
     }
   }, [detenerIntervalo])
+
+  // Al montar, recuperar el estado del servidor. En un teléfono económico la
+  // pestaña se recarga cuando el profesional cambia a WhatsApp: sin esto, la
+  // pantalla vuelve a cero aunque el código/enlace siga vigente del lado del
+  // servidor. El código en sí no se puede reconstruir (solo vive su hash), por
+  // eso tras recargar se muestra el aviso pendiente y no el número.
+  useEffect(() => {
+    void consultar().then((status) => {
+      if (status !== 'PENDING') return
+
+      intervalo.current = setInterval(() => {
+        void consultar()
+      }, 3000)
+    })
+    // Solo al montar: `consultar` es estable por `useCallback`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   // Cuenta regresiva local. Es solo de visualización: el corte real lo hace el
   // servidor, que es el único que sabe si el código sigue vigente.
@@ -133,8 +152,8 @@ export function VerificarWhatsApp({
           clientes que te encuentren van a poder escribirte por ahí.
         </p>
         <p className="mt-6 text-sm text-muted">
-          Si cambiaste de número, pedí un código nuevo con el nuevo. Al cambiarlo, el perfil queda
-          despublicado hasta que vuelvas a confirmar.
+          Si cambiaste de número, pedí una verificación nueva con el nuevo. La anterior deja de
+          valer en cuanto cargás el número nuevo.
         </p>
       </div>
     )
@@ -147,8 +166,17 @@ export function VerificarWhatsApp({
 
       <p className="mt-3 max-w-prose leading-relaxed text-muted">
         Los clientes te van a escribir por este número. Para demostrar que es tuyo te mandamos un
-        código y lo tenés que reenviar desde el mismo celular. No pedimos documento ni foto.
+        enlace por WhatsApp a ese mismo número: lo tocás y quedás verificado, sin copiar ningún
+        código. Si el enlace no llega, esta pantalla también te muestra un código para enviar
+        desde el mismo celular. No pedimos documento ni foto.
       </p>
+
+      {restante !== null && !codigo && (
+        <p className="mt-4 max-w-prose text-sm font-bold">
+          Ya tenés una verificación en curso para este número. Revisá WhatsApp: ahí está el
+          enlace. Esta pantalla se actualiza sola. Si venció, pedí una nueva abajo.
+        </p>
+      )}
 
       <div className="mt-8 space-y-6">
         <Input
@@ -164,7 +192,7 @@ export function VerificarWhatsApp({
 
         {!codigo && (
           <Button variante="primary" onClick={pedir} cargando={pendiente} textoCargando="Generando…">
-            Generar código
+            Verificar mi número
           </Button>
         )}
       </div>
@@ -175,10 +203,17 @@ export function VerificarWhatsApp({
 
           <p className="mt-4 font-mono text-5xl font-black tracking-[0.3em]">{codigo.codigo}</p>
 
+          {codigo.enlaceEnviado && (
+            <p className="mt-4 max-w-prose border-[3px] border-ink p-4 font-bold leading-relaxed">
+              Te mandamos un enlace por WhatsApp a ese número. Abrilo desde el chat y quedás
+              verificado, sin cargar el código acá. El código de abajo queda como alternativa.
+            </p>
+          )}
+
           <ol className="mt-8 max-w-prose space-y-3 leading-relaxed">
             <li>
-              <span className="font-bold">1.</span> Tocá el botón verde y mandá el mensaje que ya
-              viene escrito.
+              <span className="font-bold">1.</span> Si te llegó el enlace, abrilo desde WhatsApp.
+              Si no, tocá el botón verde y mandá el mensaje que ya viene escrito.
             </li>
             <li>
               <span className="font-bold">2.</span> Esperá la respuesta en el mismo chat. Tarda unos

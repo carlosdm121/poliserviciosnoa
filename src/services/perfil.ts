@@ -394,6 +394,16 @@ async function escribirPerfil(
 ): Promise<void> {
   const esEmpresa = datos.type === 'COMPANY'
 
+  // La revisión de la matrícula vale para el número revisado. Si el profesional
+  // cambia el número (o lo borra), la revisión anterior queda sin objeto:
+  // mostrar "revisada" sobre un número que el admin nunca vio sería mentirle.
+  const matriculaAnterior = await tx.profile.findUnique({
+    where: { id: profileId },
+    select: { licenseNumber: true },
+  })
+  const numeroNuevo = datos.catalogo.licenseNumber?.trim() || null
+  const cambioMatricula = (matriculaAnterior?.licenseNumber ?? null) !== numeroNuevo
+
   await tx.profile.update({
     where: { id: profileId },
     data: {
@@ -415,7 +425,8 @@ async function escribirPerfil(
       website: esEmpresa ? datos.company.website || null : null,
       facebookUrl: datos.facebookUrl || null,
       instagramUrl: datos.instagramUrl || null,
-      licenseNumber: datos.catalogo.licenseNumber?.trim() || null,
+      licenseNumber: numeroNuevo,
+      ...(cambioMatricula ? { licenseReviewedAt: null, licenseReviewedBy: null } : {}),
     },
   })
 

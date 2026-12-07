@@ -447,7 +447,7 @@ export const GRUPOS: Grupo[] = [
         slug: 'estudios-juridicos',
         icon: 'Scale',
         requiresLicense: true,
-        licenseLabel: 'Matrícula inscripta en laatology boards de la Provincia',
+        licenseLabel: 'Matrícula del Colegio de Abogados de la Provincia',
         subcategories: [
           { name: 'Civil', slug: 'civil' },
           { name: 'Laboral', slug: 'laboral' },
@@ -713,7 +713,7 @@ export const GRUPOS: Grupo[] = [
         slug: 'guias-turisticos',
         icon: 'Compass',
         requiresLicense: true,
-        licenseLabel: 'Credencial de guía turístico enable',
+        licenseLabel: 'Credencial de Guía de Turismo habilitada',
         subcategories: [
           { name: 'Quebrada de Humahuaca', slug: 'humahuaca' },
           { name: 'Valles Calchaquíes', slug: 'calchaquies' },

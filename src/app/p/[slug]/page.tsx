@@ -103,9 +103,11 @@ export default async function PerfilPublicoPage({
         <div className="rounded-card border border-line-card bg-[linear-gradient(180deg,#050B1A,#0A1F4D)] p-4 md:p-6">
           <div>
             <div className="flex flex-wrap gap-2">
-              <Badge tono="azul" className="border-[#EAF2FF] bg-[#EAF2FF] text-[#0B63E5]">
-                WhatsApp verificado
-              </Badge>
+              {perfil.whatsappVerifiedAt && (
+                <Badge tono="azul" className="border-[#EAF2FF] bg-[#EAF2FF] text-[#0B63E5]">
+                  WhatsApp verificado
+                </Badge>
+              )}
               {esEmpresa && perfil.companyVerifiedAt && (
                 <Badge tono="azul">Empresa verificada</Badge>
               )}
@@ -291,9 +293,11 @@ export default async function PerfilPublicoPage({
                 </Link>
               )}
 
-              <p className="break-words border-t border-line pt-4 text-xs leading-snug text-muted">
-                {AVISO_WHATSAPP}
-              </p>
+              {perfil.whatsappVerifiedAt && (
+                <p className="break-words border-t border-line pt-4 text-xs leading-snug text-muted">
+                  {AVISO_WHATSAPP}
+                </p>
+              )}
 
               <BotonReportarPerfil slug={perfil.slug} />
             </Card>

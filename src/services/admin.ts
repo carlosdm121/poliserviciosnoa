@@ -316,7 +316,9 @@ export async function listarMatriculas(paginaPedida?: number) {
 
   const filas = await prisma.profile.findMany({
     where,
-    orderBy: [{ licenseReviewedAt: 'asc' }, { createdAt: 'desc' }],
+    // `nulls: 'first'`: en Postgres el `ASC` pone los nulos AL FINAL, que es
+    // justo al revés de esta bandeja. Sin esto, lo sin revisar quedaba último.
+    orderBy: [{ licenseReviewedAt: { sort: 'asc', nulls: 'first' } }, { createdAt: 'desc' }],
     skip: (pagina.pagina - 1) * pagina.porPagina,
     take: pagina.porPagina,
     select: {

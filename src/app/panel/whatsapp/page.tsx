@@ -15,9 +15,9 @@ export const metadata: Metadata = {
 /**
  * Verificación del número de WhatsApp.
  *
- * Es la primera pantalla real del panel: sin ella no se puede publicar, porque
- * `evaluarPublicacion` exige `whatsappVerifiedAt`. Es el paso que convierte el
- * registro en un perfil que un cliente puede contactar.
+ * Es requisito de pago (`evaluarRequisitosPago`), no de publicación:
+ * `evaluarPublicacion` no lo exige, pero sin WhatsApp verificado el perfil no
+ * puede pagar la suscripción por el flujo autoservicio ni habilitar el contacto.
  */
 export const dynamic = 'force-dynamic'
 

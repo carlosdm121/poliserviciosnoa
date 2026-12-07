@@ -15,6 +15,7 @@ import {
 } from '@/services/publicacion'
 import { prisma } from '@/lib/prisma'
 import { exigeAprobacionManual } from '@/services/ajustes'
+import { activarPromocionSiCorresponde } from '@/services/suscripcion'
 
 /**
  * Estado del panel: qué falta para que el perfil se vea.
@@ -28,6 +29,23 @@ import { exigeAprobacionManual } from '@/services/ajustes'
  * profesional pierde la confianza en la plataforma.
  */
 export async function obtenerEstadoPanel(userId: string): Promise<EstadoPanel> {
+  // Activación diferida de la promo: si hay un código reservado y el último
+  // requisito se cumplió sin pasar por los hooks habituales (email, WhatsApp,
+  // datos fiscales), este es el primer lugar donde se nota. Va ANTES de la
+  // lectura principal para que el panel ya pinte el estado activado y no el
+  // `PENDING` viejo. La función nunca lanza: si no corresponde, no pasa nada.
+  const previo = await prisma.profile.findUnique({
+    where: { userId },
+    select: {
+      id: true,
+      subscription: { select: { pendingCouponCode: true } },
+    },
+  })
+
+  if (previo?.subscription?.pendingCouponCode != null) {
+    await activarPromocionSiCorresponde(previo.id)
+  }
+
   const perfil = await prisma.profile.findUnique({
     where: { userId },
     select: {
@@ -94,7 +112,10 @@ export async function obtenerEstadoPanel(userId: string): Promise<EstadoPanel> {
     resoluble: MOTIVOS_RESOLUBLES.has(motivo),
   }))
 
-  const promoReservada = perfil.subscription?.pendingCouponCode !== null
+  // `!= null` y no `!== null`: sin suscripción el acceso da `undefined`, y
+  // `undefined !== null` es `true` — el panel diría "promo reservada" de un
+  // perfil que nunca tuvo suscripción.
+  const promoReservada = perfil.subscription?.pendingCouponCode != null
 
   return {
     existePerfil: true,

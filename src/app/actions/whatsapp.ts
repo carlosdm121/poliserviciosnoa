@@ -28,6 +28,8 @@ export type RespuestaSolicitarCodigo = {
   /** Número de la plataforma, para mostrarlo en las instrucciones. */
   numeroPlataforma: string
   nombrePagina: string
+  /** Si salió el mensaje con el enlace de verificación. Solo booleano: el token nunca llega al navegador. */
+  enlaceEnviado: boolean
 }
 
 /**
@@ -84,6 +86,7 @@ export async function pedirCodigoWhatsApp(
     enlaceWhatsApp: `https://wa.me/${numeroPlataforma()}?text=${encodeURIComponent(texto)}`,
     numeroPlataforma: numeroPlataforma(),
     nombrePagina: NOMBRE_PAGINA,
+    enlaceEnviado: resultado.data.enlaceEnviado,
   })
 }
 
@@ -127,8 +130,8 @@ export async function verificarWhatsAppComoAdmin(
     select: { role: true, email: true },
   })
 
-  // Solo ADMIN. El enum del proyecto tiene tres roles y no incluye MODERATOR:
-  // agregarlo "por si más adelante" sería un valor que ninguna regla contempla.
+  // Solo ADMIN (no MODERADOR, D41): marcar a alguien como verificado a mano es
+  // una acción de confianza alta y queda fuera de la matriz del moderador.
   if (admin?.role !== 'ADMIN') {
     logger.warn('verificación manual sin permisos', { email: admin?.email })
     return err('No tenés permisos para hacer esto.', ERROR_CODES.SIN_PERMISOS)

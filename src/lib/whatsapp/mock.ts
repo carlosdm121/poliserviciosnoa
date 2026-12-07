@@ -41,6 +41,24 @@ export class MockWhatsAppProvider implements WhatsAppProvider {
     return { ok: true, messageId }
   }
 
+  async enviarPlantillaEnlace(para: string, token: string): Promise<ResultadoEnvio> {
+    void token
+
+    this.contador += 1
+    const messageId = `mock-${this.contador}`
+
+    // Sin cuerpo ni token: el registro es para inspección y el token es un
+    // secreto de un solo uso que no tiene por qué quedar en memoria ni en logs.
+    this.enviados.push({ para, cuerpo: '[plantilla de enlace de verificación]', messageId })
+
+    logger.info('whatsapp (mock): plantilla de enlace simulada', {
+      para: enmascararTelefono(para),
+      messageId,
+    })
+
+    return { ok: true, messageId }
+  }
+
   /** Vacía el registro. Lo usa el simulador entre corridas. */
   limpiar(): void {
     this.enviados.length = 0

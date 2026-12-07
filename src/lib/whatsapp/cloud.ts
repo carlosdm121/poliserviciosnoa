@@ -91,4 +91,80 @@ export class WhatsAppCloudProvider implements WhatsAppProvider {
       }
     }
   }
+
+  async enviarPlantillaEnlace(para: string, token: string): Promise<ResultadoEnvio> {
+    if (!this.estaConfigurado() || !env.whatsapp.linkTemplate) {
+      return {
+        ok: false,
+        messageId: null,
+        detalle: 'La plantilla de enlace no está configurada.',
+      }
+    }
+
+    const url = `${BASE}/${env.whatsapp.phoneId}/messages`
+    // El token es el sufijo dinámico del botón URL: Meta lo concatena a la URL
+    // base de la plantilla, que debe ser `${NEXTAUTH_URL}/verificar-whatsapp?t=`.
+    // Acá va solo el token, no la URL completa.
+    const parametro = token
+
+    try {
+      const respuesta = await fetch(url, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${env.whatsapp.accessToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          messaging_product: 'whatsapp',
+          recipient_type: 'individual',
+          to: para,
+          type: 'template',
+          template: {
+            name: env.whatsapp.linkTemplate,
+            language: { code: 'es_AR' },
+            components: [
+              {
+                type: 'button',
+                sub_type: 'url',
+                index: '0',
+                parameters: [{ type: 'text', text: parametro }],
+              },
+            ],
+          },
+        }),
+      })
+
+      const cuerpo = (await respuesta.json()) as {
+        messages?: { id?: string }[]
+        error?: { message?: string; code?: number }
+      }
+
+      const messageId = cuerpo.messages?.[0]?.id ?? null
+
+      if (!respuesta.ok || !messageId || cuerpo.error) {
+        const detalle = cuerpo.error?.message ?? `HTTP ${respuesta.status}`
+
+        logger.error('whatsapp: plantilla de enlace rechazada por Meta', {
+          status: respuesta.status,
+          codigo: cuerpo.error?.code,
+          detalle,
+        })
+
+        return { ok: false, messageId, detalle }
+      }
+
+      return { ok: true, messageId }
+    } catch (error) {
+      logger.error('whatsapp: fallo de red al enviar plantilla de enlace', {
+        error: error instanceof Error ? error.message : String(error),
+        para: enmascararTelefono(para),
+      })
+
+      return {
+        ok: false,
+        messageId: null,
+        detalle: 'No se pudo contactar al servidor de WhatsApp.',
+      }
+    }
+  }
 }

@@ -167,6 +167,13 @@ export const env = {
     appSecret: process.env.WHATSAPP_APP_SECRET ?? '',
     verifyToken: process.env.WHATSAPP_VERIFY_TOKEN ?? '',
 
+    /**
+     * Nombre de la plantilla de Meta (tipo template con botón URL) que lleva
+     * el enlace de verificación. Vacío = sin plantilla aprobada: el envío del
+     * enlace se degrada y queda solo el flujo por código, que no cambia.
+     */
+    linkTemplate: process.env.WHATSAPP_LINK_TEMPLATE ?? '',
+
     /** Minutos de vida del código de verificación. */
     codeMinutes: numeric(process.env.WHATSAPP_CODE_MINUTES, 15),
 

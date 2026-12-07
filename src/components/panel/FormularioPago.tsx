@@ -68,12 +68,14 @@ export function FormularioPago({
     }
 
     /**
-     * Si es tipo 'promo', mostrar el modal con los meses gratis.
-     * Si es tipo 'checkout', redirigir a Mercado Pago.
+     * Si el servidor aplicó o reservó una promo y este formulario es el de
+     * promo, se muestra el modal con los meses y el estado reales. En cualquier
+     * otro caso se sigue `urlCheckout`: a Mercado Pago si hay cobro, o de vuelta
+     * al panel si la promo quedó reservada.
      */
-    if (tipo === 'promo') {
-      setMesesGratis(2) // Valor por defecto, el real vendría del servidor
-      setEstadoPromo('activa')
+    if (tipo === 'promo' && resultado.data.promo) {
+      setMesesGratis(resultado.data.promo.mesesGratis)
+      setEstadoPromo(resultado.data.promo.estado)
       setMostrarModalPromo(true)
     } else {
       window.location.href = resultado.data.urlCheckout

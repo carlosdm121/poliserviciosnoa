@@ -26,6 +26,7 @@ export type PerfilResultadoBusqueda = {
   shortBio: string | null
   licenseNumber: string | null
   companyVerified: boolean
+  whatsappVerified: boolean
   heartsCount: number
   image: { url: string; width: number; height: number } | null
   primaryCategory: string
@@ -128,6 +129,7 @@ export async function searchProfiles(
       shortBio: true,
       licenseNumber: true,
       companyVerifiedAt: true,
+      whatsappVerifiedAt: true,
       heartsCount: true,
       images: {
         where: { isHidden: false },
@@ -166,6 +168,7 @@ export async function searchProfiles(
       shortBio: p.shortBio,
       licenseNumber: p.licenseNumber,
       companyVerified: p.companyVerifiedAt !== null,
+      whatsappVerified: p.whatsappVerifiedAt !== null,
       heartsCount: p.heartsCount,
       image: p.images[0]
         ? { url: p.images[0].url, width: p.images[0].width, height: p.images[0].height }

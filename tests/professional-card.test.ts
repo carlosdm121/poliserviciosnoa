@@ -59,6 +59,7 @@ function persona(overrides: Partial<ProfessionalCardData> = {}): ProfessionalCar
     shortBio: 'Instalaciones eléctricas y reparaciones en el día.',
     licenseNumber: null,
     companyVerified: false,
+    whatsappVerified: true,
     heartsCount: 24,
     image: {
       url: 'https://res.cloudinary.com/demo/image/upload/ana.jpg',
@@ -121,6 +122,13 @@ describe('ProfessionalCard', () => {
     expect(html).toContain('♡ 24')
     expect(html).toContain('href="/api/contacto/ana-perez"')
     expect(html).toContain('href="/ana-perez"')
+  })
+
+  it('no afirma "WhatsApp verificado" de un perfil que no lo verificó', () => {
+    const html = render(persona({ whatsappVerified: false }))
+
+    expect(html).not.toContain('WhatsApp verificado')
+    expect(html).toContain('Ana Pérez')
   })
 
   it('muestra una empresa verificada, con matrícula y sin cobertura', () => {

@@ -8,8 +8,7 @@ import {
   guardarDatosFiscales,
   cancelarRenovacion,
   crearSuscripcion,
-  activarPromocionSiCorresponde,
-  activarPromocionPorEmail,
+  type ResultadoAltaSuscripcion,
 } from '@/services/suscripcion'
 import { err, ERROR_CODES, ok, type Resultado } from '@/types/resultado'
 
@@ -37,7 +36,9 @@ import { err, ERROR_CODES, ok, type Resultado } from '@/types/resultado'
  * URL del proveedor sin perder el referer, y el componente ya tiene el control
  * de la navegación.
  */
-export async function suscribirme(entrada: unknown): Promise<Resultado<{ urlCheckout: string }>> {
+export async function suscribirme(
+  entrada: unknown,
+): Promise<Resultado<ResultadoAltaSuscripcion>> {
   const perfil = await perfilDeLaSesion()
 
   // Se reenvía el error con `err` y no devolviendo el resultado de la otra

@@ -18,6 +18,7 @@ const persona: ProfessionalCardData = {
     'Instalaciones eléctricas, tableros y reparaciones urgentes en el día. Trabajo con materiales de primera marca y garantía escrita.',
   licenseNumber: null,
   companyVerified: false,
+  whatsappVerified: true,
   heartsCount: 24,
   image: {
     url: 'https://res.cloudinary.com/demo/image/upload/sample.jpg',
@@ -44,6 +45,7 @@ const empresa: ProfessionalCardData = {
     'Instalación y mantenimiento de aire acondicionado para hogares y comercios. Presupuesto sin cargo en el Gran Tucumán.',
   licenseNumber: 'MAT-123',
   companyVerified: true,
+  whatsappVerified: false,
   heartsCount: 8,
   image: {
     url: 'https://res.cloudinary.com/demo/image/upload/sample.jpg',

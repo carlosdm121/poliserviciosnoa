@@ -33,6 +33,7 @@ export async function obtenerPerfilPublico(slug: string) {
       teamSize: true,
       licenseNumber: true,
       companyVerifiedAt: true,
+      whatsappVerifiedAt: true,
       description: true,
       shortBio: true,
       facebookUrl: true,

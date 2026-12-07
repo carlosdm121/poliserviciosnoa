@@ -1,3 +1,5 @@
+import { randomBytes } from 'node:crypto'
+
 import { Prisma, type WhatsAppVerification } from '@prisma/client'
 
 import { env } from '@/lib/env'
@@ -93,7 +95,9 @@ export async function solicitarCodigo(
   profileId: string,
   telefonoEntrada: string,
   ip?: string,
-): Promise<Resultado<{ codigo: string; expiraEn: Date; expiraEnIso: string }>> {
+): Promise<
+  Resultado<{ codigo: string; expiraEn: Date; expiraEnIso: string; enlaceEnviado: boolean }>
+> {
   const e164 = normalizarWhatsapp(telefonoEntrada)
 
   if (!e164) {
@@ -155,6 +159,12 @@ export async function solicitarCodigo(
   }
 
   const codigo = generarCodigo()
+  // Camino nuevo: enlace por WhatsApp. Token opaco de un solo uso; solo se
+  // guarda su hash, en una fila PENDING separada, para no tocar el camino por
+  // código (la búsqueda entrante hashea 6 caracteres y no colisiona en la
+  // práctica con el hash de este token). El token crudo nunca vuelve al
+  // navegador: solo sale por la plantilla de Meta, si está configurada.
+  const tokenEnlace = randomBytes(32).toString('base64url')
   const expiraEn = new Date(Date.now() + env.whatsapp.codeMinutes * 60_000)
 
   // El cambio de número va antes de crear el código. Si va después y falla,
@@ -179,15 +189,44 @@ export async function solicitarCodigo(
         status: 'PENDING',
       },
     })
+
+    await tx.whatsAppVerification.create({
+      data: {
+        profileId,
+        phoneE164: e164,
+        codeHash: hashValor(tokenEnlace),
+        expiresAt: expiraEn,
+        status: 'PENDING',
+      },
+    })
   })
+
+  // El enlace es best-effort y va después del commit: si Meta rechaza la
+  // plantilla o no está configurada, el código de arriba sigue funcionando y
+  // nada se rompe. Sin plantilla, el profesional usa el camino de siempre.
+  let enlaceEnviado = false
+  const proveedor = getWhatsAppProvider()
+
+  if (proveedor.enviarPlantillaEnlace) {
+    const envio = await proveedor.enviarPlantillaEnlace(e164, tokenEnlace)
+    enlaceEnviado = envio.ok
+
+    if (!envio.ok) {
+      logger.warn('whatsapp: no se pudo enviar el enlace de verificación', {
+        profileId,
+        detalle: envio.detalle,
+      })
+    }
+  }
 
   logger.info('whatsapp: código generado', {
     profileId,
     telefono: enmascararTelefono(e164),
     expiraEn: expiraEn.toISOString(),
+    enlaceEnviado,
   })
 
-  return ok({ codigo, expiraEn, expiraEnIso: expiraEn.toISOString() })
+  return ok({ codigo, expiraEn, expiraEnIso: expiraEn.toISOString(), enlaceEnviado })
 }
 
 /**
@@ -232,9 +271,9 @@ async function aplicarCambioDeNumero(
     throw error
   }
 
-  // El perfil queda despublicado por la regla de publicación: sin WhatsApp
-  // verificado no puede estar visible. Sin esta llamada seguiría publicado con
-  // el número viejo, que es justo lo que D4 dice que no puede pasar.
+  // `evaluarPublicacion` no exige WhatsApp verificado (es requisito de pago,
+  // no de publicación), así que el perfil no se despublica por esto. Se
+  // resincroniza igual para que cualquier cambio derivado quede reflejado.
   await sincronizarPublicacion(profileId)
 
   logger.info('whatsapp: número cambiado, verificación revocada', {
@@ -253,7 +292,26 @@ export async function obtenerEstado(profileId: string): Promise<EstadoVerificaci
     orderBy: { createdAt: 'desc' },
   })
 
-  if (!verificacion) return null
+  if (!verificacion) {
+    // Sin pendiente pero con el número ya verificado: la UI hace polling
+    // esperando VERIFIED y, sin esto, nunca se entera sin recargar a mano.
+    const perfil = await prisma.profile.findUnique({
+      where: { id: profileId },
+      select: { whatsappVerifiedAt: true, whatsappE164: true },
+    })
+
+    if (perfil?.whatsappVerifiedAt) {
+      return {
+        status: 'VERIFIED',
+        expiraEn: null,
+        restanteSegundos: null,
+        intentosRestantes: env.whatsapp.maxAttempts,
+        telefono: enmascararTelefono(decryptField(perfil.whatsappE164) ?? ''),
+      }
+    }
+
+    return null
+  }
 
   // Expirada por reloj: no se espera al cron para mostrarla como vencida. El
   // registro queda PENDING en la base hasta que alguien lo limpie, pero la UI
@@ -276,6 +334,57 @@ export async function obtenerEstado(profileId: string): Promise<EstadoVerificaci
     intentosRestantes: Math.max(0, env.whatsapp.maxAttempts - verificacion.attempts),
     telefono: enmascararTelefono(verificacion.phoneE164),
   }
+}
+
+export type EstadoVerificacionEnlace = 'VERIFICADO' | 'YA_VERIFICADO' | 'VENCIDO' | 'INVALIDO'
+
+/**
+ * Confirma la verificación desde el enlace que llegó por WhatsApp.
+ *
+ * Es el camino nuevo para teléfonos donde cambiar de app recarga todo: el
+ * profesional toca el botón de la plantilla y aterriza verificado, sin código
+ * que reenviar. Reusa `confirmar()`, así que activa la promo reservada,
+ * resincroniza la publicación y limpia el límite igual que el camino por código.
+ *
+ * Seguridad: el token es un bearer de un solo uso y vida corta (el mismo
+ * vencimiento del código). Es más débil que el remitente certificado por Meta,
+ * que sigue siendo el camino principal; el aviso de suplantación posterior
+ * ("NO FUI YO") se mantiene como red de contención. Errores genéricos: no se
+ * distingue token inexistente de vencido a propósito.
+ */
+export async function verificarPorEnlace(token: string): Promise<EstadoVerificacionEnlace> {
+  if (!token) return 'INVALIDO'
+
+  const verificacion = await prisma.whatsAppVerification.findFirst({
+    where: { codeHash: hashValor(token), status: 'PENDING' },
+  })
+
+  if (!verificacion) {
+    // Idempotencia: abrir el enlace ya usado dice "ya estaba verificado".
+    const usada = await prisma.whatsAppVerification.findFirst({
+      where: { codeHash: hashValor(token), status: 'VERIFIED' },
+      select: { id: true },
+    })
+
+    return usada ? 'YA_VERIFICADO' : 'INVALIDO'
+  }
+
+  if (verificacion.expiresAt.getTime() <= Date.now()) {
+    await prisma.whatsAppVerification.update({
+      where: { id: verificacion.id },
+      data: { status: 'EXPIRED' },
+    })
+
+    return 'VENCIDO'
+  }
+
+  const resultado = await confirmar(verificacion, `enlace:${verificacion.id}`, verificacion.phoneE164)
+
+  if (!resultado.ok) return 'INVALIDO'
+
+  await avisarSuplantacion(verificacion.phoneE164)
+
+  return 'VERIFICADO'
 }
 
 /**

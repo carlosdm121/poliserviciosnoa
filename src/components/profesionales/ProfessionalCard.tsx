@@ -20,6 +20,7 @@ export type ProfessionalCardData = {
   shortBio: string | null
   licenseNumber: string | null
   companyVerified: boolean
+  whatsappVerified: boolean
   heartsCount: number
   image: { url: string; width: number; height: number } | null
   primaryCategory: string
@@ -115,10 +116,12 @@ export function ProfessionalCard({ profile, logueado, voto }: Props): React.Reac
 
       <div className="flex flex-1 flex-col gap-3 p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge tono="azul">
-            <Check className="check-icon" aria-hidden="true" />
-            WhatsApp verificado
-          </Badge>
+          {profile.whatsappVerified && (
+            <Badge tono="azul">
+              <Check className="check-icon" aria-hidden="true" />
+              WhatsApp verificado
+            </Badge>
+          )}
           {esEmpresa && profile.companyVerified && (
             <Badge tono="azul">Empresa verificada</Badge>
           )}

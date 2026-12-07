@@ -51,4 +51,16 @@ export interface WhatsAppProvider {
    * un fallo acá no puede dar vuelta un estado ya persistido.
    */
   enviarTexto(para: string, mensaje: MensajeWhatsApp): Promise<ResultadoEnvio>
+
+  /**
+   * Envía la plantilla con botón URL que lleva el enlace de verificación.
+   *
+   * Opcional a propósito: es un camino nuevo y no debe romper proveedores ni
+   * stubs existentes. Si el proveedor no lo implementa, o no hay plantilla
+   * configurada, el llamador degrada al flujo por código actual.
+   *
+   * Nunca tira excepción, igual que `enviarTexto`. El token viaja solo en el
+   * parámetro de la URL de la plantilla; nunca se loguea.
+   */
+  enviarPlantillaEnlace?(para: string, token: string): Promise<ResultadoEnvio>
 }

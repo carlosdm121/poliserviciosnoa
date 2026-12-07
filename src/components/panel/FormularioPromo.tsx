@@ -43,11 +43,17 @@ export function FormularioPromo({
       return
     }
 
-    // Si la suscripción quedó activa (urlCheckout === '/panel/suscripcion'),
-    // la promo se aplicó y mostramos el modal.
-    setMesesGratis(2)
-    setEstadoPromo('activa')
-    setMostrarModal(true)
+    // El servidor dice cuántos meses son y si la promo quedó activa o solo
+    // reservada a la espera de los requisitos. Sin ese dato (el código no era
+    // de meses gratis) se sigue el camino normal, que es el checkout.
+    if (resultado.data.promo) {
+      setMesesGratis(resultado.data.promo.mesesGratis)
+      setEstadoPromo(resultado.data.promo.estado)
+      setMostrarModal(true)
+      return
+    }
+
+    window.location.href = resultado.data.urlCheckout
   }
 
   return (

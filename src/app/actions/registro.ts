@@ -209,7 +209,15 @@ export async function registrarProfesional(
     const token = await crearTokenVerificacion(email)
 
     const { enviarEmailVerificacion } = await import('@/lib/email')
-    await enviarEmailVerificacion({ email, nombre: name, token })
+    const envio = await enviarEmailVerificacion({ email, nombre: name, token })
+
+    // `enviar` nunca tira: devuelve `{ ok: false }` ante un rechazo de Resend.
+    // Sin este chequeo, la cuenta quedaba creada, el usuario sin email y la UI
+    // diciendo que todo salió bien. Al tirar acá entra el rollback de abajo y el
+    // profesional reintenta el alta entera en vez de quedar trabado sin verificar.
+    if (!envio.ok) {
+      throw new Error(envio.error)
+    }
   } catch (error: unknown) {
     try {
       await prisma.user.delete({ where: { email } })
