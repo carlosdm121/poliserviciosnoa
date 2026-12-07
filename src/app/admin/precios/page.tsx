@@ -43,7 +43,7 @@ export default async function PaginaPrecios({
   const ruta = `/admin/precios?${params.toString()}`
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
+    <div className="mx-auto max-w-6xl px-4 py-8">
       <h1 className="text-3xl font-black uppercase tracking-tight">Precios</h1>
       <p className="mt-2 text-muted">
         Los aumentos de precio se programan con aviso previo: los suscriptores
@@ -129,33 +129,26 @@ export default async function PaginaPrecios({
       <section className="mt-8">
         <h2 className="text-xl font-black uppercase mb-4">Aumentos programados</h2>
 
-        <div className="mt-4 flex gap-2">
-          <select
-            name="estado"
-            onChange={(e) => {
-              const valor = (e.target as HTMLSelectElement).value
-              const siguiente = new URLSearchParams(params)
-              if (valor) siguiente.set('estado', valor)
-              else siguiente.delete('estado')
-              window.location.href = `/admin/precios?${siguiente.toString()}`
-            }}
-            className="campo w-48"
-          >
-            <option value="">Todos los estados</option>
-            <option value="PROGRAMADO" selected={estado === 'PROGRAMADO'}>
-              Programado
-            </option>
-            <option value="AVISADO" selected={estado === 'AVISADO'}>
-              Avisado
-            </option>
-            <option value="APLICADO" selected={estado === 'APLICADO'}>
-              Aplicado
-            </option>
-            <option value="CANCELADO" selected={estado === 'CANCELADO'}>
-              Cancelado
-            </option>
-          </select>
-        </div>
+        {/* Form GET y no un onChange: esto es un Server Component y un
+            handler inline rompe el render ("Event handlers cannot be passed
+            to Client Component props") — la página caía al boundary. */}
+        <form method="get" action="/admin/precios" className="mt-4 flex flex-wrap items-end gap-2">
+          <div>
+            <label htmlFor="filtro-estado" className="mb-2 block text-sm font-bold uppercase">
+              Estado
+            </label>
+            <select id="filtro-estado" name="estado" defaultValue={estado} className="campo w-48">
+              <option value="">Todos los estados</option>
+              <option value="PROGRAMADO">Programado</option>
+              <option value="AVISADO">Avisado</option>
+              <option value="APLICADO">Aplicado</option>
+              <option value="CANCELADO">Cancelado</option>
+            </select>
+          </div>
+          <button type="submit" className="btn-primario px-4 py-2 text-sm font-bold uppercase">
+            Ver
+          </button>
+        </form>
 
         <ul className="mt-6 space-y-3">
           {aumentos.filas.length === 0 ? (

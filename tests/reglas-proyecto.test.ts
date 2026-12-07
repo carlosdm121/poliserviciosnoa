@@ -299,3 +299,31 @@ describe('la pasarela tiene un solo dueño', () => {
     ).toEqual([])
   })
 })
+
+describe('un Server Component no lleva handlers inline', () => {
+  it('ninguna página de servidor usa onChange/onClick y similares', async () => {
+    const infractores: string[] = []
+
+    for (const [archivo, contenido] of await CONTENIDOS) {
+      const relativa = rutaRelativa(archivo)
+
+      if (!relativa.startsWith('src/app/')) continue
+
+      const codigo = sinComentarios(contenido)
+
+      // Los archivos de cliente sí pueden: la directiva marca la frontera.
+      if (/^\s*['"]use client['"]/.test(codigo)) continue
+
+      if (/\bon[A-Z]\w*=\{/.test(codigo)) {
+        infractores.push(relativa)
+      }
+    }
+
+    expect(
+      infractores,
+      `Estos Server Components pasan un handler inline y rompen el render ` +
+        `("Event handlers cannot be passed to Client Component props"): ${infractores.join(', ') || 'ninguno'}. ` +
+        'O el archivo lleva \'use client\', o el filtro va como form GET/server action.',
+    ).toEqual([])
+  })
+})
