@@ -30,12 +30,22 @@ export type SeccionAdmin =
   | 'monitoreo'
   | 'lanzamiento'
 
+/**
+ * Grupo de trabajo de cada sección.
+ *
+ * El menú se ordena por flujo, no por cronología de implementación: primero
+ * las bandejas que esperan una decisión, después el dinero y el catálogo, y
+ * al final el sistema. El orden del array ES el orden del menú.
+ */
+export type GrupoSeccion = 'operacion' | 'negocio' | 'sistema'
+
 export type Seccion = {
   key: SeccionAdmin
   href: string
   label: string
   descripcion: string
   soloAdmin: boolean
+  grupo: GrupoSeccion
 }
 
 export const SECCIONES_ADMIN: readonly Seccion[] = [
@@ -45,20 +55,7 @@ export const SECCIONES_ADMIN: readonly Seccion[] = [
     label: 'Resumen',
     descripcion: 'Lo que espera una decisión hoy.',
     soloAdmin: false,
-  },
-  {
-    key: 'perfiles',
-    href: '/admin/perfiles',
-    label: 'Perfiles',
-    descripcion: 'Buscar, revisar y suspender perfiles.',
-    soloAdmin: false,
-  },
-  {
-    key: 'espacios',
-    href: '/admin/espacios',
-    label: 'Crear espacio',
-    descripcion: 'Alta de un profesional que ya pagó.',
-    soloAdmin: true,
+    grupo: 'operacion',
   },
   {
     key: 'aprobaciones',
@@ -66,13 +63,23 @@ export const SECCIONES_ADMIN: readonly Seccion[] = [
     label: 'Aprobaciones',
     descripcion: 'Altas esperando revisión manual.',
     soloAdmin: false,
+    grupo: 'operacion',
   },
   {
-    key: 'riesgos',
-    href: '/admin/riesgos',
-    label: 'Riesgo y bloqueos',
-    descripcion: 'Señales, números observados y lista de bloqueo.',
+    key: 'perfiles',
+    href: '/admin/perfiles',
+    label: 'Perfiles',
+    descripcion: 'Buscar, revisar y suspender perfiles.',
     soloAdmin: false,
+    grupo: 'operacion',
+  },
+  {
+    key: 'espacios',
+    href: '/admin/espacios',
+    label: 'Crear espacio',
+    descripcion: 'Alta de un profesional que ya pagó.',
+    soloAdmin: true,
+    grupo: 'operacion',
   },
   {
     key: 'empresas',
@@ -80,6 +87,7 @@ export const SECCIONES_ADMIN: readonly Seccion[] = [
     label: 'Empresas',
     descripcion: 'Constancias de inscripción pendientes.',
     soloAdmin: false,
+    grupo: 'operacion',
   },
   {
     key: 'matriculas',
@@ -87,20 +95,7 @@ export const SECCIONES_ADMIN: readonly Seccion[] = [
     label: 'Matrículas',
     descripcion: 'Matrículas informadas por revisar.',
     soloAdmin: false,
-  },
-  {
-    key: 'precios',
-    href: '/admin/precios',
-    label: 'Precios',
-    descripcion: 'Aumentos de precio con aviso previo.',
-    soloAdmin: true,
-  },
-  {
-    key: 'soporte',
-    href: '/admin/soporte',
-    label: 'Soporte',
-    descripcion: 'Tickets de clientes, respuestas y SLA.',
-    soloAdmin: false,
+    grupo: 'operacion',
   },
   {
     key: 'moderacion',
@@ -108,13 +103,31 @@ export const SECCIONES_ADMIN: readonly Seccion[] = [
     label: 'Moderación',
     descripcion: 'Reportes, reclamos, fotos y votos.',
     soloAdmin: false,
+    grupo: 'operacion',
   },
   {
-    key: 'catalogo',
-    href: '/admin/catalogo',
-    label: 'Rubros y ciudades',
-    descripcion: 'Crear, ordenar y desactivar el catálogo.',
+    key: 'riesgos',
+    href: '/admin/riesgos',
+    label: 'Riesgo y bloqueos',
+    descripcion: 'Señales, números observados y lista de bloqueo.',
+    soloAdmin: false,
+    grupo: 'operacion',
+  },
+  {
+    key: 'soporte',
+    href: '/admin/soporte',
+    label: 'Soporte',
+    descripcion: 'Tickets de clientes, respuestas y SLA.',
+    soloAdmin: false,
+    grupo: 'operacion',
+  },
+  {
+    key: 'precios',
+    href: '/admin/precios',
+    label: 'Precios',
+    descripcion: 'Aumentos de precio con aviso previo.',
     soloAdmin: true,
+    grupo: 'negocio',
   },
   {
     key: 'finanzas',
@@ -122,6 +135,15 @@ export const SECCIONES_ADMIN: readonly Seccion[] = [
     label: 'Finanzas',
     descripcion: 'Cobros, neto y facturas con problemas.',
     soloAdmin: true,
+    grupo: 'negocio',
+  },
+  {
+    key: 'catalogo',
+    href: '/admin/catalogo',
+    label: 'Rubros y ciudades',
+    descripcion: 'Crear, ordenar y desactivar el catálogo.',
+    soloAdmin: true,
+    grupo: 'negocio',
   },
   {
     key: 'configuracion',
@@ -129,6 +151,7 @@ export const SECCIONES_ADMIN: readonly Seccion[] = [
     label: 'Configuración',
     descripcion: 'Aprobación, gracia, rubros y dominios.',
     soloAdmin: true,
+    grupo: 'sistema',
   },
   {
     key: 'auditoria',
@@ -136,6 +159,7 @@ export const SECCIONES_ADMIN: readonly Seccion[] = [
     label: 'Auditoría',
     descripcion: 'Quién hizo qué y cuándo.',
     soloAdmin: true,
+    grupo: 'sistema',
   },
   {
     key: 'monitoreo',
@@ -143,6 +167,7 @@ export const SECCIONES_ADMIN: readonly Seccion[] = [
     label: 'Monitoreo',
     descripcion: 'Errores de webhooks y corridas del cron.',
     soloAdmin: true,
+    grupo: 'sistema',
   },
   {
     key: 'lanzamiento',
@@ -150,6 +175,7 @@ export const SECCIONES_ADMIN: readonly Seccion[] = [
     label: 'Lanzamiento',
     descripcion: 'Cupones y usos de la promoción de lanzamiento.',
     soloAdmin: true,
+    grupo: 'sistema',
   },
 ] as const
 

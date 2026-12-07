@@ -30,7 +30,7 @@ export default async function LayoutAdmin({
   return (
     <div className="min-h-screen bg-paper">
       <header className="border-b-[3px] border-ink bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 lg:px-6">
           <div className="flex items-center gap-4">
             <Link href="/admin" className="text-lg font-black uppercase tracking-wide text-ink">
               Panel
@@ -47,11 +47,15 @@ export default async function LayoutAdmin({
             </Link>
           </div>
         </div>
-
-        <AdminNav secciones={secciones} />
       </header>
 
-      <main>{children}</main>
+      <div className="lg:flex">
+        <aside className="border-b-[3px] border-ink bg-white lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:shrink-0 lg:self-start lg:overflow-y-auto lg:border-b-0 lg:border-r-[3px]">
+          <AdminNav secciones={secciones} />
+        </aside>
+
+        <main className="min-w-0 flex-1">{children}</main>
+      </div>
     </div>
   )
 }
