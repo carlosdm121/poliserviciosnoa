@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import { GeneradorCodigosPromo } from '@/components/admin/GeneradorCodigosPromo'
 import { Paginacion } from '@/components/admin/Paginacion'
 import { fechaHora } from '@/lib/admin'
 import { exigirAccesoPagina } from '@/lib/admin-auth'
@@ -29,6 +30,8 @@ export default async function PaginaLanzamiento() {
       <p className="mt-2 text-muted">
         Métricas de apertura: cupones de la promoción y sus usos.
       </p>
+
+      <GeneradorCodigosPromo />
 
       <section className="mt-8">
         <h2 className="text-xl font-black uppercase">Cupones</h2>
