@@ -11,13 +11,13 @@ import { ArrowRight, Mail, Menu, Phone, Search, X } from 'lucide-react'
 import { ButtonLink } from '@/components/ui/Button'
 import { IconButton, IconLink } from '@/components/ui/IconButton'
 import { cn } from '@/lib/cn'
-import { enlaceWhatsApp, NOMBRE_PAGINA } from '@/lib/constantes'
+import { enlaceWhatsApp, NOMBRE_PAGINA, WHATSAPP_PROMO_NUMERO } from '@/lib/constantes'
 
 /**
  * Cabecera de la marca.
  *
- * Barra de utilidad navy con el teléfono en píldora azul y el alta de
- * profesionales; barra principal blanca con el logo, los enlaces actuales,
+ * Barra de utilidad navy con el botón "Comunicate" (WhatsApp) en píldora azul
+ * y el alta de profesionales; barra principal blanca con el logo, los enlaces actuales,
  * IconButtons redondos y borde inferior azul de 3px. El logo es el mismo
  * archivo de siempre: este componente solo lo escala.
  */
@@ -63,11 +63,12 @@ export function Header(): JSX.Element {
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-1.5">
           <div className="flex items-center gap-2 sm:gap-4">
             <a
-              href={enlaceWhatsApp('5493813845345')}
+              href={enlaceWhatsApp(WHATSAPP_PROMO_NUMERO)}
+              aria-label="Comunicate por WhatsApp"
               className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-noa-blue px-4 text-xs font-semibold text-white transition-colors hover:bg-noa-deep sm:text-sm"
             >
               <Phone className="h-3.5 w-3.5" aria-hidden="true" />
-              +5493813845345
+              Comunicate
             </a>
             <a
               href="mailto:poliserviciosnoa@gmail.com"
@@ -198,10 +199,11 @@ export function Header(): JSX.Element {
 
             <div className="space-y-2 border-t border-line pt-4">
               <a
-                href={enlaceWhatsApp('5493813845345')}
+                href={enlaceWhatsApp(WHATSAPP_PROMO_NUMERO)}
+                aria-label="Comunicate por WhatsApp"
                 className="flex min-h-[44px] items-center gap-2 rounded-xl px-2 font-semibold text-ink transition-colors hover:bg-surface"
               >
-                <Phone className="h-4 w-4 text-noa-blue" aria-hidden="true" /> +5493813845345
+                <Phone className="h-4 w-4 text-noa-blue" aria-hidden="true" /> Comunicate por WhatsApp
               </a>
               <a
                 href="mailto:poliserviciosnoa@gmail.com"
