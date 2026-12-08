@@ -12,7 +12,7 @@ import { signOut, useSession } from 'next-auth/react'
 import { ButtonLink } from '@/components/ui/Button'
 import { IconButton, IconLink } from '@/components/ui/IconButton'
 import { cn } from '@/lib/cn'
-import { enlaceWhatsApp, NOMBRE_PAGINA, rutaPorRol, WHATSAPP_PROMO_NUMERO } from '@/lib/constantes'
+import { enlaceConsultaPortal, NOMBRE_PAGINA, rutaPorRol } from '@/lib/constantes'
 
 /**
  * Cabecera de la marca.
@@ -77,7 +77,7 @@ export function Header(): JSX.Element {
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-1.5">
           <div className="flex items-center gap-2 sm:gap-4">
             <a
-              href={enlaceWhatsApp(WHATSAPP_PROMO_NUMERO)}
+              href={enlaceConsultaPortal()}
               aria-label="Comunicate por WhatsApp"
               className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-noa-blue px-4 text-xs font-semibold text-white transition-colors hover:bg-noa-deep sm:text-sm"
             >
@@ -253,7 +253,7 @@ export function Header(): JSX.Element {
 
             <div className="space-y-2 border-t border-line pt-4">
               <a
-                href={enlaceWhatsApp(WHATSAPP_PROMO_NUMERO)}
+                href={enlaceConsultaPortal()}
                 aria-label="Comunicate por WhatsApp"
                 className="flex min-h-[44px] items-center gap-2 rounded-xl px-2 font-semibold text-ink transition-colors hover:bg-surface"
               >

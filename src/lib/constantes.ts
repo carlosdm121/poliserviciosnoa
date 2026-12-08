@@ -174,6 +174,21 @@ export function enlaceSolicitarCodigoPromocional(): string {
 }
 
 /**
+ * Mensaje del botón "Comunicate" del header.
+ *
+ * Es una consulta sobre la plataforma ("quiero ingresar"), no la contratación
+ * de un profesional: por eso NO reusa `MENSAJE_CONTACTO`, que es el texto que
+ * abre el chat con el profesional al contactarlo desde su card o perfil.
+ */
+export const MENSAJE_CONSULTA_PORTAL =
+  'Hola, quiero ingresar a PoliserviciosNOA, necesito mas informacion de la pagina'
+
+/** Enlace del botón "Comunicate": chat directo con el WhatsApp del portal. */
+export function enlaceConsultaPortal(): string {
+  return `https://wa.me/${WHATSAPP_PROMO_NUMERO}?text=${encodeURIComponent(MENSAJE_CONSULTA_PORTAL)}`
+}
+
+/**
  * ¿Debe verse el botón "Solicitar código promocional"?
  *
  * Único dueño de la regla, igual que `evaluarPublicacion` para publicar:
