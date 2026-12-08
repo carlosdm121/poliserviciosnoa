@@ -6,12 +6,13 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 
-import { ArrowRight, Mail, Menu, Phone, Search, X } from 'lucide-react'
+import { ArrowRight, Mail, Menu, Phone, Search, User, X } from 'lucide-react'
+import { signOut, useSession } from 'next-auth/react'
 
 import { ButtonLink } from '@/components/ui/Button'
 import { IconButton, IconLink } from '@/components/ui/IconButton'
 import { cn } from '@/lib/cn'
-import { enlaceWhatsApp, NOMBRE_PAGINA, WHATSAPP_PROMO_NUMERO } from '@/lib/constantes'
+import { enlaceWhatsApp, NOMBRE_PAGINA, rutaPorRol, WHATSAPP_PROMO_NUMERO } from '@/lib/constantes'
 
 /**
  * Cabecera de la marca.
@@ -23,6 +24,19 @@ import { enlaceWhatsApp, NOMBRE_PAGINA, WHATSAPP_PROMO_NUMERO } from '@/lib/cons
  */
 export function Header(): JSX.Element {
   const pathname = usePathname()
+  const { data: sesion, status } = useSession()
+
+  const autenticado = status === 'authenticated' && sesion?.user != null
+  const destino = rutaPorRol(sesion?.user?.role)
+  const rol = sesion?.user?.role
+  const etiquetaDestino =
+    rol === 'ADMIN' || rol === 'MODERADOR'
+      ? 'Administración'
+      : rol === 'CLIENT'
+        ? 'Mis contactos'
+        : 'Mi panel'
+  const nombreVisible =
+    sesion?.user?.name?.trim() || sesion?.user?.email?.split('@')[0] || 'Mi cuenta'
   const [abierto, setAbierto] = useState(false)
 
   // Cierra el menú al cambiar de ruta (navegación sin recarga de página).
@@ -139,13 +153,38 @@ export function Header(): JSX.Element {
               Publicá tu servicio
             </ButtonLink>
 
-            <ButtonLink
-              href="/login"
-              variante="ghost"
-              className="hidden px-3 md:inline-flex"
-            >
-              Entrar
-            </ButtonLink>
+            {status === 'loading' ? (
+              <span
+                className="hidden h-11 w-28 animate-pulse rounded-full bg-surface md:block"
+                aria-hidden="true"
+              />
+            ) : autenticado ? (
+              <>
+                <Link
+                  href={destino}
+                  aria-label={`Ir a ${etiquetaDestino}`}
+                  className="hidden min-h-[44px] max-w-[190px] items-center gap-2 px-3 text-sm font-semibold text-ink transition-colors hover:text-noa-blue md:inline-flex"
+                >
+                  <User className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{nombreVisible}</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => void signOut({ callbackUrl: '/' })}
+                  className="hidden min-h-[44px] items-center px-3 text-sm font-semibold text-muted transition-colors hover:text-ink md:inline-flex"
+                >
+                  Cerrar sesión
+                </button>
+              </>
+            ) : (
+              <ButtonLink
+                href="/login"
+                variante="ghost"
+                className="hidden px-3 md:inline-flex"
+              >
+                Entrar
+              </ButtonLink>
+            )}
 
             <IconButton
               id="boton-menu-movil"
@@ -175,7 +214,12 @@ export function Header(): JSX.Element {
         >
           <div className="mx-auto max-w-7xl space-y-4 px-4 py-4">
             <ul role="none" className="space-y-1">
-              {[...enlaces, { href: '/login', etiqueta: 'Entrar' }].map((item) => (
+              {[
+                ...enlaces,
+                autenticado
+                  ? { href: destino, etiqueta: etiquetaDestino }
+                  : { href: '/login', etiqueta: 'Entrar' },
+              ].map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
@@ -192,6 +236,16 @@ export function Header(): JSX.Element {
                 </li>
               ))}
             </ul>
+
+            {autenticado && (
+              <button
+                type="button"
+                onClick={() => void signOut({ callbackUrl: '/' })}
+                className="flex min-h-[48px] w-full items-center rounded-xl px-3 text-base font-semibold text-ink transition-colors hover:bg-surface"
+              >
+                Cerrar sesión
+              </button>
+            )}
 
             <ButtonLink href="/registro" onClick={cerrarMenu} className="w-full">
               Publicá tu servicio

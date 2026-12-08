@@ -142,6 +142,19 @@ export function enlaceComprobantePago(): string {
 }
 
 /**
+ * Ruta de destino tras ingresar, según el rol.
+ *
+ * `/panel` es solo para profesionales: un cliente ahí ve el alta de
+ * profesional, que no es lo suyo. La usan el login, el header (estado de
+ * sesión) y la página de login (rebote si ya hay sesión).
+ */
+export function rutaPorRol(rol: string | null | undefined): string {
+  if (rol === 'ADMIN' || rol === 'MODERADOR') return '/admin'
+  if (rol === 'CLIENT') return '/mis-contactos'
+  return '/panel'
+}
+
+/**
  * Número donde el profesional pide el código promocional de lanzamiento.
  *
  * Es el WhatsApp del dueño del portal. Vive acá y no duplicado en cada

@@ -1,8 +1,12 @@
 import type { Metadata } from 'next'
+import { getServerSession } from 'next-auth'
 import Link from 'next/link'
+import { redirect } from 'next/navigation'
 import { Suspense } from 'react'
 
 import { FormularioLogin } from '@/components/auth/FormularioLogin'
+import { authOptions } from '@/lib/auth'
+import { rutaPorRol } from '@/lib/constantes'
 
 // Render por request: si se prerenderiza, Next no inyecta el nonce de la CSP.
 export const dynamic = 'force-dynamic'
@@ -18,7 +22,13 @@ export const metadata: Metadata = {
  * Va envuelto en `Suspense` porque `useSearchParams` fuerza renderizado
  * dinámico y Next.js lo exige en build si no hay un límite de carga encima.
  */
-export default function PaginaLogin(): React.ReactElement {
+export default async function PaginaLogin(): Promise<React.ReactElement> {
+  // Con sesión activa no se vuelve a pedir el login: rebote directo al panel
+  // del rol. Sin esto, quien ya entró veía el formulario otra vez y parecía
+  // que su sesión no existía.
+  const sesion = await getServerSession(authOptions)
+  if (sesion?.user) redirect(rutaPorRol(sesion.user.role))
+
   return (
     <div className="mx-auto my-12 max-w-[440px] rounded-2xl border border-line bg-white p-6 shadow-md sm:my-20 sm:p-8">
       <h1 className="text-title font-extrabold tracking-tight text-ink">Entrar</h1>

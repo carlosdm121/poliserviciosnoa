@@ -1153,3 +1153,33 @@ dominio verificado en Resend, ver la sesión anterior).
   quiere el baneo completo desde la interfaz.
 - Verificado: typecheck, lint, 522 tests y build en verde.
 
+---
+
+## Sesión 2026-12-08 — el header no mostraba la sesión (login "permanente")
+
+**Problema reportado:** al entrar, la página no aparecía como logueada
+(comparación: MercadoLibre) y había que volver a ingresar.
+
+**Diagnóstico:** la sesión siempre persistió bien (JWT, `maxAge` 30 días,
+`src/lib/auth.ts:150`); el bug del loop de noviembre ya estaba corregido.
+Lo que faltaba era la *representación*: el `Header` nunca leía la sesión
+y siempre mostraba "Entrar". Tampoco existía botón de cerrar sesión en
+ninguna pantalla ni `SessionProvider` en la app.
+
+**Correcciones:**
+
+- `src/app/layout.tsx` envuelve todo en `ProveedorSesion`
+  (`src/components/auth/ProveedorSesion.tsx`, cliente) — importar
+  `SessionProvider` directo desde el layout rompe el prerender de
+  `/_not-found` ("React Context is unavailable in Server Components").
+- `Header` usa `useSession`: logueado muestra nombre (o prefijo del email)
+  → destino por rol + "Cerrar sesión" (`signOut` a `/`); en el menú móvil,
+  la entrada pasa a ser el destino + cerrar sesión. Mientras carga, un
+  placeholder para no parpadear "Entrar".
+- `/login` con sesión activa rebota al destino del rol (server-side).
+- `rutaPorRol()` en `src/lib/constantes.ts` es la única definición del
+  mapeo rol → ruta; la usan header, login y `FormularioLogin`.
+- Botón flotante del header: el número crudo pasó a ser "Comunicate".
+
+Verificado: typecheck, lint, 526 tests y build en verde.
+

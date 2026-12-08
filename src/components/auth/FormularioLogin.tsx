@@ -7,15 +7,12 @@ import Link from 'next/link'
 
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
+import { rutaPorRol } from '@/lib/constantes'
 
 /** El panel de destino depende del rol: `/panel` es solo para profesionales. */
 async function destinoPorRol(): Promise<string> {
   const sesion = await getSession()
-  const rol = sesion?.user?.role
-
-  if (rol === 'ADMIN' || rol === 'MODERADOR') return '/admin'
-  if (rol === 'CLIENT') return '/mis-contactos'
-  return '/panel'
+  return rutaPorRol(sesion?.user?.role)
 }
 
 /**

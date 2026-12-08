@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { Inter, Manrope } from 'next/font/google'
 
+import { ProveedorSesion } from '@/components/auth/ProveedorSesion'
 import { Footer } from '@/components/layout/Footer'
 import { Header } from '@/components/layout/Header'
 import { ServiceWorkerRegister } from '@/components/legales/ServiceWorkerRegister'
@@ -107,13 +108,15 @@ export default function RootLayout({
           Saltar al contenido
         </a>
 
-        <Header />
+        <ProveedorSesion>
+          <Header />
 
-        <main id="contenido" className="flex-1">
-          {children}
-        </main>
+          <main id="contenido" className="flex-1">
+            {children}
+          </main>
 
-        <Footer />
+          <Footer />
+        </ProveedorSesion>
       </body>
     </html>
   )
