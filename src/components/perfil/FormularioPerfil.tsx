@@ -90,6 +90,11 @@ export function FormularioPerfil({
   const [rubroSecundario, setRubroSecundario] = useState(inicial.secondaryCategoryId)
   const [subcategorias, setSubcategorias] = useState<string[]>(inicial.subcategoryIds)
   const [matricula, setMatricula] = useState(inicial.licenseNumber)
+  // Los selectores de rubro se muestran compactos cuando ya hay una elección.
+  // Sin este estado, la lista completa de grupos queda abierta todo el formulario
+  // aunque el profesional ya haya decidido.
+  const [editandoRubroPrincipal, setEditandoRubroPrincipal] = useState(false)
+  const [editandoRubroSecundario, setEditandoRubroSecundario] = useState(false)
 
   const [telefono, setTelefono] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -109,6 +114,60 @@ export function FormularioPerfil({
       .filter((rubro) => elegidos.has(rubro.id))
       .flatMap((rubro) => rubro.subcategorias)
   }, [grupos, rubroPrincipal, rubroSecundario])
+
+  // ---------- Rubros elegidos, con su grupo ----------
+  // Sirve para mostrar el resumen compacto sin volver a recorrer el catálogo
+  // en cada línea del JSX.
+  const rubrosConGrupo = useMemo(
+    () =>
+      grupos.flatMap((grupo) =>
+        grupo.rubros.map((rubro) => ({ grupo: grupo.nombre, rubro })),
+      ),
+    [grupos],
+  )
+
+  const rubroPrincipalSeleccionado = rubrosConGrupo.find(
+    ({ rubro }) => rubro.id === rubroPrincipal,
+  )
+  const rubroSecundarioSeleccionado = rubrosConGrupo.find(
+    ({ rubro }) => rubro.id === rubroSecundario,
+  )
+
+  function filtrarSubcategoriasSegunRubros(ids: string[]): void {
+    const elegidos = new Set(ids.filter(Boolean))
+    const validas = new Set(
+      grupos
+        .flatMap((grupo) => grupo.rubros)
+        .filter((rubro) => elegidos.has(rubro.id))
+        .flatMap((rubro) => rubro.subcategorias)
+        .map((sub) => sub.id),
+    )
+    setSubcategorias((previas) => previas.filter((id) => validas.has(id)))
+  }
+
+  function elegirRubroPrincipal(id: string): void {
+    setRubroPrincipal(id)
+    // Si el nuevo principal era el secundario actual, queda vacío: dos filas
+    // con el mismo rubro no son una elección válida.
+    const secundarioVigente = id === rubroSecundario ? '' : rubroSecundario
+    if (!secundarioVigente) setRubroSecundario('')
+    filtrarSubcategoriasSegunRubros([id, secundarioVigente])
+    // Compactar apenas se elige: el profesional ya expresó su decisión y el
+    // resto del formulario (detalles y matrícula) tiene que quedar a la vista.
+    setEditandoRubroPrincipal(false)
+  }
+
+  function elegirRubroSecundario(id: string): void {
+    setRubroSecundario(id)
+    filtrarSubcategoriasSegunRubros([rubroPrincipal, id])
+    setEditandoRubroSecundario(false)
+  }
+
+  function quitarRubroSecundario(): void {
+    setRubroSecundario('')
+    filtrarSubcategoriasSegunRubros([rubroPrincipal])
+    setEditandoRubroSecundario(false)
+  }
 
   // ---------- Etiqueta de matrícula ----------
   const etiquetaMatricula = useMemo(() => {
@@ -634,37 +693,121 @@ export function FormularioPerfil({
         <h2 className="mt-3 text-xl font-extrabold tracking-tight text-ink">Qué hacés</h2>
 
           <p className="mt-3 text-sm text-muted">
-            Rubros: <span className="font-mono">{rubroPrincipal ? 1 : 0}/{LIMITES_PERFIL.rubros}</span>
+            Rubros: <span className="font-mono">{(rubroPrincipal ? 1 : 0) + (rubroSecundario ? 1 : 0)}/{LIMITES_PERFIL.rubros}</span>
             . El principal es el que se muestra primero en las búsquedas.
           </p>
 
           <div className="mt-6 space-y-5">
-            <SelectorRubro
-              etiqueta="Rubro principal"
-              grupos={grupos}
-              valor={rubroPrincipal}
-              onChange={(id) => {
-                setRubroPrincipal(id)
-                const validas = new Set(
-                  grupos
-                    .flatMap((g) => g.rubros)
-                    .filter((r) => r.id === id)
-                    .flatMap((r) => r.subcategorias)
-                    .map((s) => s.id),
-                )
-                setSubcategorias((previas) => previas.filter((s) => validas.has(s)))
-              }}
-              requerido
-            />
+            {rubroPrincipalSeleccionado && !editandoRubroPrincipal ? (
+              <div className="flex flex-wrap items-center justify-between gap-4 rounded-card border-[1.5px] border-line-field bg-surface/60 p-4">
+                <div className="min-w-0">
+                  <p className="text-xs font-black uppercase tracking-widest text-muted">
+                    Rubro principal *
+                  </p>
+                  <p className="mt-1 text-lg font-extrabold leading-tight text-ink">
+                    {rubroPrincipalSeleccionado.rubro.nombre}
+                  </p>
+                  <p className="mt-0.5 text-sm text-muted">
+                    {rubroPrincipalSeleccionado.grupo}
+                  </p>
+                </div>
+                <Button
+                  variante="secondary"
+                  onClick={() => setEditandoRubroPrincipal(true)}
+                  className="shrink-0 px-4"
+                >
+                  Cambiar
+                </Button>
+              </div>
+            ) : (
+              <div>
+                <SelectorRubro
+                  etiqueta="Rubro principal"
+                  grupos={grupos}
+                  valor={rubroPrincipal}
+                  onChange={elegirRubroPrincipal}
+                  requerido
+                />
+                {rubroPrincipalSeleccionado && (
+                  <div className="mt-3">
+                    <Button
+                      variante="ghost"
+                      onClick={() => setEditandoRubroPrincipal(false)}
+                      className="px-4"
+                    >
+                      Cancelar
+                    </Button>
+                  </div>
+                )}
+              </div>
+            )}
 
-            <SelectorRubro
-              etiqueta="Rubro secundario"
-              grupos={grupos}
-              valor={rubroSecundario}
-              onChange={setRubroSecundario}
-              excluir={rubroPrincipal}
-              ayuda="Opcional. El que más te conviene elegir es el que se busca más."
-            />
+            {rubroSecundarioSeleccionado && !editandoRubroSecundario ? (
+              <div className="flex flex-wrap items-center justify-between gap-4 rounded-card border-[1.5px] border-line-field bg-surface/60 p-4">
+                <div className="min-w-0">
+                  <p className="text-xs font-black uppercase tracking-widest text-muted">
+                    Rubro secundario
+                  </p>
+                  <p className="mt-1 text-lg font-extrabold leading-tight text-ink">
+                    {rubroSecundarioSeleccionado.rubro.nombre}
+                  </p>
+                  <p className="mt-0.5 text-sm text-muted">
+                    {rubroSecundarioSeleccionado.grupo}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    variante="secondary"
+                    onClick={() => setEditandoRubroSecundario(true)}
+                    className="px-4"
+                  >
+                    Cambiar
+                  </Button>
+                  <Button variante="ghost" onClick={quitarRubroSecundario} className="px-4">
+                    Quitar
+                  </Button>
+                </div>
+              </div>
+            ) : rubroSecundario || editandoRubroSecundario ? (
+              <div>
+                <SelectorRubro
+                  etiqueta="Rubro secundario"
+                  grupos={grupos}
+                  valor={rubroSecundario}
+                  onChange={elegirRubroSecundario}
+                  excluir={rubroPrincipal}
+                  ayuda="Opcional. El que más te conviene elegir es el que se busca más."
+                />
+                <div className="mt-3">
+                  <Button
+                    variante="ghost"
+                    onClick={() => setEditandoRubroSecundario(false)}
+                    className="px-4"
+                  >
+                    Cancelar
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-center justify-between gap-4 rounded-card border border-dashed border-line-field p-4">
+                <div className="min-w-0">
+                  <p className="text-xs font-black uppercase tracking-widest text-muted">
+                    Rubro secundario
+                  </p>
+                  <p className="mt-1 font-extrabold text-ink">Opcional</p>
+                  <p className="mt-0.5 text-sm text-muted">
+                    El que más te conviene elegir es el que se busca más.
+                  </p>
+                </div>
+                <Button
+                  variante="secondary"
+                  onClick={() => setEditandoRubroSecundario(true)}
+                  className="shrink-0 px-4"
+                >
+                  Elegir
+                </Button>
+              </div>
+            )}
           </div>
 
           {subcategoriasDisponibles.length > 0 && (
