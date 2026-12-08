@@ -376,6 +376,19 @@ export const GRUPOS: Grupo[] = [
           { name: 'Limpieza de tapizados', slug: 'limpieza-tapizados' },
         ],
       },
+      {
+        name: 'Cadetería y mensajería',
+        slug: 'cadeteria-mensajeria',
+        icon: 'Bike',
+        subcategories: [
+          { name: 'Entregas en moto', slug: 'entregas-en-moto' },
+          { name: 'Entregas en bicicleta', slug: 'entregas-en-bicicleta' },
+          { name: 'Mensajería exprés', slug: 'mensajeria-expres' },
+          { name: 'Trámites y gestiones', slug: 'tramites-y-gestiones' },
+          { name: 'Delivery de comida', slug: 'delivery-de-comida' },
+          { name: 'Delivery de compras', slug: 'delivery-de-compras' },
+        ],
+      },
     ],
   },
   {
@@ -566,6 +579,19 @@ export const GRUPOS: Grupo[] = [
           { name: 'Entrenamiento funcional', slug: 'entrenamiento-funcional' },
         ],
       },
+      {
+        name: 'Enfermería a domicilio',
+        slug: 'enfermeria-domicilio',
+        icon: 'HeartPulse',
+        requiresLicense: true,
+        licenseLabel: 'Matrícula profesional de Enfermería',
+        subcategories: [
+          { name: 'Curaciones a domicilio', slug: 'curaciones-a-domicilio' },
+          { name: 'Inyectables', slug: 'inyectables' },
+          { name: 'Control de presión y signos vitales', slug: 'control-presion-signos' },
+          { name: 'Cuidados postoperatorios', slug: 'cuidados-postoperatorios' },
+        ],
+      },
     ],
   },
   {
@@ -699,6 +725,18 @@ export const GRUPOS: Grupo[] = [
           { name: 'Arreglos florales', slug: 'arreglos-florales' },
           { name: 'Mesa de dulces', slug: 'mesa-dulces' },
           { name: 'Cartelería', slug: 'carteleria' },
+        ],
+      },
+      {
+        name: 'Sándwiches, minutas y viandas',
+        slug: 'sandwiches-minutas-viandas',
+        icon: 'Sandwich',
+        subcategories: [
+          { name: 'Sándwiches', slug: 'sandwiches' },
+          { name: 'Minutas', slug: 'minutas' },
+          { name: 'Viandas', slug: 'viandas' },
+          { name: 'Comida para llevar', slug: 'comida-para-llevar' },
+          { name: 'Lunch para oficinas', slug: 'lunch-para-oficinas' },
         ],
       },
     ],
