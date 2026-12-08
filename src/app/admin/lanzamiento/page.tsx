@@ -45,30 +45,38 @@ export default async function PaginaLanzamiento() {
               No hay cupones creados todavía.
             </li>
           ) : (
-            cupones.map((c) => (
-              <li key={c.id} className="p-4">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <p className="font-black">{c.codigo}</p>
-                    <p className="text-sm text-muted">
-                      {c.tipo}
-                      {c.valor !== null ? ` (${c.valor})` : ''} ·
-                      {c.usosRestantes} / {c.cupoMaximoUsos} cupos ·
-                      {fechaHora(c.vigenteDesde)}
-                    </p>
-                    <span
-                      className={`etiqueta ${
-                        c.activo
-                          ? 'bg-green-50 text-green-900 border-green-700'
-                          : 'bg-red-50 text-red-900 border-red-700'
-                      }`}
-                    >
-                      {c.activo ? 'Activo' : 'Inactivo'}
-                    </span>
+            cupones.map((c) => {
+              const agotado = c.usosRestantes <= 0
+
+              return (
+                <li key={c.id} className="p-4">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <p className={`font-black ${agotado ? 'line-through decoration-2 text-muted' : ''}`}>
+                        {c.codigo}
+                      </p>
+                      <p className="text-sm text-muted">
+                        {c.tipo}
+                        {c.valor !== null ? ` (${c.valor})` : ''} ·
+                        {c.usosRestantes} / {c.cupoMaximoUsos} cupos ·
+                        {fechaHora(c.vigenteDesde)}
+                      </p>
+                      <span
+                        className={`etiqueta ${
+                          agotado
+                            ? 'bg-neutral-100 text-neutral-600 border-neutral-400'
+                            : c.activo
+                              ? 'bg-green-50 text-green-900 border-green-700'
+                              : 'bg-red-50 text-red-900 border-red-700'
+                        }`}
+                      >
+                        {agotado ? 'Usado' : c.activo ? 'Activo' : 'Inactivo'}
+                      </span>
+                    </div>
                   </div>
-                </div>
-              </li>
-            ))
+                </li>
+              )
+            })
           )}
         </ul>
 
@@ -79,7 +87,8 @@ export default async function PaginaLanzamiento() {
 
       <p className="mt-10 text-xs text-muted">
         Fuente: tablas `Cupon` y `CuponRedencion`. Los códigos `PROMO-` otorgan 2
-        meses gratis y son de un solo uso.
+        meses gratis y son de un solo uso. Los códigos agotados se muestran
+        tachados; el registro se conserva como historial.
       </p>
     </div>
   )

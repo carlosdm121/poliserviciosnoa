@@ -1093,3 +1093,63 @@ Sin dominio verificado no hay forma de mandar a usuarios reales. El atajo
 `onboarding@resend.dev` solo entrega al email dueño de la cuenta de Resend y
 sirve únicamente para probar el circuito propio.
 
+---
+
+## Sesión 2026-12-07 — flujo de alta hasta pedir el código promocional
+
+**Estado: implementado y verificado en local (typecheck, lint, tests, build). Sin commitear.**
+
+El flujo pedido por el dueño quedó así, de punta a punta:
+
+1. Formulario en `/registro` → al crear la cuenta aparecen **Abrir mi correo**
+   (webmail según el dominio) y **Verificar WhatsApp** si la sesión automática
+   funcionó (`FormularioPerfil` modo alta).
+2. Botón del email → `/verificar-email?token=...` → ahora el botón principal es
+   **Verificar WhatsApp** (`/panel/whatsapp`) y el secundario **Ir a mi panel**.
+3. `/panel/whatsapp` → "Verificar mi número" genera el código y manda el enlace
+   por la plantilla de Meta al número del profesional (best-effort); el botón
+   verde de fallback abre WhatsApp hacia la plataforma con el código ya escrito.
+   El enlace (`/verificar-whatsapp?token=...`) verifica y redirige a
+   `?estado=ok` sin el token en la URL.
+4. **Nuevo:** con email + WhatsApp verificados, sin promo reservada y sin
+   suscripción activa, aparece **Solicitar código promocional** en tres lugares:
+   el panel (`/panel`), la pantalla de WhatsApp ya verificado (tras la recarga
+   automática del polling) y la pantalla `/verificar-whatsapp?estado=ok`. El
+   botón abre `wa.me/5493813845345` con el mensaje exacto *"Hola me inscribi en
+   PoliserviciosNOA, solicito me proporciones el Codigo Promocional"*, desde el
+   WhatsApp del profesional al del dueño (contacto directo).
+5. La regla de visibilidad tiene un solo dueño:
+   `puedeSolicitarCodigoPromocional` en `src/lib/constantes.ts`, junto a
+   `WHATSAPP_PROMO_NUMERO` y `enlaceSolicitarCodigoPromocional()`. El panel la
+   lee vía `EstadoPanel.mostrarSolicitarCodigo` (`src/services/panel.ts`).
+6. La landing `/publica-tu-servicio` dejó de usar el mensaje genérico de
+   contacto para la promo: "Pedir mi código" usa el mismo enlace nuevo.
+
+Tests: `tests/solicitar-codigo.test.ts` (7). Suite completa verde salvo un
+timeout flaky de `reglas-proyecto` en la corrida paralela (pasa solo, 8/8).
+Pendiente: commit y prueba real en producción (el email sigue dependiendo del
+dominio verificado en Resend, ver la sesión anterior).
+
+---
+
+## Sesión 2026-12-08 — cupones usados tachados; borrar baneados descartado
+
+- **`/admin/lanzamiento`:** los cupones con `usosRestantes <= 0` se muestran
+  tachados (línea sobre el código) con etiqueta "Usado". No se borran: el
+  registro y las `CuponRedencion` quedan como historial (mismo criterio que
+  las facturas, D29).
+- **Eliminar perfiles baneados desde el panel: NO se hizo.** No es
+  recomendable: se perdería la auditoría (D43), las facturas y pagos deben
+  conservarse por plazo fiscal (4.4), un borrado duro puede dejar
+  preapprovals de Mercado Pago vivos sin registro (D26) y archivos en
+  Cloudinary huérfanos. La suspensión ya saca al perfil de lo público
+  (`CONDICION_PERFIL_PUBLICO` excluye SUSPENDED/REJECTED) y es reversible;
+  la supresión de datos personales ya tiene su flujo (Ley 25.326, anonimiza
+  y conserva el hash de bloqueo si hubo fraude). En `/admin/perfiles` el
+  filtro "Moderación" permite ocultar suspendidos/rechazados de la lista.
+- **Hallazgo:** `adminSuspenderYBloquear` (`src/app/actions/admin.ts:421`)
+  suspende y bloquea email/WhatsApp en una operación, pero **ninguna UI lo
+  llama**: el panel solo suspende. Cablearlo es el paso siguiente si se
+  quiere el baneo completo desde la interfaz.
+- Verificado: typecheck, lint, 522 tests y build en verde.
+
