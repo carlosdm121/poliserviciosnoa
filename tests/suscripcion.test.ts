@@ -43,7 +43,6 @@ describe('requisitos para pagar', () => {
       ['whatsappVerificado', 'WHATSAPP_SIN_VERIFICAR'],
       ['tieneRubroPrincipal', 'SIN_RUBRO_PRINCIPAL'],
       ['perfilCompleto', 'PERFIL_INCOMPLETO'],
-      ['tieneDatosFiscales', 'DATOS_FISCALES_INCOMPLETOS'],
     ] as const
 
     for (const [campo, esperado] of casos) {
@@ -65,6 +64,16 @@ describe('requisitos para pagar', () => {
 
     expect(faltantes).toHaveLength(4)
     expect(faltantes).not.toContain('DATOS_FISCALES_INCOMPLETOS')
+  })
+
+  it('persona sin datos fiscales puede pagar: el requisito fiscal es solo de empresas', () => {
+    const faltantes = evaluarRequisitosPago({
+      ...COMPLETO,
+      esEmpresa: false,
+      tieneDatosFiscales: false,
+    })
+
+    expect(faltantes).toEqual([])
   })
 
   it('empresa sin datos fiscales marca DATOS_FISCALES_INCOMPLETOS', () => {

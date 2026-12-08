@@ -89,6 +89,7 @@ export async function obtenerEstadoPanel(userId: string): Promise<EstadoPanel> {
       email: usuario?.email ?? '',
       promoReservada: false,
       mostrarSolicitarCodigo: false,
+      tieneSuscripcion: false,
       pasos: [],
       perfil: null,
     }
@@ -136,6 +137,7 @@ export async function obtenerEstadoPanel(userId: string): Promise<EstadoPanel> {
     email: usuario.email,
     promoReservada,
     mostrarSolicitarCodigo,
+    tieneSuscripcion: perfil.subscription !== null,
     pasos,
     perfil: {
       id: perfil.id,
@@ -155,6 +157,8 @@ export type EstadoPanel = {
   email: string
   promoReservada: boolean
   mostrarSolicitarCodigo: boolean
+  /** Existe una suscripción (aunque esté vencida o pendiente). */
+  tieneSuscripcion: boolean
   pasos: Paso[]
   perfil: {
     id: string

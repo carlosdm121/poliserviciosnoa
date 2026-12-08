@@ -83,7 +83,7 @@ export const MOTIVOS_REQUISITO: Record<RequisitoPago, string> = {
 /** Sección donde se resuelve cada requisito. */
 export const RUTA_POR_REQUISITO: Record<RequisitoPago, string> = {
   EMAIL_SIN_VERIFICAR: '/reenviar-verificacion',
-  WHATSAPP_SIN_VERIFICAR: '/panel/whatsapp',
+  WHATSAPP_SIN_VERIFICAR: '/verificar-whatsapp',
   PERFIL_INCOMPLETO: '/panel/perfil',
   SIN_RUBRO_PRINCIPAL: '/panel/perfil',
   DATOS_FISCALES_INCOMPLETOS: '/panel/datos-fiscales',
@@ -111,7 +111,6 @@ export function evaluarRequisitosPago(entrada: EntradaRequisitos): RequisitoPago
   }
   if (!entrada.tieneRubroPrincipal) faltantes.push('SIN_RUBRO_PRINCIPAL')
   if (!entrada.perfilCompleto) faltantes.push('PERFIL_INCOMPLETO')
-  if (!entrada.tieneDatosFiscales) faltantes.push('DATOS_FISCALES_INCOMPLETOS')
 
   return faltantes
 }

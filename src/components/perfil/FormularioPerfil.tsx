@@ -100,12 +100,11 @@ export function FormularioPerfil({
   const [telefono, setTelefono] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [guardado, setGuardado] = useState(false)
-  // Email del alta y si el login automático funcionó: el bloque de éxito los
-  // necesita para ofrecer "Abrir mi correo" y, solo con sesión iniciada,
-  // "Verificar WhatsApp" (sin sesión, /panel/whatsapp rebota al login).
+  // Email del alta: el bloque de éxito lo usa para ofrecer "Abrir mi correo"
+  // cuando el login automático falló y hay que entrar desde /login.
   const [emailAlta, setEmailAlta] = useState('')
-  const [sesionIniciada, setSesionIniciada] = useState(false)
   const [pendiente, arrancar] = useTransition()
+  const router = useRouter()
 
   function manejarTelefono(valor: string): void {
     setTelefono(valor)
@@ -294,12 +293,15 @@ export function FormularioPerfil({
           }
 
           if (sesionOk) {
-            setSesionIniciada(true)
-          } else {
-            setError(
-              'Cuenta creada, pero no se pudo iniciar sesión automáticamente. Entrá desde /login con tu email y contraseña.',
-            )
+            // El alta sigue en su propia pantalla: el panel queda bloqueado
+            // hasta verificar email, WhatsApp y cargar el código promocional.
+            router.push('/verificar-email')
+            return
           }
+
+          setError(
+            'Cuenta creada, pero no se pudo iniciar sesión automáticamente. Entrá desde /login con tu email y contraseña.',
+          )
           setGuardado(true)
           return
         }
@@ -927,11 +929,6 @@ export function FormularioPerfil({
               >
                 Abrir mi correo
               </a>
-              {sesionIniciada && (
-                <Link href="/panel/whatsapp" className="btn-whatsapp">
-                  Verificar WhatsApp
-                </Link>
-              )}
             </div>
           )}
         </div>

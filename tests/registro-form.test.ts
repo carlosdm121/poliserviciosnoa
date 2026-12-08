@@ -12,6 +12,8 @@ vi.mock('next/link', () => ({
 
 vi.mock('next-auth/react', () => ({ signIn: vi.fn() }))
 
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }))
+
 vi.mock('@/app/actions/registro', () => ({ registrarProfesional: vi.fn() }))
 
 vi.mock('@/app/actions/perfil', () => ({ guardarDatosPerfil: vi.fn() }))

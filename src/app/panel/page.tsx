@@ -1,12 +1,9 @@
 import type { Metadata } from 'next'
 import { getServerSession } from 'next-auth'
-import Link from 'next/link'
+import { redirect } from 'next/navigation'
 
 import { authOptions } from '@/lib/auth'
 import { env } from '@/lib/env'
-import { enlaceSolicitarCodigoPromocional } from '@/lib/constantes'
-import { urlAbrirCorreo } from '@/lib/correo'
-import { numeroPlataforma } from '@/lib/whatsapp'
 import { obtenerEstadoPanel, obtenerMetricasPanel } from '@/services/panel'
 import { PanelNavbar } from '@/components/panel/PanelNavbar'
 import { PanelPasos } from '@/components/panel/PanelPasos'
@@ -35,6 +32,15 @@ export default async function PanelPage(): Promise<React.ReactElement> {
   const session = await getServerSession(authOptions)
   const estado = await obtenerEstadoPanel(session?.user.id ?? '')
 
+  // El panel queda bloqueado hasta completar el alta: cada paso tiene su
+  // propia pantalla con un solo botón. Los suscriptores (aunque estén
+  // vencidos o pendientes) no se expulsan: ya pasaron el alta.
+  if (estado.existePerfil && estado.perfil) {
+    if (!estado.emailVerificado) redirect('/verificar-email')
+    if (!estado.perfil.whatsappVerificado) redirect('/verificar-whatsapp')
+    if (!estado.tieneSuscripcion) redirect('/solicitar-codigo-promocional')
+  }
+
   let metricas
   if (estado.existePerfil && estado.perfil) {
     metricas = await obtenerMetricasPanel(estado.perfil.id)
@@ -43,11 +49,6 @@ export default async function PanelPage(): Promise<React.ReactElement> {
   const urlPerfil = estado.perfil?.slug
     ? `${env.NEXTAUTH_URL.replace(/\/+$/, '')}/p/${estado.perfil.slug}`
     : null
-
-  // Número de la plataforma para la ayuda por WhatsApp. Puede estar vacío
-  // en desarrollo (mock): en ese caso la ayuda va a /soporte en vez de
-  // apuntar a un wa.me/ roto.
-  const numeroAyuda = numeroPlataforma()
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
@@ -60,61 +61,6 @@ export default async function PanelPage(): Promise<React.ReactElement> {
           {urlPerfil && <CompartirPerfil url={urlPerfil} />}
         </div>
       </header>
-
-      {estado.existePerfil && estado.mostrarSolicitarCodigo && (
-        <div className="mb-6 border-[3px] border-ink bg-paper p-4">
-          <p className="font-bold">Ya verificaste tu email y tu WhatsApp.</p>
-          <p className="mt-1 text-sm">
-            Si te inscribiste, pedinos el código promocional de lanzamiento por WhatsApp y lo
-            cargás en Suscripción.
-          </p>
-          <a
-            href={enlaceSolicitarCodigoPromocional()}
-            target="_blank"
-            rel="noreferrer noopener"
-            className="btn-whatsapp mt-4"
-          >
-            Solicitar código promocional
-          </a>
-        </div>
-      )}
-
-      {estado.existePerfil && estado.promoReservada && (
-        <div className="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-lg">
-          <p className="font-bold">Tenés una promo reservada.</p>
-          <p className="text-sm mt-1">Verificá tu email y WhatsApp para activarla.</p>
-          <div className="mt-4 flex flex-wrap items-center gap-3">
-            <a
-              href={urlAbrirCorreo(estado.email)}
-              target="_blank"
-              rel="noreferrer noopener"
-              className="btn-secundario"
-            >
-              Abrir mi correo
-            </a>
-            <Link href="/panel/whatsapp" className="btn-whatsapp">
-              Verificar WhatsApp
-            </Link>
-            <Link href="/reenviar-verificacion" className="underline self-center">
-              Reenviar email
-            </Link>
-            {numeroAyuda ? (
-              <a
-                href={`https://wa.me/${numeroAyuda}?text=${encodeURIComponent('Hola, necesito ayuda con mi perfil en PoliserviciosNOA')}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline self-center"
-              >
-                Ayuda por WhatsApp
-              </a>
-            ) : (
-              <Link href="/soporte" className="underline self-center">
-                Ayuda
-              </Link>
-            )}
-          </div>
-        </div>
-      )}
 
       <div className="grid gap-8 lg:grid-cols-[240px_1fr]">
         <PanelNavbar />

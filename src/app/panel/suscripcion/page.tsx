@@ -189,9 +189,12 @@ export default async function PaginaSuscripcion(): Promise<React.ReactElement> {
           )}
 
           {/* 
-            Estado PENDING sin requisitos: mostrar FormularioPromo 
+            Formulario de código siempre visible mientras no haya promo
+            reservada ni suscripción activa: el canje se puede reservar aunque
+            falten requisitos (se activa solo al cumplirlos). Exigir el perfil
+            completo acá dejaba al recién verificado sin dónde cargar el código.
           */}
-          {!activa && requisitos.length === 0 && plan && !promoReservada && (
+          {!activa && plan && !promoReservada && (
             <FormularioPromo
               condiciones={resumenCondiciones(plan.precio, plan.moneda)}
               versionTerminos={VERSION_TERMINOS}
