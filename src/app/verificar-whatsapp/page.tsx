@@ -1,7 +1,14 @@
 import type { Metadata } from 'next'
+import { getServerSession } from 'next-auth'
 import { redirect } from 'next/navigation'
 
 import { ButtonLink } from '@/components/ui/Button'
+import { authOptions } from '@/lib/auth'
+import {
+  enlaceSolicitarCodigoPromocional,
+  puedeSolicitarCodigoPromocional,
+} from '@/lib/constantes'
+import { prisma } from '@/lib/prisma'
 import {
   verificarPorEnlace,
   type EstadoVerificacionEnlace,
@@ -19,7 +26,7 @@ type EstadoPagina = EstadoVerificacionEnlace | 'INCOMPLETO' | 'OK'
 const MENSAJES: Record<Exclude<EstadoPagina, 'VERIFICADO' | 'YA_VERIFICADO'>, { titulo: string; texto: string }> = {
   OK: {
     titulo: 'WhatsApp verificado',
-    texto: 'Tu número quedó confirmado. Ya podés volver a tu panel.',
+    texto: 'Tu número quedó confirmado. Pedí tu código promocional o volvé a tu panel.',
   },
   VENCIDO: {
     titulo: 'El enlace venció',
@@ -53,6 +60,34 @@ export default async function PaginaVerificarWhatsApp({
   if (estadoParam === 'ok') {
     const mensaje = MENSAJES.OK
 
+    // El botón de pedir el código cierra el flujo: verificar por el enlace y
+    // pedir la promo son los dos pasos seguidos. Con sesión se aplica la
+    // misma regla que en el panel (no mostrarlo si ya hay promo o suscripción
+    // activa); sin sesión —el enlace se abre desde WhatsApp en el teléfono—
+    // se muestra igual, porque el botón es solo un enlace directo.
+    const sesion = await getServerSession(authOptions)
+    let mostrarSolicitarCodigo = true
+
+    if (sesion?.user?.id) {
+      const perfil = await prisma.profile.findUnique({
+        where: { userId: sesion.user.id },
+        select: {
+          whatsappVerifiedAt: true,
+          user: { select: { emailVerified: true } },
+          subscription: { select: { status: true, pendingCouponCode: true } },
+        },
+      })
+
+      if (perfil) {
+        mostrarSolicitarCodigo = puedeSolicitarCodigoPromocional({
+          emailVerificado: perfil.user.emailVerified !== null,
+          whatsappVerificado: perfil.whatsappVerifiedAt !== null,
+          promoReservada: perfil.subscription?.pendingCouponCode != null,
+          suscripcionActiva: perfil.subscription?.status === 'ACTIVE',
+        })
+      }
+    }
+
     return (
       <div className="mx-auto max-w-lg px-4 py-12 sm:py-20">
         <p className="text-sm font-bold uppercase tracking-widest text-ink">
@@ -64,6 +99,16 @@ export default async function PaginaVerificarWhatsApp({
           <ButtonLink href="/panel/whatsapp" variante="primary" className="inline-flex items-center">
             Ir a mi panel
           </ButtonLink>
+          {mostrarSolicitarCodigo && (
+            <a
+              href={enlaceSolicitarCodigoPromocional()}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="btn-whatsapp"
+            >
+              Solicitar código promocional
+            </a>
+          )}
           <ButtonLink href="/soporte" variante="secondary" className="inline-flex items-center">
             Necesito ayuda
           </ButtonLink>

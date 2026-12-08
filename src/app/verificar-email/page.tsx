@@ -21,7 +21,7 @@ type EstadoPagina = EstadoVerificacion | 'INCOMPLETO'
 const MENSAJES: Record<EstadoPagina, { titulo: string; texto: string }> = {
   VERIFICADO: {
     titulo: 'Email verificado',
-    texto: 'Tu email quedó confirmado. Ya cumplís el requisito para publicar tu servicio; el resto depende de los demás datos de tu perfil.',
+    texto: 'Tu email quedó confirmado. El siguiente paso es verificar tu WhatsApp: sin eso no podés pedir tu código promocional ni pagar la suscripción.',
   },
   YA_VERIFICADO: {
     titulo: 'Tu email ya estaba verificado',
@@ -74,9 +74,18 @@ export default async function PaginaVerificarEmail({
 
       <div className="mt-8 flex flex-wrap gap-3">
         {verificado ? (
-          <ButtonLink href="/panel" variante="primary" className="inline-flex items-center">
-            Ir a mi panel
-          </ButtonLink>
+          <>
+            <ButtonLink
+              href="/panel/whatsapp"
+              variante="primary"
+              className="inline-flex items-center"
+            >
+              Verificar WhatsApp
+            </ButtonLink>
+            <ButtonLink href="/panel" variante="secondary" className="inline-flex items-center">
+              Ir a mi panel
+            </ButtonLink>
+          </>
         ) : (
           <ButtonLink
             href="/reenviar-verificacion"

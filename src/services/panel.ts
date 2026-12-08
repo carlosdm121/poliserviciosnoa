@@ -6,6 +6,7 @@ import {
   sumaCampoReciente,
   sumaCampoTotal,
 } from '@/lib/panel-metricas'
+import { puedeSolicitarCodigoPromocional } from '@/lib/constantes'
 import { getCurrentPlan } from '@/services/planes'
 import {
   CONDICION_PERFIL_PUBLICO,
@@ -87,6 +88,7 @@ export async function obtenerEstadoPanel(userId: string): Promise<EstadoPanel> {
       emailVerificado: false,
       email: usuario?.email ?? '',
       promoReservada: false,
+      mostrarSolicitarCodigo: false,
       pasos: [],
       perfil: null,
     }
@@ -117,11 +119,23 @@ export async function obtenerEstadoPanel(userId: string): Promise<EstadoPanel> {
   // perfil que nunca tuvo suscripción.
   const promoReservada = perfil.subscription?.pendingCouponCode != null
 
+  // Botón "Solicitar código promocional": aparece apenas quedan verificados
+  // email y WhatsApp y todavía no hay promo ni suscripción activa. La regla
+  // vive en `puedeSolicitarCodigoPromocional` (lib/constantes), compartida
+  // con las pantallas de verificación de WhatsApp.
+  const mostrarSolicitarCodigo = puedeSolicitarCodigoPromocional({
+    emailVerificado: usuario.emailVerified !== null,
+    whatsappVerificado: perfil.whatsappVerifiedAt !== null,
+    promoReservada,
+    suscripcionActiva: perfil.subscription?.status === 'ACTIVE',
+  })
+
   return {
     existePerfil: true,
     emailVerificado: usuario.emailVerified !== null,
     email: usuario.email,
     promoReservada,
+    mostrarSolicitarCodigo,
     pasos,
     perfil: {
       id: perfil.id,
@@ -140,6 +154,7 @@ export type EstadoPanel = {
   emailVerificado: boolean
   email: string
   promoReservada: boolean
+  mostrarSolicitarCodigo: boolean
   pasos: Paso[]
   perfil: {
     id: string

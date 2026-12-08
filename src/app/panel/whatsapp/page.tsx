@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { getServerSession } from 'next-auth'
 
 import { authOptions } from '@/lib/auth'
+import { puedeSolicitarCodigoPromocional } from '@/lib/constantes'
 import { decryptField } from '@/lib/db/encrypt'
 import { prisma } from '@/lib/prisma'
 import { PanelNavbar } from '@/components/panel/PanelNavbar'
@@ -28,9 +29,25 @@ export default async function PaginaWhatsApp(): Promise<React.ReactElement> {
   const perfil = sesion?.user?.id
     ? await prisma.profile.findUnique({
         where: { userId: sesion.user.id },
-        select: { whatsappE164: true, whatsappVerifiedAt: true },
+        select: {
+          whatsappE164: true,
+          whatsappVerifiedAt: true,
+          user: { select: { emailVerified: true } },
+          subscription: { select: { status: true, pendingCouponCode: true } },
+        },
       })
     : null
+
+  // Al verificar, esta misma pantalla recarga y muestra el botón de pedir el
+  // código. La regla es la compartida: sin email verificado no se pide nada.
+  const mostrarSolicitarCodigo =
+    perfil !== null &&
+    puedeSolicitarCodigoPromocional({
+      emailVerificado: perfil.user.emailVerified !== null,
+      whatsappVerificado: perfil.whatsappVerifiedAt !== null,
+      promoReservada: perfil.subscription?.pendingCouponCode != null,
+      suscripcionActiva: perfil.subscription?.status === 'ACTIVE',
+    })
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
@@ -49,6 +66,7 @@ export default async function PaginaWhatsApp(): Promise<React.ReactElement> {
             <VerificarWhatsApp
               numeroActual={decryptField(perfil.whatsappE164) ?? ''}
               verificado={perfil.whatsappVerifiedAt !== null}
+              mostrarSolicitarCodigo={mostrarSolicitarCodigo}
               numeroPlataforma={numeroPlataforma()}
             />
           ) : (

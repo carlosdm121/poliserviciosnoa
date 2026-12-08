@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
 import { pedirCodigoWhatsApp, type RespuestaSolicitarCodigo } from '@/app/actions/whatsapp'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
+import { enlaceSolicitarCodigoPromocional } from '@/lib/constantes'
 import { formatearWhatsapp } from '@/lib/phone'
 
 /**
@@ -19,10 +20,18 @@ import { formatearWhatsapp } from '@/lib/phone'
 export function VerificarWhatsApp({
   numeroActual,
   verificado,
+  mostrarSolicitarCodigo = false,
   numeroPlataforma,
 }: {
   numeroActual: string
   verificado: boolean
+  /**
+   * Ya verificó email y WhatsApp, sin promo reservada ni suscripción activa:
+   * al terminar la verificación aparece el botón para pedir el código por
+   * WhatsApp. La regla la decide el servidor (`puedeSolicitarCodigoPromocional`);
+   * acá solo se muestra.
+   */
+  mostrarSolicitarCodigo?: boolean
   /**
    * Número de WhatsApp de la plataforma, para el botón "Abrir WhatsApp" del
    * estado "verificación en curso tras una recarga": ahí el código ya no se
@@ -162,6 +171,24 @@ export function VerificarWhatsApp({
           Si cambiaste de número, pedí una verificación nueva con el nuevo. La anterior deja de
           valer en cuanto cargás el número nuevo.
         </p>
+
+        {mostrarSolicitarCodigo && (
+          <div className="mt-8 border-t-[3px] border-ink pt-8">
+            <p className="font-bold">¿Todavía no tenés tu código promocional?</p>
+            <p className="mt-2 max-w-prose leading-relaxed text-muted">
+              Pedilo por WhatsApp con el botón de abajo: te lo damos en ese mismo chat y lo
+              cargás en Suscripción para activar tus meses gratis.
+            </p>
+            <a
+              href={enlaceSolicitarCodigoPromocional()}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="btn-whatsapp mt-4"
+            >
+              Solicitar código promocional
+            </a>
+          </div>
+        )}
       </div>
     )
   }

@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { ButtonLink } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { SectionTitle } from '@/components/ui/SectionTitle'
-import { enlaceWhatsApp, NOMBRE_PAGINA } from '@/lib/constantes'
+import { enlaceSolicitarCodigoPromocional, NOMBRE_PAGINA } from '@/lib/constantes'
 import { getCurrentPlan } from '@/services/planes'
 
 /**
@@ -55,9 +55,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const dynamic = 'force-dynamic'
-
-/** Número público donde se piden los códigos de la promoción. */
-const WHATSAPP_PROMO = '5493813845345'
 
 export default async function PaginaPublicaTuServicio(): Promise<React.ReactElement> {
   const plan = await getCurrentPlan()
@@ -167,7 +164,7 @@ export default async function PaginaPublicaTuServicio(): Promise<React.ReactElem
                 tarjeta. El código es personal y se pide por WhatsApp.
               </p>
               <a
-                href={enlaceWhatsApp(WHATSAPP_PROMO)}
+                href={enlaceSolicitarCodigoPromocional()}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-4 inline-block font-bold text-noa-cyan underline underline-offset-4 hover:text-paper"

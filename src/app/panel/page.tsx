@@ -4,6 +4,7 @@ import Link from 'next/link'
 
 import { authOptions } from '@/lib/auth'
 import { env } from '@/lib/env'
+import { enlaceSolicitarCodigoPromocional } from '@/lib/constantes'
 import { urlAbrirCorreo } from '@/lib/correo'
 import { numeroPlataforma } from '@/lib/whatsapp'
 import { obtenerEstadoPanel, obtenerMetricasPanel } from '@/services/panel'
@@ -59,6 +60,24 @@ export default async function PanelPage(): Promise<React.ReactElement> {
           {urlPerfil && <CompartirPerfil url={urlPerfil} />}
         </div>
       </header>
+
+      {estado.existePerfil && estado.mostrarSolicitarCodigo && (
+        <div className="mb-6 border-[3px] border-ink bg-paper p-4">
+          <p className="font-bold">Ya verificaste tu email y tu WhatsApp.</p>
+          <p className="mt-1 text-sm">
+            Si te inscribiste, pedinos el código promocional de lanzamiento por WhatsApp y lo
+            cargás en Suscripción.
+          </p>
+          <a
+            href={enlaceSolicitarCodigoPromocional()}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="btn-whatsapp mt-4"
+          >
+            Solicitar código promocional
+          </a>
+        </div>
+      )}
 
       {estado.existePerfil && estado.promoReservada && (
         <div className="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-lg">
