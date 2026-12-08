@@ -1,4 +1,11 @@
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+const prismaMock = vi.hoisted(() => ({
+  verificationToken: { findUnique: vi.fn(), deleteMany: vi.fn() },
+  user: { findUnique: vi.fn(), update: vi.fn() },
+}))
+
+vi.mock('@/lib/prisma', () => ({ prisma: prismaMock }))
 
 import {
   TOKEN_VIDA_SEGUNDOS,
@@ -6,6 +13,7 @@ import {
   fechaExpiracionToken,
   generarTokenVerificacion,
   hashearTokenVerificacion,
+  verificarEmailConToken,
 } from '@/lib/verificacion-email'
 
 describe('generarTokenVerificacion', () => {
@@ -55,5 +63,38 @@ describe('armarUrlVerificacion', () => {
     expect(armarUrlVerificacion('abc-_123')).toBe(
       'http://localhost:3000/verificar-email?token=abc-_123',
     )
+  })
+})
+
+describe('verificarEmailConToken', () => {
+  const email = 'pro@example.com'
+  const token = 'token-valido'
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    prismaMock.verificationToken.findUnique.mockResolvedValue({
+      identifier: email,
+      token: hashearTokenVerificacion(token),
+      expires: new Date(Date.now() + 60_000),
+    })
+    prismaMock.verificationToken.deleteMany.mockResolvedValue({ count: 0 })
+    prismaMock.user.update.mockResolvedValue({})
+  })
+
+  // `identifier` guarda el email, no el id del usuario: buscarlo como id
+  // devolvía siempre null y el enlace válido respondía "no es válido".
+  it('busca al usuario por el email guardado en identifier', async () => {
+    prismaMock.user.findUnique.mockResolvedValue({
+      id: 'usr_1',
+      email,
+      emailVerified: null,
+    })
+
+    const resultado = await verificarEmailConToken(token)
+
+    expect(prismaMock.user.findUnique).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { email } }),
+    )
+    expect(resultado).toEqual({ estado: 'VERIFICADO', email })
   })
 })

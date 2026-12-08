@@ -76,7 +76,7 @@ export async function verificarEmailConToken(token: string): Promise<{ estado: E
   if (!registro) return { estado: 'INVALIDO', email: '' }
 
   const usuario = await prisma.user.findUnique({
-    where: { id: registro.identifier },
+    where: { email: registro.identifier },
     select: { id: true, email: true, emailVerified: true },
   })
 
