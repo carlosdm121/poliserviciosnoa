@@ -18,6 +18,7 @@ import { normalizarWhatsapp } from '@/lib/phone'
 import { revisarDescripcion } from '@/lib/texto-perfil'
 import { LIMITES_PERFIL } from '@/schemas/perfil'
 import { VERSION_TERMINOS } from '@/lib/suscripcion'
+import { urlAbrirCorreo } from '@/lib/correo'
 
 /**
  * Dos modos: edicion (perfil existente) y alta (nuevo registro).
@@ -90,15 +91,20 @@ export function FormularioPerfil({
   const [rubroSecundario, setRubroSecundario] = useState(inicial.secondaryCategoryId)
   const [subcategorias, setSubcategorias] = useState<string[]>(inicial.subcategoryIds)
   const [matricula, setMatricula] = useState(inicial.licenseNumber)
-  // Los selectores de rubro se muestran compactos cuando ya hay una elección.
-  // Sin este estado, la lista completa de grupos queda abierta todo el formulario
-  // aunque el profesional ya haya decidido.
+  // Los selectores de rubro arrancan compactos y solo se despliegan para
+  // elegir. Sin este estado, la lista completa de grupos ocupa medio
+  // formulario aunque el profesional todavía no haya decidido.
   const [editandoRubroPrincipal, setEditandoRubroPrincipal] = useState(false)
   const [editandoRubroSecundario, setEditandoRubroSecundario] = useState(false)
 
   const [telefono, setTelefono] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [guardado, setGuardado] = useState(false)
+  // Email del alta y si el login automático funcionó: el bloque de éxito los
+  // necesita para ofrecer "Abrir mi correo" y, solo con sesión iniciada,
+  // "Verificar WhatsApp" (sin sesión, /panel/whatsapp rebota al login).
+  const [emailAlta, setEmailAlta] = useState('')
+  const [sesionIniciada, setSesionIniciada] = useState(false)
   const [pendiente, arrancar] = useTransition()
 
   function manejarTelefono(valor: string): void {
@@ -237,6 +243,7 @@ export function FormularioPerfil({
       const password = formData.get('password') as string
       const whatsapp = formData.get('whatsapp') as string
       const aceptaTerminos = formData.has('aceptaTerminos')
+      setEmailAlta(email)
 
       const payload = {
         type: tipo,
@@ -270,21 +277,29 @@ export function FormularioPerfil({
         const resultado = await registrarProfesional(payload as any)
 
         if (resultado.ok) {
+          // El alta ya quedó creado: si el login automático falla, la cuenta
+          // existe igual y el profesional entra desde /login. `signIn` con
+          // redirect:false no tira ante un rechazo, devuelve { ok: false }:
+          // hay que mirar el resultado en vez de asumir el fallo siempre.
+          let sesionOk = false
           try {
-            await signIn('credentials', {
+            const sesion = await signIn('credentials', {
               email: payload.email,
               password: payload.password,
               redirect: false,
             })
-            // router.push('/panel/suscripcion')
-            // router.refresh()
-          } catch (signInError) {
-            // sesión falló pero el alta ya está hecho
+            sesionOk = sesion?.ok === true
+          } catch {
+            sesionOk = false
           }
-          // Si llegamos acá, signIn falló; el alta ya quedó creado.
-          setError(
-            'Cuenta creada, pero no se pudo iniciar sesión automáticamente. Entrá desde /login con tu email y contraseña.',
-          )
+
+          if (sesionOk) {
+            setSesionIniciada(true)
+          } else {
+            setError(
+              'Cuenta creada, pero no se pudo iniciar sesión automáticamente. Entrá desde /login con tu email y contraseña.',
+            )
+          }
           setGuardado(true)
           return
         }
@@ -719,7 +734,7 @@ export function FormularioPerfil({
                   Cambiar
                 </Button>
               </div>
-            ) : (
+            ) : editandoRubroPrincipal ? (
               <div>
                 <SelectorRubro
                   etiqueta="Rubro principal"
@@ -728,17 +743,34 @@ export function FormularioPerfil({
                   onChange={elegirRubroPrincipal}
                   requerido
                 />
-                {rubroPrincipalSeleccionado && (
-                  <div className="mt-3">
-                    <Button
-                      variante="ghost"
-                      onClick={() => setEditandoRubroPrincipal(false)}
-                      className="px-4"
-                    >
-                      Cancelar
-                    </Button>
-                  </div>
-                )}
+                <div className="mt-3">
+                  <Button
+                    variante="ghost"
+                    onClick={() => setEditandoRubroPrincipal(false)}
+                    className="px-4"
+                  >
+                    Cancelar
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-center justify-between gap-4 rounded-card border border-dashed border-line-field p-4">
+                <div className="min-w-0">
+                  <p className="text-xs font-black uppercase tracking-widest text-muted">
+                    Rubro principal *
+                  </p>
+                  <p className="mt-1 font-extrabold text-ink">Todavía sin elegir</p>
+                  <p className="mt-0.5 text-sm text-muted">
+                    Es el que se muestra primero en las búsquedas.
+                  </p>
+                </div>
+                <Button
+                  variante="secondary"
+                  onClick={() => setEditandoRubroPrincipal(true)}
+                  className="shrink-0 px-4"
+                >
+                  Elegir
+                </Button>
               </div>
             )}
 
@@ -879,9 +911,30 @@ export function FormularioPerfil({
       )}
 
       {guardado && (
-        <p className="exito" role="status">
-          Guardamos tu perfil.
-        </p>
+        <div className="exito space-y-3" role="status">
+          <p className="font-bold">
+            {esAlta
+              ? '¡Cuenta creada! Te mandamos un mail para verificar tu email.'
+              : 'Guardamos tu perfil.'}
+          </p>
+          {esAlta && (
+            <div className="flex flex-wrap gap-3">
+              <a
+                href={urlAbrirCorreo(emailAlta)}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="btn-secundario"
+              >
+                Abrir mi correo
+              </a>
+              {sesionIniciada && (
+                <Link href="/panel/whatsapp" className="btn-whatsapp">
+                  Verificar WhatsApp
+                </Link>
+              )}
+            </div>
+          )}
+        </div>
       )}
 
       <Button

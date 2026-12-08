@@ -4,6 +4,8 @@ import Link from 'next/link'
 
 import { authOptions } from '@/lib/auth'
 import { env } from '@/lib/env'
+import { urlAbrirCorreo } from '@/lib/correo'
+import { numeroPlataforma } from '@/lib/whatsapp'
 import { obtenerEstadoPanel, obtenerMetricasPanel } from '@/services/panel'
 import { PanelNavbar } from '@/components/panel/PanelNavbar'
 import { PanelPasos } from '@/components/panel/PanelPasos'
@@ -41,6 +43,11 @@ export default async function PanelPage(): Promise<React.ReactElement> {
     ? `${env.NEXTAUTH_URL.replace(/\/+$/, '')}/p/${estado.perfil.slug}`
     : null
 
+  // Número de la plataforma para la ayuda por WhatsApp. Puede estar vacío
+  // en desarrollo (mock): en ese caso la ayuda va a /soporte en vez de
+  // apuntar a un wa.me/ roto.
+  const numeroAyuda = numeroPlataforma()
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
       <header className='bg-noa-navy text-noa-ink py-4'>
@@ -57,10 +64,35 @@ export default async function PanelPage(): Promise<React.ReactElement> {
         <div className="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-lg">
           <p className="font-bold">Tenés una promo reservada.</p>
           <p className="text-sm mt-1">Verificá tu email y WhatsApp para activarla.</p>
-          <div className="mt-3 flex gap-4 text-sm">
-            <Link href="/reenviar-verificacion" className="underline">Reenviar email</Link>
-            <Link href="/panel/whatsapp" className="underline">Verificar WhatsApp</Link>
-            <a href="https://wa.me/..." target="_blank" rel="noopener" className="underline">Ayuda por WhatsApp</a>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <a
+              href={urlAbrirCorreo(estado.email)}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="btn-secundario"
+            >
+              Abrir mi correo
+            </a>
+            <Link href="/panel/whatsapp" className="btn-whatsapp">
+              Verificar WhatsApp
+            </Link>
+            <Link href="/reenviar-verificacion" className="underline self-center">
+              Reenviar email
+            </Link>
+            {numeroAyuda ? (
+              <a
+                href={`https://wa.me/${numeroAyuda}?text=${encodeURIComponent('Hola, necesito ayuda con mi perfil en PoliserviciosNOA')}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline self-center"
+              >
+                Ayuda por WhatsApp
+              </a>
+            ) : (
+              <Link href="/soporte" className="underline self-center">
+                Ayuda
+              </Link>
+            )}
           </div>
         </div>
       )}

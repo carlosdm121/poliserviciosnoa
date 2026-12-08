@@ -19,9 +19,16 @@ import { formatearWhatsapp } from '@/lib/phone'
 export function VerificarWhatsApp({
   numeroActual,
   verificado,
+  numeroPlataforma,
 }: {
   numeroActual: string
   verificado: boolean
+  /**
+   * Número de WhatsApp de la plataforma, para el botón "Abrir WhatsApp" del
+   * estado "verificación en curso tras una recarga": ahí el código ya no se
+   * puede mostrar (solo vive su hash), pero el enlace sí está en ese chat.
+   */
+  numeroPlataforma?: string
 }): React.ReactElement {
   const [telefono, setTelefono] = useState(numeroActual)
   const [codigo, setCodigo] = useState<RespuestaSolicitarCodigo | null>(null)
@@ -172,10 +179,22 @@ export function VerificarWhatsApp({
       </p>
 
       {restante !== null && !codigo && (
-        <p className="mt-4 max-w-prose text-sm font-bold">
-          Ya tenés una verificación en curso para este número. Revisá WhatsApp: ahí está el
-          enlace. Esta pantalla se actualiza sola. Si venció, pedí una nueva abajo.
-        </p>
+        <div className="mt-4 space-y-4">
+          <p className="max-w-prose text-sm font-bold">
+            Ya tenés una verificación en curso para este número. Revisá WhatsApp: ahí está el
+            enlace. Esta pantalla se actualiza sola. Si venció, pedí una nueva abajo.
+          </p>
+          {numeroPlataforma && (
+            <a
+              href={`https://wa.me/${numeroPlataforma}`}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="btn-whatsapp"
+            >
+              Abrir WhatsApp
+            </a>
+          )}
+        </div>
       )}
 
       <div className="mt-8 space-y-6">

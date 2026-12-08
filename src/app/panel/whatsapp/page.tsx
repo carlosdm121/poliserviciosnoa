@@ -6,6 +6,7 @@ import { decryptField } from '@/lib/db/encrypt'
 import { prisma } from '@/lib/prisma'
 import { PanelNavbar } from '@/components/panel/PanelNavbar'
 import { VerificarWhatsApp } from '@/components/panel/VerificarWhatsApp'
+import { numeroPlataforma } from '@/lib/whatsapp'
 
 export const metadata: Metadata = {
   title: 'Verificar WhatsApp',
@@ -48,6 +49,7 @@ export default async function PaginaWhatsApp(): Promise<React.ReactElement> {
             <VerificarWhatsApp
               numeroActual={decryptField(perfil.whatsappE164) ?? ''}
               verificado={perfil.whatsappVerifiedAt !== null}
+              numeroPlataforma={numeroPlataforma()}
             />
           ) : (
             <div className="tarjeta p-8">
