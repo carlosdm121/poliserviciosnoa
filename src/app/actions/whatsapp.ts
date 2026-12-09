@@ -11,39 +11,30 @@ import { err, ERROR_CODES, ok, type Resultado } from '@/types/resultado'
 import { solicitarCodigo } from '@/services/verificacion-whatsapp'
 
 /**
- * Acciones de verificación de WhatsApp del panel.
+ * Lo que la UI necesita después de pedir el enlace.
  *
- * `"use server"` arriba del archivo es obligatorio: sin la directiva Next.js
- * trata el módulo como común y lo mete en el bundle del cliente, arrastrando
- * Prisma al navegador (ver `decisions.md` D8). Por eso tampoco lleva
- * `import 'server-only'`: rompería el build justo acá (ver D9).
+ * El código de 6 caracteres NO sale del servidor: el alta se verifica solo
+ * tocando el enlace. La fila del código queda como camino alternativo del
+ * webhook (scripts y simulador), pero nunca se muestra ni se pide.
  */
-
-/** Lo que la UI necesita después de pedir un código. */
-export type RespuestaSolicitarCodigo = {
-  codigo: string
+export type RespuestaEnlaceWhatsApp = {
+  /** Ruta del enlace de un solo uso: al abrirla, el número queda verificado. */
+  enlace: string
   expiraEnIso: string
-  /** Enlace wa.me con el texto ya escrito, para que el profesional solo toque enviar. */
-  enlaceWhatsApp: string
-  /** Número de la plataforma, para mostrarlo en las instrucciones. */
-  numeroPlataforma: string
-  nombrePagina: string
-  /** Si salió el mensaje con el enlace de verificación. Solo booleano: el token nunca llega al navegador. */
+  /** Si además salió por WhatsApp (plantilla de Meta configurada). */
   enlaceEnviado: boolean
 }
 
 /**
- * Pide un código de verificación.
+ * Pide el enlace de verificación.
  *
- * El código se devuelve al navegador porque el profesional tiene que leerlo y
- * escribirlo en WhatsApp: no hay forma de que un código generado en el servidor
- * llegue a otro lado. Es un token de un solo uso, con 15 minutos de vida y que
- * solo sirve desde el mismo número, así que exponerlo en la respuesta no
- * habilita nada que no estuviera ya habilitado para quien está autenticado.
+ * El token se devuelve al navegador porque el enlace se tiene que poder tocar
+ * desde esta misma pantalla. Es de un solo uso y vive lo mismo que el código;
+ * abrirlo es lo que verifica.
  */
-export async function pedirCodigoWhatsApp(
+export async function pedirEnlaceWhatsApp(
   telefono: string,
-): Promise<Resultado<RespuestaSolicitarCodigo>> {
+): Promise<Resultado<RespuestaEnlaceWhatsApp>> {
   const sesion = await getServerSession(authOptions)
 
   if (!sesion?.user?.id) {
@@ -67,9 +58,6 @@ export async function pedirCodigoWhatsApp(
     return err(numero.error.issues[0]?.message ?? 'Revisá el número.', ERROR_CODES.VALIDACION)
   }
 
-  const { NOMBRE_PAGINA } = await import('@/lib/constantes')
-  const { numeroPlataforma } = await import('@/lib/whatsapp')
-
   const ip = await ipDelRequest()
 
   const resultado = await solicitarCodigo(perfil.id, numero.data, ip)
@@ -78,14 +66,11 @@ export async function pedirCodigoWhatsApp(
     return err(resultado.error, resultado.code)
   }
 
-  const texto = `Verifico mi número en ${NOMBRE_PAGINA}. Código: ${resultado.data.codigo}`
-
   return ok({
-    codigo: resultado.data.codigo,
+    // Relativa a propósito: se toca desde esta misma pantalla, en el mismo
+    // origen, y así funciona igual en local y en producción.
+    enlace: `/verificar-whatsapp?token=${encodeURIComponent(resultado.data.token)}`,
     expiraEnIso: resultado.data.expiraEnIso,
-    enlaceWhatsApp: `https://wa.me/${numeroPlataforma()}?text=${encodeURIComponent(texto)}`,
-    numeroPlataforma: numeroPlataforma(),
-    nombrePagina: NOMBRE_PAGINA,
     enlaceEnviado: resultado.data.enlaceEnviado,
   })
 }

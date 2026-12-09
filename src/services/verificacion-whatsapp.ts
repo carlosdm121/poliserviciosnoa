@@ -85,7 +85,10 @@ export type EstadoVerificacion = {
 }
 
 /**
- * Genera un código nuevo y deja pendiente la verificación.
+ * Genera un enlace de verificación nuevo.
+ *
+ * El código de 6 caracteres se sigue creando para el webhook (scripts y
+ * simulador), pero el alta no lo usa: el camino visible es el enlace.
  *
  * Cancelar la verificación anterior es obligatorio, no cosmético: si quedan dos
  * PENDING y el profesional elige cuál mandar, el que respondió el otro queda
@@ -96,7 +99,14 @@ export async function solicitarCodigo(
   telefonoEntrada: string,
   ip?: string,
 ): Promise<
-  Resultado<{ codigo: string; expiraEn: Date; expiraEnIso: string; enlaceEnviado: boolean }>
+  Resultado<{
+    codigo: string
+    /** Token crudo del enlace de un solo uso. El caller arma la URL. */
+    token: string
+    expiraEn: Date
+    expiraEnIso: string
+    enlaceEnviado: boolean
+  }>
 > {
   const e164 = normalizarWhatsapp(telefonoEntrada)
 
@@ -162,8 +172,9 @@ export async function solicitarCodigo(
   // Camino nuevo: enlace por WhatsApp. Token opaco de un solo uso; solo se
   // guarda su hash, en una fila PENDING separada, para no tocar el camino por
   // código (la búsqueda entrante hashea 6 caracteres y no colisiona en la
-  // práctica con el hash de este token). El token crudo nunca vuelve al
-  // navegador: solo sale por la plantilla de Meta, si está configurada.
+  // práctica con el hash de este token). El token vuelve al navegador para que
+  // el enlace se pueda tocar desde la pantalla y, si la plantilla está
+  // configurada, también sale por WhatsApp.
   const tokenEnlace = randomBytes(32).toString('base64url')
   const expiraEn = new Date(Date.now() + env.whatsapp.codeMinutes * 60_000)
 
@@ -201,9 +212,9 @@ export async function solicitarCodigo(
     })
   })
 
-  // El enlace es best-effort y va después del commit: si Meta rechaza la
-  // plantilla o no está configurada, el código de arriba sigue funcionando y
-  // nada se rompe. Sin plantilla, el profesional usa el camino de siempre.
+  // El envío por WhatsApp es best-effort y va después del commit: si Meta
+  // rechaza la plantilla o no está configurada, el enlace se muestra igual en
+  // pantalla y nada se rompe.
   let enlaceEnviado = false
   const proveedor = getWhatsAppProvider()
 
@@ -226,7 +237,13 @@ export async function solicitarCodigo(
     enlaceEnviado,
   })
 
-  return ok({ codigo, expiraEn, expiraEnIso: expiraEn.toISOString(), enlaceEnviado })
+  return ok({
+    codigo,
+    token: tokenEnlace,
+    expiraEn,
+    expiraEnIso: expiraEn.toISOString(),
+    enlaceEnviado,
+  })
 }
 
 /**
@@ -287,31 +304,31 @@ async function aplicarCambioDeNumero(
 
 /** Estado de la verificación vigente, para el polling de la UI. */
 export async function obtenerEstado(profileId: string): Promise<EstadoVerificacion | null> {
+  // Primero el perfil. La verificación por enlace y la aprobación manual del
+  // admin escriben `whatsappVerifiedAt`, pero pueden dejar una fila PENDING
+  // vieja: si se mirara primero esa fila, la pantalla seguiría pidiendo
+  // verificar para siempre aunque el número ya esté confirmado.
+  const perfil = await prisma.profile.findUnique({
+    where: { id: profileId },
+    select: { whatsappVerifiedAt: true, whatsappE164: true },
+  })
+
+  if (perfil?.whatsappVerifiedAt) {
+    return {
+      status: 'VERIFIED',
+      expiraEn: null,
+      restanteSegundos: null,
+      intentosRestantes: env.whatsapp.maxAttempts,
+      telefono: enmascararTelefono(decryptField(perfil.whatsappE164) ?? ''),
+    }
+  }
+
   const verificacion = await prisma.whatsAppVerification.findFirst({
     where: { profileId, status: 'PENDING' },
     orderBy: { createdAt: 'desc' },
   })
 
-  if (!verificacion) {
-    // Sin pendiente pero con el número ya verificado: la UI hace polling
-    // esperando VERIFIED y, sin esto, nunca se entera sin recargar a mano.
-    const perfil = await prisma.profile.findUnique({
-      where: { id: profileId },
-      select: { whatsappVerifiedAt: true, whatsappE164: true },
-    })
-
-    if (perfil?.whatsappVerifiedAt) {
-      return {
-        status: 'VERIFIED',
-        expiraEn: null,
-        restanteSegundos: null,
-        intentosRestantes: env.whatsapp.maxAttempts,
-        telefono: enmascararTelefono(decryptField(perfil.whatsappE164) ?? ''),
-      }
-    }
-
-    return null
-  }
+  if (!verificacion) return null
 
   // Expirada por reloj: no se espera al cron para mostrarla como vencida. El
   // registro queda PENDING en la base hasta que alguien lo limpie, pero la UI

@@ -9,7 +9,6 @@ import { authOptions } from '@/lib/auth'
 import { puedeSolicitarCodigoPromocional } from '@/lib/constantes'
 import { decryptField } from '@/lib/db/encrypt'
 import { prisma } from '@/lib/prisma'
-import { numeroPlataforma } from '@/lib/whatsapp'
 import { verificarPorEnlace } from '@/services/verificacion-whatsapp'
 
 export const metadata: Metadata = {
@@ -57,7 +56,10 @@ export default async function PaginaVerificarWhatsApp({
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
   const sp = await searchParams
-  const token = uno(sp.token)
+  // `token` es el parámetro que genera esta pantalla; `t` es el sufijo
+  // dinámico que Meta concatena a la URL base de la plantilla de WhatsApp.
+  // Sin aceptar los dos, el enlace que llega por WhatsApp no verifica nada.
+  const token = uno(sp.token) || uno(sp.t)
 
   // Enlace enviado por WhatsApp: se valida y se vuelve al mismo paso sin
   // token, que ya lee el estado verificado de la base.
@@ -153,11 +155,7 @@ export default async function PaginaVerificarWhatsApp({
       </p>
 
       <div className="mt-8">
-        <VerificarWhatsApp
-          numeroActual={decryptField(perfil.whatsappE164) ?? ''}
-          verificado={false}
-          numeroPlataforma={numeroPlataforma()}
-        />
+        <VerificarWhatsApp numeroActual={decryptField(perfil.whatsappE164) ?? ''} />
       </div>
     </div>
   )
