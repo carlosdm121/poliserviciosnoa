@@ -67,8 +67,8 @@ export default async function PaginaCrearEspacio(): Promise<React.ReactElement> 
       <header className="border-b-[3px] border-ink pb-6">
         <h1 className="text-3xl font-black uppercase tracking-tight">Crear espacio</h1>
         <p className="mt-2 max-w-prose text-muted">
-          Alta de un profesional. La suscripción queda pendiente hasta que registres el pago;
-          el perfil se publica cuando además complete fotos y descripción.
+          Alta de un profesional. El email y el WhatsApp quedan verificados; el perfil se publica
+          gratis cuando además complete fotos y descripción.
         </p>
       </header>
 
@@ -77,8 +77,8 @@ export default async function PaginaCrearEspacio(): Promise<React.ReactElement> 
       <section className="mt-10 border-t-[3px] border-ink pt-6">
         <h2 className="text-xl font-black uppercase tracking-tight">Espacios recientes</h2>
         <p className="mt-2 text-sm text-muted">
-          Acreditá el pago recién cuando lo veas en el banco. Hasta entonces la suscripción
-          queda pendiente y el perfil no se publica.
+          Los espacios nuevos son gratis y no tienen suscripción. Esta lista conserva las
+          suscripciones anteriores: acreditá un pago solo cuando lo veas en el banco.
         </p>
 
         <ul className="mt-4 space-y-3">

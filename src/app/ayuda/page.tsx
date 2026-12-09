@@ -39,31 +39,31 @@ const FRECUENTES = [
     tema: 'Profesionales',
     pregunta: '¿Qué significa “WhatsApp verificado”?',
     respuesta:
-      'Significa que el profesional demostró que controla ese número de WhatsApp enviando un código desde ese mismo número al número de la plataforma. No es verificación de identidad ni de antecedentes: solo probamos que el número es suyo.',
+      'Significa que el profesional demostró que controla ese número de WhatsApp abriendo un enlace que le enviamos a ese mismo número. No es verificación de identidad ni de antecedentes: solo probamos que el número es suyo.',
   },
   {
     tema: 'Profesionales',
     pregunta: '¿Cómo verifico mi número de WhatsApp?',
     respuesta:
-      'Desde tu panel, sección WhatsApp, pedí el código de 6 caracteres. Enviá ese código desde tu número al número de PoliserviciosNOA por WhatsApp y esperá la confirmación de Meta. Sin número verificado no podés publicar ni pagar.',
+      'Desde tu panel, sección WhatsApp, pedí el enlace. Te llega un mensaje a tu número: abrilo desde ese mismo WhatsApp y quedás verificado. No hay códigos para copiar ni documentos para subir.',
   },
   {
     tema: 'Profesionales',
     pregunta: '¿Por qué mi perfil no aparece en la búsqueda?',
     respuesta:
-      'Un perfil aparece solo si tiene email verificado, WhatsApp verificado, suscripción activa, al menos una foto, y rubro principal, ciudad y descripción completos. Revisá cuál falta en tu panel.',
+      'Un perfil aparece solo si tiene email verificado, al menos una foto, y rubro principal, ciudad y descripción completos. Revisá cuál falta en tu panel.',
   },
   {
     tema: 'Profesionales',
     pregunta: '¿Cuánto cuesta publicar?',
     respuesta:
-      'La suscripción mensual tiene el monto que figura en tu panel y se cobra automáticamente por Mercado Pago. El precio nunca se inventa: siempre sale de la tabla de planes de la plataforma.',
+      'Nada. Publicar es totalmente gratis: no hay suscripción, no hay comisiones y la plataforma no cobra por aparecer en las búsquedas.',
   },
   {
     tema: 'Profesionales',
     pregunta: '¿Cómo doy de baja mi suscripción?',
     respuesta:
-      'Desde tu panel, sección suscripción, podés pedir la baja online. Seguís visible hasta que termine el mes que ya pagaste. Si te arrepentís dentro de los 10 días del pago, podés pedir el reembolso.',
+      'Si contrataste la suscripción mensual anterior, podés cancelar la renovación desde tu panel, sección Mi plan. Tu perfil sigue publicado gratis aunque la canceles o venza.',
   },
   {
     tema: 'Todos',

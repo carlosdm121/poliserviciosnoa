@@ -6,7 +6,6 @@ import {
   sumaCampoReciente,
   sumaCampoTotal,
 } from '@/lib/panel-metricas'
-import { puedeSolicitarCodigoPromocional } from '@/lib/constantes'
 import { getCurrentPlan } from '@/services/planes'
 import {
   CONDICION_PERFIL_PUBLICO,
@@ -16,7 +15,6 @@ import {
 } from '@/services/publicacion'
 import { prisma } from '@/lib/prisma'
 import { exigeAprobacionManual } from '@/services/ajustes'
-import { activarPromocionSiCorresponde } from '@/services/suscripcion'
 
 /**
  * Estado del panel: qué falta para que el perfil se vea.
@@ -30,23 +28,6 @@ import { activarPromocionSiCorresponde } from '@/services/suscripcion'
  * profesional pierde la confianza en la plataforma.
  */
 export async function obtenerEstadoPanel(userId: string): Promise<EstadoPanel> {
-  // Activación diferida de la promo: si hay un código reservado y el último
-  // requisito se cumplió sin pasar por los hooks habituales (email, WhatsApp,
-  // datos fiscales), este es el primer lugar donde se nota. Va ANTES de la
-  // lectura principal para que el panel ya pinte el estado activado y no el
-  // `PENDING` viejo. La función nunca lanza: si no corresponde, no pasa nada.
-  const previo = await prisma.profile.findUnique({
-    where: { userId },
-    select: {
-      id: true,
-      subscription: { select: { pendingCouponCode: true } },
-    },
-  })
-
-  if (previo?.subscription?.pendingCouponCode != null) {
-    await activarPromocionSiCorresponde(previo.id)
-  }
-
   const perfil = await prisma.profile.findUnique({
     where: { userId },
     select: {
@@ -63,15 +44,6 @@ export async function obtenerEstadoPanel(userId: string): Promise<EstadoPanel> {
       unpublishedReason: true,
       images: { select: { id: true } },
       categories: { select: { isPrimary: true } },
-      subscription: {
-        select: {
-          status: true,
-          cancelAtPeriodEnd: true,
-          currentPeriodEnd: true,
-          graceUntil: true,
-          pendingCouponCode: true,
-        },
-      },
     },
   })
 
@@ -87,9 +59,6 @@ export async function obtenerEstadoPanel(userId: string): Promise<EstadoPanel> {
       existePerfil: false,
       emailVerificado: false,
       email: usuario?.email ?? '',
-      promoReservada: false,
-      mostrarSolicitarCodigo: false,
-      tieneSuscripcion: false,
       pasos: [],
       perfil: null,
     }
@@ -115,29 +84,10 @@ export async function obtenerEstadoPanel(userId: string): Promise<EstadoPanel> {
     resoluble: MOTIVOS_RESOLUBLES.has(motivo),
   }))
 
-  // `!= null` y no `!== null`: sin suscripción el acceso da `undefined`, y
-  // `undefined !== null` es `true` — el panel diría "promo reservada" de un
-  // perfil que nunca tuvo suscripción.
-  const promoReservada = perfil.subscription?.pendingCouponCode != null
-
-  // Botón "Solicitar código promocional": aparece apenas quedan verificados
-  // email y WhatsApp y todavía no hay promo ni suscripción activa. La regla
-  // vive en `puedeSolicitarCodigoPromocional` (lib/constantes), compartida
-  // con las pantallas de verificación de WhatsApp.
-  const mostrarSolicitarCodigo = puedeSolicitarCodigoPromocional({
-    emailVerificado: usuario.emailVerified !== null,
-    whatsappVerificado: perfil.whatsappVerifiedAt !== null,
-    promoReservada,
-    suscripcionActiva: perfil.subscription?.status === 'ACTIVE',
-  })
-
   return {
     existePerfil: true,
     emailVerificado: usuario.emailVerified !== null,
     email: usuario.email,
-    promoReservada,
-    mostrarSolicitarCodigo,
-    tieneSuscripcion: perfil.subscription !== null,
     pasos,
     perfil: {
       id: perfil.id,
@@ -155,10 +105,6 @@ export type EstadoPanel = {
   existePerfil: boolean
   emailVerificado: boolean
   email: string
-  promoReservada: boolean
-  mostrarSolicitarCodigo: boolean
-  /** Existe una suscripción (aunque esté vencida o pendiente). */
-  tieneSuscripcion: boolean
   pasos: Paso[]
   perfil: {
     id: string
@@ -187,8 +133,6 @@ export type Paso = {
  */
 const MOTIVOS_RESOLUBLES: ReadonlySet<MotivoBloqueo> = new Set<MotivoBloqueo>([
   'EMAIL_SIN_VERIFICAR',
-  'SIN_SUSCRIPCION',
-  'SUSCRIPCION_VENCIDA',
   'SIN_IMAGENES',
   'SIN_RUBRO_PRINCIPAL',
   'PERFIL_INCOMPLETO',
@@ -205,8 +149,6 @@ const RUTA_POR_MOTIVO: Record<MotivoBloqueo, string> = {
   // El checklist manda acá cuando falta verificar el email: el destino es la
   // pantalla donde se pide el enlace, no /panel/cuenta (que es datos fiscales).
   EMAIL_SIN_VERIFICAR: '/reenviar-verificacion',
-  SIN_SUSCRIPCION: '/panel/suscripcion',
-  SUSCRIPCION_VENCIDA: '/panel/suscripcion',
   SIN_IMAGENES: '/panel/galeria',
   SIN_RUBRO_PRINCIPAL: '/panel/perfil',
   PERFIL_INCOMPLETO: '/panel/perfil',

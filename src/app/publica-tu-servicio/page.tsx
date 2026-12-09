@@ -3,20 +3,20 @@ import type { Metadata } from 'next'
 import { ButtonLink } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { SectionTitle } from '@/components/ui/SectionTitle'
-import { enlaceSolicitarCodigoPromocional, NOMBRE_PAGINA } from '@/lib/constantes'
-import { getCurrentPlan } from '@/services/planes'
+import { NOMBRE_PAGINA } from '@/lib/constantes'
 
 /**
  * Landing de captación de profesionales.
  *
- * Se vende en una pantalla: qué gana el profesional, cuánto paga, cómo se
- * empieza en 4 pasos y qué significa "WhatsApp verificado". El precio sale de
- * la base vía `getCurrentPlan()` y nunca se hardcodea: si el admin cambia el
- * monto, la landing lo refleja sin tocar código.
+ * Se vende en una pantalla: qué gana el profesional, que publicar es gratis,
+ * cómo se empieza en 4 pasos y qué significa "WhatsApp verificado".
  *
  * Open Graph incluye una imagen para que, al compartir el link en WhatsApp o
  * Instagram, se vea una tarjeta atractiva y no un texto suelto.
  */
+
+const TEXTO_GRATIS =
+  'Totalmente gratis, Recuerda no Transferis dinero a nadie, nuestro alojamiento es gratuito!'
 
 export async function generateMetadata(): Promise<Metadata> {
   const descripcion =
@@ -56,9 +56,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const dynamic = 'force-dynamic'
 
-export default async function PaginaPublicaTuServicio(): Promise<React.ReactElement> {
-  const plan = await getCurrentPlan()
-
+export default function PaginaPublicaTuServicio(): React.ReactElement {
   return (
     <>
       {/* ------------------------------------------------------------------
@@ -110,8 +108,8 @@ export default async function PaginaPublicaTuServicio(): Promise<React.ReactElem
             {
               titulo: 'Sin comisiones',
               texto:
-                'Pagás una suscripción mensual y te quedás con todo lo que ' +
-                'cobrás por tus servicios. La plataforma no se lleva nada.',
+                'Publicar es gratis y te quedás con todo lo que cobrás por ' +
+                'tus servicios. La plataforma no se lleva nada.',
             },
             {
               titulo: 'WhatsApp verificado',
@@ -129,50 +127,15 @@ export default async function PaginaPublicaTuServicio(): Promise<React.ReactElem
       </section>
 
       {/* ------------------------------------------------------------------
-       * Precio: leído de la base.
+       * Gratis: el recuadro que reemplaza al precio.
        * ---------------------------------------------------------------- */}
       <section className="mx-auto max-w-6xl px-4 py-16">
-        <Card className="bg-gradient-to-br from-noa-navy to-noa-blue rounded-2xl border border-line shadow-md p-8 text-white">
+        <Card className="rounded-2xl border border-line bg-gradient-to-br from-noa-navy to-noa-blue p-8 text-white shadow-md sm:p-10">
           <h2 className="text-title font-extrabold tracking-tight">Cuánto cuesta</h2>
 
-          <div className="mt-8 flex flex-col items-start gap-6 sm:flex-row sm:items-end">
-            <span className="text-6xl font-extrabold tabular-nums">
-              {plan ? formatArsConMes(plan.monto) : 'Consultá precio'}
-            </span>
-            <span className="text-sm opacity-90">por mes</span>
-            <span className="text-sm opacity-70">
-              {plan ? 'Suscripción mensual, renovación automática.' : ''}
-            </span>
-          </div>
-
-          <p className="mt-6 max-w-prose text-lg leading-relaxed opacity-90">
-            El precio sale de la plataforma y puede cambiar con aviso previo.{' '}
-            {plan
-              ? `Hoy es ${formatArsConMes(plan.monto)}/mes.`
-              : 'No hay un precio cargado en este momento.'}
+          <p className="mt-6 max-w-prose text-2xl font-black leading-snug sm:text-3xl">
+            {TEXTO_GRATIS}
           </p>
-
-          {plan && (
-            <div className="mt-10 border-t border-paper/20 pt-8">
-              <p className="mb-3 text-sm font-bold uppercase tracking-widest text-noa-cyan">
-                Promoción de lanzamiento
-              </p>
-              <p className="text-sm leading-relaxed opacity-90">
-                Los primeros <span className="font-black">20</span> profesionales que publiquen su
-                servicio reciben un código para usar la plataforma{' '}
-                <span className="font-black">2 meses gratis</span>, sin pagar nada y sin dejar
-                tarjeta. El código es personal y se pide por WhatsApp.
-              </p>
-              <a
-                href={enlaceSolicitarCodigoPromocional()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-4 inline-block font-bold text-noa-cyan underline underline-offset-4 hover:text-paper"
-              >
-                Pedir mi código
-              </a>
-            </div>
-          )}
         </Card>
       </section>
 
@@ -201,16 +164,15 @@ export default async function PaginaPublicaTuServicio(): Promise<React.ReactElem
               paso: '3',
               titulo: 'Verificá tu WhatsApp',
               texto:
-                'Te mandamos un código. Lo escribís desde tu número y ya: ' +
-                'verificado en 1 minuto, sin subir documentos ni fotos.',
+                'Te mandamos un enlace a tu número. Lo abrís desde ese mismo ' +
+                'WhatsApp y ya: verificado en 1 minuto, sin subir documentos.',
             },
             {
               paso: '4',
-              titulo: 'Activá tu servicio',
+              titulo: 'Publicá gratis',
               texto:
-                'Si tenés el código de lanzamiento, activás 2 meses gratis sin ' +
-                'pagar. Si no, pagás el primer mes y tu perfil aparece en las ' +
-                'búsquedas de tu zona y rubro.',
+                'Con el perfil completo y tu WhatsApp verificado, tu servicio ' +
+                'aparece en las búsquedas de tu zona y rubro. Sin pagar nada.',
             },
           ].map((paso, i) => (
             <li key={i} className="flex flex-col items-start gap-6 sm:flex-row">
@@ -236,32 +198,33 @@ export default async function PaginaPublicaTuServicio(): Promise<React.ReactElem
           <div className="pt-6 first:pt-0">
             <dt className="font-bold text-ink">¿Qué significa «WhatsApp verificado»?</dt>
             <dd className="mt-2 leading-relaxed text-muted">
-              Significa que confirmaste que el número de WhatsApp es tuyo. La
-              plataforma te envía un código y lo escribís desde ese mismo
-              número. No pedimos DNI, fotos ni reconocimiento facial: lo que se
-              verifica es la titularidad del número, no la identidad civil.
+              Significa que confirmaste que el número de WhatsApp es tuyo. Te
+              enviamos un enlace a ese número y lo abrís desde el mismo
+              WhatsApp. No pedimos DNI, fotos ni reconocimiento facial: lo que
+              se verifica es la titularidad del número, no la identidad civil.
             </dd>
           </div>
           <div className="pt-6">
             <dt className="font-bold text-ink">¿Cuánto cuesta publicar?</dt>
             <dd className="mt-2 leading-relaxed text-muted">
-              Una suscripción mensual que se paga por Mercado Pago. El monto lo
-              define la plataforma y se puede cambiar con aviso previo.{' '}
-              {plan ? `Hoy es ${formatArsConMes(plan.monto)}/mes.` : ''}
+              Nada. Publicar es totalmente gratis: no hay suscripción, no hay
+              comisiones y la plataforma no cobra por aparecer en las
+              búsquedas.
             </dd>
           </div>
           <div className="pt-6">
-            <dt className="font-bold text-ink">¿Puedo cancelar cuando quiera?</dt>
+            <dt className="font-bold text-ink">¿Puedo darme de baja cuando quiera?</dt>
             <dd className="mt-2 leading-relaxed text-muted">
-              Sí. Cancelar corta los cobros futuros y tu perfil sigue visible
-              hasta que termine el mes que ya pagaste. No hay penalidad.
+              Sí. Podés despublicar tu perfil o eliminar tu cuenta cuando
+              quieras, sin penalidad y sin costo.
             </dd>
           </div>
           <div className="pt-6">
-            <dt className="font-bold text-ink">¿Y el botón de arrepentimiento?</dt>
+            <dt className="font-bold text-ink">¿Tengo que transferir dinero a alguien?</dt>
             <dd className="mt-2 leading-relaxed text-muted">
-              Si te arrepentís dentro de los 10 días de pagar, te devolvemos el
-              dinero y generamos una nota de crédito. Tu perfil se despublica.
+              No. Publicar es gratis y nadie de la plataforma te va a pedir una
+              transferencia para darte de alta, para «verificar» tu cuenta ni
+              para destacar tu perfil.
             </dd>
           </div>
           <div className="pt-6">
@@ -306,8 +269,8 @@ export default async function PaginaPublicaTuServicio(): Promise<React.ReactElem
           <Card className="border-paper/15 bg-paper/5 p-8 text-center text-paper sm:p-12">
             <h2 className="text-title font-extrabold tracking-tight">¿Empezamos?</h2>
             <p className="mx-auto mt-4 max-w-prose text-lg leading-relaxed text-paper/85">
-              Creá tu cuenta gratis, completá tu perfil y verificá tu WhatsApp. Los primeros 20
-              profesionales que publiquen reciben un código para 2 meses gratis.
+              Creá tu cuenta gratis, completá tu perfil y verificá tu WhatsApp.
+              Publicar no cuesta nada y no hay comisiones.
             </p>
             <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
               <ButtonLink href="/registro" variante="accent">
@@ -326,12 +289,4 @@ export default async function PaginaPublicaTuServicio(): Promise<React.ReactElem
       </section>
     </>
   )
-}
-
-/** `$X.XXX/mes` con el separador de miles de Argentina. */
-function formatArsConMes(monto: number): string {
-  return `$${monto.toLocaleString('es-AR', {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  })}/mes`
 }

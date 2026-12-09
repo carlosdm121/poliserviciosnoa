@@ -155,23 +155,13 @@ export function rutaPorRol(rol: string | null | undefined): string {
 }
 
 /**
- * Número donde el profesional pide el código promocional de lanzamiento.
+ * WhatsApp del portal.
  *
- * Es el WhatsApp del dueño del portal. Vive acá y no duplicado en cada
- * pantalla (antes estaba escrito en la landing y en el header, con el
- * riesgo de que un cambio de número dejara la mitad de los botones
- * apuntando al número viejo).
+ * Es el número del dueño: lo usa el botón "Comunicate" del header. Vive acá y
+ * no duplicado en cada pantalla, para que un cambio de número no deje la mitad
+ * de los botones apuntando al viejo.
  */
-export const WHATSAPP_PROMO_NUMERO = '5493813845345'
-
-/** Mensaje exacto que abre el chat al pedir el código promocional. */
-export const MENSAJE_SOLICITUD_CODIGO_PROMOCIONAL =
-  'Hola me inscribi en PoliserviciosNOA, solicito me proporciones el Codigo Promocional'
-
-/** Enlace directo al WhatsApp del portal, con el pedido del código ya escrito. */
-export function enlaceSolicitarCodigoPromocional(): string {
-  return `https://wa.me/${WHATSAPP_PROMO_NUMERO}?text=${encodeURIComponent(MENSAJE_SOLICITUD_CODIGO_PROMOCIONAL)}`
-}
+export const WHATSAPP_PORTAL_NUMERO = '5493813845345'
 
 /**
  * Mensaje del botón "Comunicate" del header.
@@ -185,30 +175,5 @@ export const MENSAJE_CONSULTA_PORTAL =
 
 /** Enlace del botón "Comunicate": chat directo con el WhatsApp del portal. */
 export function enlaceConsultaPortal(): string {
-  return `https://wa.me/${WHATSAPP_PROMO_NUMERO}?text=${encodeURIComponent(MENSAJE_CONSULTA_PORTAL)}`
-}
-
-/**
- * ¿Debe verse el botón "Solicitar código promocional"?
- *
- * Único dueño de la regla, igual que `evaluarPublicacion` para publicar:
- * los tres lugares que muestran el botón (panel, verificación de WhatsApp
- * y la pantalla de "ya verificado") leen de acá. Se muestra solo cuando el
- * profesional ya verificó email y WhatsApp, todavía no tiene una promo
- * reservada y su suscripción no está activa. Con la promo reservada el
- * panel ya avisa que se activa sola al cumplir los requisitos; pedírsela
- * de nuevo por WhatsApp duplicaría el trámite.
- */
-export function puedeSolicitarCodigoPromocional(entrada: {
-  emailVerificado: boolean
-  whatsappVerificado: boolean
-  promoReservada: boolean
-  suscripcionActiva: boolean
-}): boolean {
-  return (
-    entrada.emailVerificado &&
-    entrada.whatsappVerificado &&
-    !entrada.promoReservada &&
-    !entrada.suscripcionActiva
-  )
+  return `https://wa.me/${WHATSAPP_PORTAL_NUMERO}?text=${encodeURIComponent(MENSAJE_CONSULTA_PORTAL)}`
 }

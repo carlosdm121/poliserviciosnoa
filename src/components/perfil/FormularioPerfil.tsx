@@ -294,7 +294,7 @@ export function FormularioPerfil({
 
           if (sesionOk) {
             // El alta sigue en su propia pantalla: el panel queda bloqueado
-            // hasta verificar email, WhatsApp y cargar el código promocional.
+            // hasta verificar email y WhatsApp.
             router.push('/verificar-email')
             return
           }

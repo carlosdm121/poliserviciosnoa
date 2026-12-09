@@ -4,7 +4,7 @@ import {
   enlaceConsultaPortal,
   MENSAJE_CONSULTA_PORTAL,
   MENSAJE_CONTACTO,
-  WHATSAPP_PROMO_NUMERO,
+  WHATSAPP_PORTAL_NUMERO,
 } from '@/lib/constantes'
 
 /**
@@ -34,7 +34,7 @@ describe('enlaceConsultaPortal', () => {
           'Hola, quiero ingresar a PoliserviciosNOA, necesito mas informacion de la pagina',
         ),
     )
-    expect(WHATSAPP_PROMO_NUMERO).toBe('5493813845345')
+    expect(WHATSAPP_PORTAL_NUMERO).toBe('5493813845345')
   })
 
   it('el mensaje de contacto a profesionales sigue siendo el de contratación', () => {

@@ -64,9 +64,10 @@ export function FormularioCrearEspacio({
 Tu espacio: ${origen}/${estado.slug}
 Para editarlo entrá a ${origen}/login con:
 Email: ${estado.email}
-Clave temporal: ${estado.password}
+WhatsApp: ${estado.whatsapp}
+Clave: ${estado.password}
 
-Cuando entres, cambiá la clave desde "Mi cuenta" y completá fotos y descripción en "Mi espacio".`
+Tu email y tu WhatsApp ya quedaron verificados. Para que el perfil aparezca en las búsquedas, entrá y completá la descripción y subí al menos una foto.`
 
     try {
       await navigator.clipboard.writeText(mensaje)
@@ -102,6 +103,36 @@ Cuando entres, cambiá la clave desde "Mi cuenta" y completá fotos y descripci�
               className="campo"
               placeholder="juan@example.com"
             />
+          </label>
+
+          <label className="space-y-2">
+            <span className="block text-sm font-black uppercase">WhatsApp</span>
+            <input
+              name="whatsapp"
+              type="tel"
+              required
+              className="campo"
+              placeholder="381 123 4567"
+            />
+            <span className="block text-xs text-muted">
+              Se guarda ya verificado. No se envía ningún enlace.
+            </span>
+          </label>
+
+          <label className="space-y-2">
+            <span className="block text-sm font-black uppercase">Contraseña</span>
+            <input
+              name="password"
+              type="text"
+              required
+              minLength={10}
+              maxLength={72}
+              className="campo font-mono"
+              placeholder="La clave que le vas a pasar"
+            />
+            <span className="block text-xs text-muted">
+              Mínimo 10 caracteres. Mostrala una sola vez al profesional.
+            </span>
           </label>
 
           <label className="space-y-2">
@@ -180,7 +211,8 @@ Cuando entres, cambiá la clave desde "Mi cuenta" y completá fotos y descripci�
         <section className="tarjeta mt-6 space-y-4 border-green-600 p-8">
           <h2 className="text-xl font-black uppercase tracking-tight">Espacio creado</h2>
           <p className="text-muted">
-            Enviá estos datos al profesional. La clave temporal no se vuelve a mostrar.
+            Email y WhatsApp quedaron verificados. Enviá estos datos al profesional: la clave no se
+            vuelve a mostrar.
           </p>
 
           <dl className="grid gap-3 text-sm">
@@ -189,7 +221,11 @@ Cuando entres, cambiá la clave desde "Mi cuenta" y completá fotos y descripci�
               <dd>{estado.email}</dd>
             </div>
             <div>
-              <dt className="font-black uppercase">Clave temporal</dt>
+              <dt className="font-black uppercase">WhatsApp</dt>
+              <dd>{estado.whatsapp}</dd>
+            </div>
+            <div>
+              <dt className="font-black uppercase">Clave</dt>
               <dd className="font-mono text-lg font-bold">{estado.password}</dd>
             </div>
             <div>
@@ -212,14 +248,14 @@ Cuando entres, cambiá la clave desde "Mi cuenta" y completá fotos y descripci�
                 <a href="/login" target="_blank" rel="noreferrer" className="font-bold underline underline-offset-2">
                   /login
                 </a>{' '}
-                y después ir a <strong>Mi espacio</strong>.
+                y después ir a <strong>Mi perfil</strong>.
               </dd>
             </div>
             <div>
-              <dt className="font-black uppercase">Suscripción</dt>
+              <dt className="font-black uppercase">Publicación</dt>
               <dd>
-                Pendiente de pago. Acreditala en «Espacios recientes» cuando veas la
-                transferencia en el banco.
+                Se publica gratis cuando el profesional complete la descripción y suba al menos
+                una foto.
               </dd>
             </div>
           </dl>

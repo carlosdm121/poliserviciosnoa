@@ -15,16 +15,6 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-/** Fecha corta argentina. Ver la explicación en `panel/suscripcion/page.tsx`. */
-function fecha(valor: Date | null): string {
-  if (!valor) return 'fin del período que ya pagaste'
-
-  const dia = String(valor.getDate()).padStart(2, '0')
-  const mes = String(valor.getMonth() + 1).padStart(2, '0')
-
-  return `${dia}/${mes}/${valor.getFullYear()}`
-}
-
 /**
  * Baja de la suscripción.
  *
@@ -100,7 +90,7 @@ export default async function PaginaBaja(): Promise<React.ReactElement> {
 
                 <div className="mt-6 flex flex-wrap gap-3">
                   <ButtonLink href="/panel/suscripcion" variante="secondary" className="inline-flex items-center">
-                    Ver mi suscripción
+                    Ver mi plan
                   </ButtonLink>
                   <ButtonLink href="/arrepentimiento" variante="secondary" className="inline-flex items-center">
                     Consultar arrepentimiento
@@ -113,8 +103,7 @@ export default async function PaginaBaja(): Promise<React.ReactElement> {
               <div className="tarjeta p-6">
                 <p className="font-extrabold text-ink">Tu baja ya está registrada</p>
                 <p className="mt-3 leading-relaxed">
-                  No se te cobra nada más. Tu perfil sigue visible hasta el{' '}
-                  <strong>{fecha(estado.data.visibleHasta)}</strong>.
+                  No se te cobra nada más. Tu perfil sigue publicado gratis.
                 </p>
                 {estado.data.tramite && (
                   <p className="mt-3 leading-relaxed">
@@ -122,13 +111,13 @@ export default async function PaginaBaja(): Promise<React.ReactElement> {
                   </p>
                 )}
                 <ButtonLink href="/panel/suscripcion" variante="secondary" className="mt-6 inline-flex items-center">
-                  Volver a mi suscripción
+                  Volver a mi plan
                 </ButtonLink>
               </div>
             )}
 
             {estado.ok && estado.data.suscripcionActiva && !estado.data.cancelada && (
-              <FormularioBaja visibleHasta={fecha(estado.data.visibleHasta)} />
+              <FormularioBaja />
             )}
 
             <div className="tarjeta p-6">

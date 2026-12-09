@@ -32,13 +32,12 @@ export default async function PanelPage(): Promise<React.ReactElement> {
   const session = await getServerSession(authOptions)
   const estado = await obtenerEstadoPanel(session?.user.id ?? '')
 
-  // El panel queda bloqueado hasta completar el alta: cada paso tiene su
-  // propia pantalla con un solo botón. Los suscriptores (aunque estén
-  // vencidos o pendientes) no se expulsan: ya pasaron el alta.
+  // El panel queda bloqueado hasta completar la verificación: cada paso tiene
+  // su propia pantalla con un solo botón. Publicar es gratis, así que después
+  // de verificar email y WhatsApp no hay ningún paso de pago.
   if (estado.existePerfil && estado.perfil) {
     if (!estado.emailVerificado) redirect('/verificar-email')
     if (!estado.perfil.whatsappVerificado) redirect('/verificar-whatsapp')
-    if (!estado.tieneSuscripcion) redirect('/solicitar-codigo-promocional')
   }
 
   let metricas

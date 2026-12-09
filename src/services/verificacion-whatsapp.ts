@@ -16,7 +16,6 @@ import { prisma } from '@/lib/prisma'
 import { estaBloqueado } from '@/services/bloqueo'
 import { registrarRiesgo } from '@/services/riesgo'
 import { sincronizarPublicacion } from '@/services/publicacion'
-import { activarPromocionSiCorresponde } from '@/services/suscripcion'
 import { err, ERROR_CODES, ok, type Resultado } from '@/types/resultado'
 
 /**
@@ -360,8 +359,8 @@ export type EstadoVerificacionEnlace = 'VERIFICADO' | 'YA_VERIFICADO' | 'VENCIDO
  *
  * Es el camino nuevo para teléfonos donde cambiar de app recarga todo: el
  * profesional toca el botón de la plantilla y aterriza verificado, sin código
- * que reenviar. Reusa `confirmar()`, así que activa la promo reservada,
- * resincroniza la publicación y limpia el límite igual que el camino por código.
+ * que reenviar. Reusa `confirmar()`, así que resincroniza la publicación y
+ * limpia el límite igual que el camino por código.
  *
  * Seguridad: el token es un bearer de un solo uso y vida corta (el mismo
  * vencimiento del código). Es más débil que el remitente certificado por Meta,
@@ -684,7 +683,6 @@ async function confirmar(
   // Fuera de la transacción: es una lectura de reglas y una escritura derivada,
   // y no tiene sentido que una caída acá revierta una verificación ya
   // confirmada. El cron lo corrige si queda desactualizada.
-  await activarPromocionSiCorresponde(verificacion.profileId)
   await sincronizarPublicacion(verificacion.profileId)
   await limpiarLimite(`wa-codigo:perfil:${verificacion.profileId}`)
 

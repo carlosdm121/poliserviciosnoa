@@ -44,9 +44,10 @@ export function Metrica({
 }
 
 /**
- * Estado de la suscripción como tarjeta informativa.
+ * Estado del plan como tarjeta informativa.
  *
- * Muestra si está activa, cuándo vence y si la renovación está cancelada.
+ * Publicar es gratis, así que la mayoría de los perfiles no tiene suscripción.
+ * Si la tiene (suscriptores viejos), se muestra el estado y el vencimiento.
  * Sin botones de acción: esos viven en `/panel/suscripcion`.
  */
 export function EstadoSuscripcion({
@@ -64,16 +65,16 @@ export function EstadoSuscripcion({
   if (!suscripcion) {
     return (
       <div className="tarjeta p-6">
-        <p className="text-sm font-bold uppercase text-muted">Suscripción</p>
-        <p className="mt-2 text-lg font-black">Sin suscripción activa</p>
+        <p className="text-sm font-bold uppercase text-muted">Mi plan</p>
+        <p className="mt-2 text-lg font-black">Gratis</p>
         <p className="mt-2 text-sm text-muted">
-          Sin una suscripción activa tu perfil no aparece en las búsquedas.
+          Publicar tu servicio no tiene costo. No hay suscripción ni comisiones.
         </p>
         <Link
           href="/panel/suscripcion"
           className="mt-4 inline-flex min-h-[44px] items-center font-bold underline"
         >
-          Suscribirse →
+          Ver detalle →
         </Link>
       </div>
     )
@@ -103,7 +104,7 @@ export function EstadoSuscripcion({
 
   return (
     <div className="tarjeta p-6">
-      <p className="text-sm font-bold uppercase text-muted">Suscripción</p>
+      <p className="text-sm font-bold uppercase text-muted">Mi plan</p>
       <p className="mt-2 text-lg font-black">{estadoTexto}</p>
       {precioTexto && (
         <p className="mt-1 text-sm text-muted">

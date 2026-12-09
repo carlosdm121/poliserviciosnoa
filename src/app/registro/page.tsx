@@ -25,8 +25,8 @@ export default async function PaginaRegistro(): Promise<React.ReactElement> {
       <SectionTitle etiqueta="Para profesionales" titulo="Creá tu cuenta" como="h1" />
 
       <p className="mt-4 text-lg leading-relaxed text-muted">
-        Es gratis crear la cuenta. Después completás tu perfil, verificás tu WhatsApp y activás la
-        suscripción para aparecer en las búsquedas.
+        Es gratis crear la cuenta. Después completás tu perfil, verificás tu WhatsApp y tu servicio
+        aparece en las búsquedas. Sin suscripción y sin comisiones.
       </p>
 
       <div className="mt-10">

@@ -11,8 +11,6 @@ import {
   type EstadoVerificacion,
 } from '@/lib/verificacion-email'
 
-import { activarPromocionPorEmail } from '@/services/suscripcion'
-
 export const metadata: Metadata = {
   title: 'Verificar email',
   robots: { index: false, follow: false },
@@ -63,11 +61,7 @@ export default async function PaginaVerificarEmail({
     ? await verificarEmailConToken(token)
     : { estado: 'PENDIENTE' as const, email: sesion?.user?.email ?? '' }
 
-  const { estado, email } = resultado
-
-  if (estado === 'VERIFICADO' || estado === 'YA_VERIFICADO') {
-    await activarPromocionPorEmail(email)
-  }
+  const { estado } = resultado
 
   const mensaje = MENSAJES[estado]
   const verificado = estado === 'VERIFICADO' || estado === 'YA_VERIFICADO'

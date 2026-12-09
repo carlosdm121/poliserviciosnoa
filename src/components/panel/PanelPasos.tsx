@@ -89,9 +89,10 @@ export function PanelPasos({ pasos }: { pasos: Paso[] }): React.ReactElement {
 /**
  * Requisitos que tiene que cumplir un perfil para publicarse.
  *
- * Tiene que coincidir con las condiciones de `evaluarPublicacion`. Va
- * explícito en vez de derivarse porque el texto de la barra es para el
- * usuario: "4 de 6" tiene que significar algo, y si se calcula con una
- * operación distinta a la regla, un día significará otra cosa.
+ * Tiene que coincidir con las condiciones de `evaluarPublicacion`: email,
+ * rubro principal, fotos y perfil completo. Va explícito en vez de derivarse
+ * porque el texto de la barra es para el usuario: "3 de 4" tiene que
+ * significar algo, y si se calcula con una operación distinta a la regla, un
+ * día significará otra cosa.
  */
-const TOTAL_REQUISITOS = 6
+const TOTAL_REQUISITOS = 4

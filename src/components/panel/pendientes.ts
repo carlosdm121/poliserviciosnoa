@@ -8,7 +8,6 @@
 export const PENDIENTES = [
   'Galería de fotos (hasta 10 imágenes por perfil)',
   'Verificación del número de WhatsApp',
-  'Suscripción mensual con Mercado Pago',
   'Búsqueda pública por rubro, provincia y ciudad',
   'Perfil público con botón de contacto directo',
 ] as const

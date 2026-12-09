@@ -1,4 +1,4 @@
-import { ModerationStatus, SubscriptionStatus } from '@prisma/client'
+import { ModerationStatus } from '@prisma/client'
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -33,12 +33,6 @@ const COMPLETO = {
   unpublishedReason: null,
   images: [{ id: 'img-1' }],
   categories: [{ isPrimary: true }],
-  subscription: {
-    status: SubscriptionStatus.ACTIVE,
-    cancelAtPeriodEnd: false,
-    currentPeriodEnd: new Date('2026-12-01'),
-    graceUntil: null,
-  },
 }
 
 function sin(override: Record<string, unknown>) {
@@ -65,75 +59,9 @@ describe('evaluarPublicacion', () => {
     )
   })
 
-  it.each([
-    [null, 'SIN_SUSCRIPCION'],
-    [{ ...COMPLETO.subscription, status: SubscriptionStatus.PENDING }, 'SIN_SUSCRIPCION'],
-    [{ ...COMPLETO.subscription, status: SubscriptionStatus.CANCELLED }, 'SIN_SUSCRIPCION'],
-    [{ ...COMPLETO.subscription, status: SubscriptionStatus.PAST_DUE }, 'SIN_SUSCRIPCION'],
-  ] as const)('no publica con suscripción %s', (subscription, motivo) => {
-    const evaluacion = evaluarPublicacion(sin({ subscription }), true)
-
-    expect(evaluacion.publicable).toBe(false)
-    expect(evaluacion.motivos).toContain(motivo)
-  })
-
-  it('mantiene publicado un PAST_DUE dentro de la gracia', () => {
-    const ahora = new Date('2026-03-10T12:00:00.000Z')
-    const evaluacion = evaluarPublicacion(
-      sin({
-        subscription: {
-          ...COMPLETO.subscription,
-          status: SubscriptionStatus.PAST_DUE,
-          currentPeriodEnd: new Date('2026-03-01T00:00:00.000Z'),
-          graceUntil: new Date('2026-03-12T00:00:00.000Z'),
-        },
-      }),
-      true,
-      false,
-      ahora,
-    )
-
-    expect(evaluacion.publicable).toBe(true)
-    expect(evaluacion.motivos).not.toContain('SIN_SUSCRIPCION')
-  })
-
-  it('despublica un PAST_DUE con la gracia vencida', () => {
-    const ahora = new Date('2026-03-13T00:00:00.000Z')
-    const evaluacion = evaluarPublicacion(
-      sin({
-        subscription: {
-          ...COMPLETO.subscription,
-          status: SubscriptionStatus.PAST_DUE,
-          currentPeriodEnd: new Date('2026-03-01T00:00:00.000Z'),
-          graceUntil: new Date('2026-03-12T00:00:00.000Z'),
-        },
-      }),
-      true,
-      false,
-      ahora,
-    )
-
-    expect(evaluacion.publicable).toBe(false)
-    expect(evaluacion.motivos).toContain('SIN_SUSCRIPCION')
-  })
-
-  it('un PAST_DUE sin período pagado no se publica aunque tenga gracia', () => {
-    const ahora = new Date('2026-03-10T12:00:00.000Z')
-    const evaluacion = evaluarPublicacion(
-      sin({
-        subscription: {
-          ...COMPLETO.subscription,
-          status: SubscriptionStatus.PAST_DUE,
-          currentPeriodEnd: null,
-          graceUntil: new Date('2026-03-12T00:00:00.000Z'),
-        },
-      }),
-      true,
-      false,
-      ahora,
-    )
-
-    expect(evaluacion.publicable).toBe(false)
+  it('publica aunque no tenga ninguna suscripción', () => {
+    // Publicar es gratis: la cuenta no necesita plan ni pago.
+    expect(evaluarPublicacion(sin({}), true).publicable).toBe(true)
   })
 
   it('no publica sin imágenes', () => {
@@ -173,7 +101,6 @@ describe('evaluarPublicacion', () => {
         description: null,
         images: [],
         categories: [],
-        subscription: null,
       }),
       false,
     )
@@ -181,7 +108,6 @@ describe('evaluarPublicacion', () => {
     expect(evaluacion.motivos).toEqual(
       expect.arrayContaining([
         'EMAIL_SIN_VERIFICAR',
-        'SIN_SUSCRIPCION',
         'SIN_IMAGENES',
         'SIN_RUBRO_PRINCIPAL',
         'PERFIL_INCOMPLETO',
@@ -264,8 +190,6 @@ describe('MOTIVOS_BLOQUEO', () => {
     // es la red por si alguien castea el tipo a string.
     const motivos: MotivoBloqueo[] = [
       'EMAIL_SIN_VERIFICAR',
-      'SIN_SUSCRIPCION',
-      'SUSCRIPCION_VENCIDA',
       'SIN_IMAGENES',
       'SIN_RUBRO_PRINCIPAL',
       'PERFIL_INCOMPLETO',

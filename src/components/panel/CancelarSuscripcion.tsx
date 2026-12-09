@@ -12,8 +12,8 @@ import { Textarea } from '@/components/ui/Input'
  *
  * Pide confirmación antes de cancelar, y la confirmación dice exactamente qué
  * pasa y qué no pasa. No es desconfianza del profesional: es que lo que pasa
- * después —"tu perfil sigue visible hasta fin de mes"— es la única parte de la
- * suscripción que le importa, y está del otro lado del botón.
+ * después —"tu perfil sigue publicado gratis"— es la única parte de la
+ * suscripción que importa, y está del otro lado del botón.
  *
  * Cancelar dos veces no puede ser un error (ver `cancelarRenovacion` en
  * `services/suscripcion.ts`), así que el componente no lleva un estado local de
@@ -48,13 +48,10 @@ export function CancelarSuscripcion(): React.ReactElement {
         <ul className="mt-4 space-y-2 leading-relaxed">
           <li>No se vuelve a cobrar el mes que viene.</li>
           <li>
-            Tu perfil <span className="font-bold">sigue apareciendo</span> hasta que termine el mes
-            que ya pagaste.
+            Tu perfil <span className="font-bold">sigue apareciendo gratis</span>, porque publicar
+            ya no depende de la suscripción.
           </li>
-          <li>
-            Después de eso tu perfil deja de aparecer hasta que actives de nuevo. Tus datos, tus
-            fotos y tu historial quedan guardados.
-          </li>
+          <li>Tus datos, tus fotos y tu historial de pagos quedan guardados.</li>
         </ul>
 
         <div className="mt-5 max-w-xl">

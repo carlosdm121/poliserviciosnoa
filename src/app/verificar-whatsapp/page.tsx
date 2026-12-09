@@ -6,7 +6,6 @@ import { CheckCircle2 } from 'lucide-react'
 import { ButtonLink } from '@/components/ui/Button'
 import { VerificarWhatsApp } from '@/components/panel/VerificarWhatsApp'
 import { authOptions } from '@/lib/auth'
-import { puedeSolicitarCodigoPromocional } from '@/lib/constantes'
 import { decryptField } from '@/lib/db/encrypt'
 import { prisma } from '@/lib/prisma'
 import { verificarPorEnlace } from '@/services/verificacion-whatsapp'
@@ -91,8 +90,6 @@ export default async function PaginaVerificarWhatsApp({
     select: {
       whatsappE164: true,
       whatsappVerifiedAt: true,
-      user: { select: { emailVerified: true } },
-      subscription: { select: { status: true, pendingCouponCode: true } },
     },
   })
 
@@ -105,13 +102,6 @@ export default async function PaginaVerificarWhatsApp({
   }
 
   if (perfil.whatsappVerifiedAt) {
-    const puedeSolicitarCodigo = puedeSolicitarCodigoPromocional({
-      emailVerificado: perfil.user.emailVerified !== null,
-      whatsappVerificado: true,
-      promoReservada: perfil.subscription?.pendingCouponCode != null,
-      suscripcionActiva: perfil.subscription?.status === 'ACTIVE',
-    })
-
     return (
       <div className="mx-auto max-w-lg px-4 py-12 sm:py-20">
         <p className="text-sm font-bold uppercase tracking-widest text-ink">
@@ -131,12 +121,8 @@ export default async function PaginaVerificarWhatsApp({
         </p>
 
         <div className="mt-8">
-          <ButtonLink
-            href={puedeSolicitarCodigo ? '/solicitar-codigo-promocional' : '/panel'}
-            variante="primary"
-            className="inline-flex items-center"
-          >
-            {puedeSolicitarCodigo ? 'Solicitar código promocional' : 'Ir a mi panel'}
+          <ButtonLink href="/panel" variante="primary" className="inline-flex items-center">
+            Ir a mi panel
           </ButtonLink>
         </div>
       </div>

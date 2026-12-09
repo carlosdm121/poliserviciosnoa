@@ -311,7 +311,7 @@ export default async function HomePage(): Promise<React.ReactElement> {
             <h2 className="text-title font-extrabold tracking-tight">¿Ofrecés un servicio?</h2>
             <p className="mt-4 max-w-prose text-base leading-relaxed text-paper/85 sm:text-lg">
               Publicá tu perfil, mostrale tu trabajo a la gente de tu zona y recibí consultas directo
-              por WhatsApp. La suscripción renewea sola y te avisamos antes de cada cobro.
+              por WhatsApp. Es gratis y no hay comisiones.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <ButtonLink href="/registro" variante="accent">

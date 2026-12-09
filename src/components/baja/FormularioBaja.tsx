@@ -18,7 +18,7 @@ import { Textarea } from '@/components/ui/Input'
  * El motivo es opcional a propósito. Exigirlo para dejar de pagar es una traba
  * que la ley no pide y que el profesional resuelve escribiendo "no".
  */
-export function FormularioBaja({ visibleHasta }: { visibleHasta: string }): React.ReactElement {
+export function FormularioBaja(): React.ReactElement {
   const router = useRouter()
   const [confirmando, setConfirmando] = useState(false)
   const [motivo, setMotivo] = useState('')
@@ -45,8 +45,7 @@ export function FormularioBaja({ visibleHasta }: { visibleHasta: string }): Reac
       <div className="tarjeta p-6" role="status">
         <p className="font-extrabold text-ink">Baja registrada</p>
         <p className="mt-3 leading-relaxed">
-          No se te va a cobrar nada más. Tu perfil sigue visible hasta el{' '}
-          <strong>{visibleHasta}</strong>.
+          No se te va a cobrar nada más. Tu perfil sigue publicado gratis.
         </p>
         <p className="mt-3 leading-relaxed">
           Número de trámite: <strong>{tramite}</strong>
@@ -56,7 +55,7 @@ export function FormularioBaja({ visibleHasta }: { visibleHasta: string }): Reac
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <ButtonLink href="/panel/suscripcion" variante="primary" className="inline-flex items-center">
-            Volver a mi suscripción
+            Volver a mi plan
           </ButtonLink>
         </div>
       </div>
@@ -70,10 +69,10 @@ export function FormularioBaja({ visibleHasta }: { visibleHasta: string }): Reac
         <ul className="mt-4 space-y-2 leading-relaxed">
           <li>No se vuelve a cobrar el mes que viene.</li>
           <li>
-            Tu perfil <strong>sigue visible hasta el {visibleHasta}</strong>, el período que ya
-            pagaste.
+            Tu perfil <strong>sigue publicado gratis</strong>, porque publicar ya no depende de la
+            suscripción.
           </li>
-          <li>Después de esa fecha deja de aparecer en las búsquedas. Tus datos quedan guardados.</li>
+          <li>Tus datos, tus fotos y tu historial de pagos quedan guardados.</li>
           <li>No se devuelve el dinero del período en curso.</li>
         </ul>
 
@@ -94,7 +93,7 @@ export function FormularioBaja({ visibleHasta }: { visibleHasta: string }): Reac
       <p className="font-extrabold text-ink">Confirmá la baja</p>
 
       <p className="mt-3 leading-relaxed">
-        Tu perfil queda visible hasta el <strong>{visibleHasta}</strong> y después se despublica.
+        Tu perfil sigue publicado gratis. Lo único que cambia es que no se te cobra más.
       </p>
 
       <div className="mt-5 max-w-xl">

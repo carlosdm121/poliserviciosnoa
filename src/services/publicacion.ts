@@ -1,4 +1,4 @@
-import { ModerationStatus, Prisma, SubscriptionStatus } from '@prisma/client'
+import { ModerationStatus, Prisma } from '@prisma/client'
 
 import { prisma } from '@/lib/prisma'
 import { logger } from '@/lib/logger'
@@ -35,18 +35,10 @@ type PerfilParaEvaluar = {
   unpublishedReason: string | null
   images: { id: string }[]
   categories: { isPrimary: boolean }[]
-  subscription: {
-    status: SubscriptionStatus
-    cancelAtPeriodEnd: boolean
-    currentPeriodEnd: Date | null
-    graceUntil: Date | null
-  } | null
 }
 
 export type MotivoBloqueo =
   | 'EMAIL_SIN_VERIFICAR'
-  | 'SIN_SUSCRIPCION'
-  | 'SUSCRIPCION_VENCIDA'
   | 'SIN_IMAGENES'
   | 'SIN_RUBRO_PRINCIPAL'
   | 'PERFIL_INCOMPLETO'
@@ -64,8 +56,6 @@ export type MotivoBloqueo =
 export const MOTIVOS_BLOQUEO: Record<MotivoBloqueo, string> = {
   EMAIL_SIN_VERIFICAR:
     'Verificá tu email. Te mandamos un enlace: revisá la carpeta de spam si no lo ves.',
-  SIN_SUSCRIPCION: 'Activá tu suscripción para que tu perfil aparezca en las búsquedas.',
-  SUSCRIPCION_VENCIDA: 'Tu suscripción venció. Renovala para volver a aparecer en las búsquedas.',
   SIN_IMAGENES: 'Subí al menos una foto de un trabajo tuyo. Sin fotos no te eligen.',
   SIN_RUBRO_PRINCIPAL: 'Elegí tu rubro principal para que te encuentren.',
   PERFIL_INCOMPLETO: 'Completá tu perfil: nombre, ciudad y descripción.',
@@ -83,10 +73,9 @@ export type EvaluacionPublicacion = {
 /**
  * Evalúa si un perfil cumple las condiciones para ser visible.
  *
- * Acá no se exige WhatsApp verificado: es requisito de pago
- * (`evaluarRequisitosPago`), no de publicación. Lo que sí se exige es email
- * verificado, suscripción vigente, rubro principal, al menos una imagen y
- * perfil completo.
+ * Acá no se exige WhatsApp verificado: es una insignia de confianza, no una
+ * condición para publicar. Lo que sí se exige es email verificado, rubro
+ * principal, al menos una imagen y perfil completo.
  *
  * Se agrega la moderación. Con la bandera `requireManualApproval`
  * apagada (el valor por defecto), `PENDING_REVIEW` no bloquea: el perfil se
@@ -100,14 +89,11 @@ export type EvaluacionPublicacion = {
  * @param emailVerificado Resultado de `User.emailVerified`. Va aparte porque
  *   vive en User y no en Profile.
  * @param exigeAprobacionManual Valor de la bandera `requireManualApproval`.
- * @param ahora Momento de la evaluación. Se inyecta para poder testear la
- *   ventana de gracia sin depender del reloj de la máquina.
  */
 export function evaluarPublicacion(
   perfil: PerfilParaEvaluar,
   emailVerificado: boolean,
   exigeAprobacionManual = false,
-  ahora: Date = new Date(),
 ): EvaluacionPublicacion {
   const motivos: MotivoBloqueo[] = []
 
@@ -126,31 +112,6 @@ export function evaluarPublicacion(
 
   if (!emailVerificado) motivos.push('EMAIL_SIN_VERIFICAR')
 
-  /**
-   * Una suscripción vencida sigue publicando durante la gracia.
-   *
-   * El webhook (2.4) pasa a `PAST_DUE` cuando un cobro se rechaza y calcula
-   * `graceUntil` con `PAYMENT_GRACE_DAYS`. Despublicar en ese mismo instante
-   * castigaría a un profesional cuyo banco rechazó una tarjeta que se renueva
-   * mañana, y el cliente que lo busca no tiene nada que ver.
-   *
-   * La condición exige `currentPeriodEnd`: sin un período pagado no hay nada
-   * que respetar. Es lo que impide que un primer pago rechazado deje el perfil
-   * publicado gratis durante la gracia; el webhook, además, deja una
-   * suscripción `PENDING` en `PENDING` por la misma razón.
-   */
-  const suscripcionVigente =
-    perfil.subscription !== null &&
-    (perfil.subscription.status === SubscriptionStatus.ACTIVE ||
-      (perfil.subscription.status === SubscriptionStatus.PAST_DUE &&
-        perfil.subscription.currentPeriodEnd !== null &&
-        perfil.subscription.graceUntil !== null &&
-        perfil.subscription.graceUntil > ahora))
-
-  if (!suscripcionVigente) {
-    motivos.push('SIN_SUSCRIPCION')
-  }
-
   // Un perfil completo es lo mínimo que hace que un cliente pueda decidir.
   // Cada imagen cuenta como parte de eso: sin foto no hay confianza visual.
   const tieneRubroPrincipal = perfil.categories.some((c) => c.isPrimary)
@@ -166,8 +127,8 @@ export function evaluarPublicacion(
 /**
  * Recalcula `isPublished` a partir de las reglas y persiste el resultado.
  *
- * Se llama desde: alta de perfil, cambio de suscripción (webhook de Mercado
- * Pago), verificación de WhatsApp, y el cron diario. La fuente de verdad es
+ * Se llama desde: alta de perfil, edición de perfil, verificación de WhatsApp
+ * y el cron diario. La fuente de verdad es
  * siempre `evaluarPublicacion`, nunca el flag guardado: el flag es una caché
  * que puede quedar desactualizada, y esa es exactamente la condición que hace
  * que un perfil vencido siga visible.
@@ -188,14 +149,6 @@ export async function sincronizarPublicacion(profileId: string): Promise<Resulta
       unpublishedReason: true,
       images: { select: { id: true } },
       categories: { select: { isPrimary: true } },
-      subscription: {
-        select: {
-          status: true,
-          cancelAtPeriodEnd: true,
-          currentPeriodEnd: true,
-          graceUntil: true,
-        },
-      },
     },
   })
 

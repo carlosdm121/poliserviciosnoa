@@ -83,7 +83,7 @@ export default async function PaginaResultado(): Promise<React.ReactElement> {
 
             <div className="mt-8">
               <ButtonLink href="/panel/suscripcion" variante="primary">
-                Ir a mi suscripción
+                Ir a mi plan
               </ButtonLink>
             </div>
           </div>

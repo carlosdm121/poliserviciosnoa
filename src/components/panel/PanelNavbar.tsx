@@ -24,7 +24,7 @@ const SECCIONES: readonly Seccion[] = [
   { href: '/panel/galeria', label: 'Fotos' },
   { href: '/verificar-whatsapp', label: 'Verificar WhatsApp' },
   { href: '/panel/datos-fiscales', label: 'Datos fiscales' },
-  { href: '/panel/suscripcion', label: 'Suscripción' },
+  { href: '/panel/suscripcion', label: 'Mi plan' },
   { href: '/panel/cuenta', label: 'Mi cuenta' },
   { href: '/panel/cuenta/datos', label: 'Tus datos' },
 ]
