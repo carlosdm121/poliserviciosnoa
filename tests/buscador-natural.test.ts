@@ -9,12 +9,18 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { inferirRubroDesdeTexto } from '@/lib/catalogo'
+import { inferirRubroDesdeTexto, obtenerRubrosConSlug } from '@/lib/catalogo'
 import { construirDonde } from '@/server/search'
 
 describe('inferirRubroDesdeTexto', () => {
   it('reconoce el rubro por su nombre en singular', () => {
     expect(inferirRubroDesdeTexto('Necesito una masajista')).toBe('masajistas')
+  })
+
+  it('reconoce el nombre completo de todos los rubros del catálogo', () => {
+    for (const rubro of obtenerRubrosConSlug()) {
+      expect(inferirRubroDesdeTexto(rubro.name), rubro.name).toBe(rubro.slug)
+    }
   })
 
   it('reconoce sinónimos de oficios', () => {

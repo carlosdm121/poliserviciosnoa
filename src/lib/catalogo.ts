@@ -89,7 +89,7 @@ const SINONIMOS_RUBRO: Record<string, readonly string[]> = {
   'alarmas-camaras': ['alarma', 'camara', 'seguridad', 'monitoreo'],
   'fletes-mudanzas': ['flete', 'mudanza', 'camion', 'transporte'],
   'remises-traslados': ['remis', 'traslado'],
-  'mecanica-automotor': ['mecanico', 'auto', 'automotor', 'taller'],
+  'mecanica-automotor': ['mecanico', 'mecanica', 'auto', 'automotor', 'taller'],
   'mecanica-motos': ['moto', 'motocicleta'],
   gomeria: ['gomeria', 'gomero', 'neumatico', 'cubierta'],
   'chapa-pintura': ['chapa', 'abolladura'],
@@ -121,7 +121,7 @@ const SINONIMOS_RUBRO: Record<string, readonly string[]> = {
   'dj-sonido': ['dj', 'sonido', 'audio', 'parlante'],
   catering: ['catering', 'vianda', 'comida'],
   'pasteleria-tortas': ['pasteleria', 'torta', 'pastelero', 'cupcake'],
-  'alquiler-livings': ['living', 'mobiliario'],
+  'alquiler-livings': ['alquiler', 'living', 'mobiliario'],
   'animacion-infantil': ['animacion', 'payaso', 'mago', 'infantil'],
   'decoracion-eventos': ['decoracion', 'evento', 'globo', 'flor'],
   'sandwiches-minutas-viandas': ['sandwich', 'minuta', 'vianda'],
@@ -154,24 +154,6 @@ function singular(palabra: string): string {
   return palabra
 }
 
-/** Índice sinónimo normalizado → slug del rubro. */
-const POR_SINONIMO = new Map<string, string>()
-for (const [slug, palabras] of Object.entries(SINONIMOS_RUBRO)) {
-  for (const palabra of palabras) {
-    for (const parte of normalizarTexto(palabra).split(/[^a-z0-9]+/)) {
-      if (parte.length >= 3) POR_SINONIMO.set(singular(parte), slug)
-    }
-  }
-}
-
-/** Índice palabra del nombre del rubro → slug. */
-const POR_NOMBRE = new Map<string, string>()
-for (const rubro of obtenerRubrosConSlug()) {
-  for (const palabra of normalizarTexto(rubro.name).split(/[^a-z0-9]+/)) {
-    if (palabra.length >= 3) POR_NOMBRE.set(singular(palabra), rubro.slug)
-  }
-}
-
 /**
  * Palabras útiles de una frase, en minúsculas y sin repetir.
  *
@@ -187,17 +169,63 @@ export function palabrasClave(texto: string): string[] {
   return [...vistas]
 }
 
+/** Índice sinónimo normalizado → slug del rubro. */
+const POR_SINONIMO = new Map<string, string>()
+for (const [slug, palabras] of Object.entries(SINONIMOS_RUBRO)) {
+  for (const palabra of palabras) {
+    for (const parte of normalizarTexto(palabra).split(/[^a-z0-9]+/)) {
+      if (parte.length >= 3) POR_SINONIMO.set(singular(parte), slug)
+    }
+  }
+}
+
+/**
+ * Palabras normalizadas del nombre de cada rubro.
+ *
+ * Sirve para que el nombre completo gane sobre un sinónimo o una palabra
+ * compartida: "Cuidado de adultos mayores" no debe caer en "Cuidado del
+ * hogar", ni "Mecánica del automotor" en "Mecánica de motos".
+ */
+const RUBROS_POR_NOMBRE: { slug: string; palabras: string[] }[] =
+  obtenerRubrosConSlug().map((rubro) => ({
+    slug: rubro.slug,
+    palabras: normalizarTexto(rubro.name)
+      .split(/[^a-z0-9]+/)
+      .filter((parte) => parte.length >= 3 && !PALABRAS_VACIAS.has(parte))
+      .map(singular),
+  }))
+
+/** Palabras de la frase, normalizadas y en singular. */
+function palabrasNormalizadas(texto: string): string[] {
+  return palabrasClave(texto).map((palabra) => singular(normalizarTexto(palabra)))
+}
+
 /**
  * Deduce el rubro de una frase como "Necesito una masajista".
  *
- * Primero busca sinónimos de oficio y después el nombre real del rubro. La
- * comparación ignora tildes y singular/plural. Devuelve `undefined` cuando la
- * frase no alcanza para elegir un rubro.
+ * Primero busca un rubro cuyo nombre completo esté en la frase (todas sus
+ * palabras); si hay varios, gana el más específico. Si ninguno coincide, usa
+ * los sinónimos de oficio. Devuelve `undefined` cuando la frase no alcanza
+ * para elegir un rubro.
  */
 export function inferirRubroDesdeTexto(texto: string): string | undefined {
-  for (const palabra of palabrasClave(texto)) {
-    const base = singular(normalizarTexto(palabra))
-    const slug = POR_SINONIMO.get(base) ?? POR_NOMBRE.get(base)
+  const palabras = palabrasNormalizadas(texto)
+  if (palabras.length === 0) return undefined
+
+  const buscadas = new Set(palabras)
+
+  let mejor: { slug: string; cantidad: number } | undefined
+  for (const rubro of RUBROS_POR_NOMBRE) {
+    if (rubro.palabras.length === 0) continue
+    if (!rubro.palabras.every((palabra) => buscadas.has(palabra))) continue
+    if (!mejor || rubro.palabras.length > mejor.cantidad) {
+      mejor = { slug: rubro.slug, cantidad: rubro.palabras.length }
+    }
+  }
+  if (mejor) return mejor.slug
+
+  for (const palabra of palabras) {
+    const slug = POR_SINONIMO.get(palabra)
     if (slug) return slug
   }
   return undefined
