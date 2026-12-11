@@ -1,6 +1,7 @@
 import { Prisma, Province, ProfileType, TeamSize } from '@prisma/client'
 
 import { CONDICION_PERFIL_PUBLICO } from '@/services/publicacion'
+import { inferirRubroDesdeTexto, palabrasClave } from '@/lib/catalogo'
 import { prisma } from '@/lib/prisma'
 
 export const RESULTADOS_POR_PAGINA = 12
@@ -42,6 +43,28 @@ export type PerfilResultadoBusqueda = {
 }
 
 /**
+ * Traduce el texto libre de `q` a filtros reales.
+ *
+ * Si la frase nombra un rubro ("Necesito una masajista") se filtra por ese
+ * rubro y el texto se descarta; si no, quedan las palabras útiles para buscar
+ * en el nombre y la descripción del perfil. Sin esto, cualquier frase devuelve
+ * todos los perfiles publicados.
+ */
+function resolverTextoLibre(filtros: FiltrosBusqueda): {
+  rubro: string | undefined
+  palabras: string[]
+} {
+  const q = filtros.q?.trim()
+  if (!q) return { rubro: filtros.rubro, palabras: [] }
+
+  const rubroInferido = inferirRubroDesdeTexto(q)
+  if (rubroInferido) {
+    return { rubro: filtros.rubro ?? rubroInferido, palabras: [] }
+  }
+  return { rubro: filtros.rubro, palabras: palabrasClave(q) }
+}
+
+/**
  * Construye el `where` de Prisma para la búsqueda de perfiles públicos.
  *
  * Vive acá y lo usan tanto `searchProfiles` como `contarPerfilesPublicos` para
@@ -51,17 +74,18 @@ export type PerfilResultadoBusqueda = {
  */
 export function construirDonde(filtros: FiltrosBusqueda): Prisma.ProfileWhereInput {
   const donde: Prisma.ProfileWhereInput = { ...CONDICION_PERFIL_PUBLICO }
+  const { rubro, palabras } = resolverTextoLibre(filtros)
 
   if (filtros.tipo) donde.type = filtros.tipo
   if (filtros.provincia) {
     donde.baseCity = { province: { equals: filtros.provincia } }
   }
 
-  if (filtros.rubro || filtros.subcategoria) {
+  if (rubro || filtros.subcategoria) {
     const filters: Prisma.ProfileWhereInput = {}
-    if (filtros.rubro) {
+    if (rubro) {
       filters.categories = {
-        some: { category: { slug: { equals: filtros.rubro }, isActive: true } },
+        some: { category: { slug: { equals: rubro }, isActive: true } },
       }
     }
     if (filtros.subcategoria) {
@@ -71,6 +95,21 @@ export function construirDonde(filtros: FiltrosBusqueda): Prisma.ProfileWhereInp
     }
     const andArr = (donde.AND as Prisma.ProfileWhereInput[] | undefined) ?? []
     donde.AND = [...andArr, filters]
+  }
+
+  if (palabras.length > 0) {
+    const filtroTexto: Prisma.ProfileWhereInput = {
+      AND: palabras.map((palabra) => ({
+        OR: [
+          { name: { contains: palabra, mode: 'insensitive' } },
+          { tradeName: { contains: palabra, mode: 'insensitive' } },
+          { shortBio: { contains: palabra, mode: 'insensitive' } },
+          { description: { contains: palabra, mode: 'insensitive' } },
+        ],
+      })),
+    }
+    const andArr = (donde.AND as Prisma.ProfileWhereInput[] | undefined) ?? []
+    donde.AND = [...andArr, filtroTexto]
   }
 
   if (filtros.ciudad) {
@@ -101,14 +140,13 @@ export async function searchProfiles(
   filtros: FiltrosBusqueda,
 ): Promise<{ perfiles: PerfilResultadoBusqueda[]; total: number }> {
   const {
-    rubro,
     subcategoria,
     provincia,
     ciudad,
     tipo,
-    q,
     pagina = 1,
   } = filtros
+  const { rubro, palabras } = resolverTextoLibre(filtros)
 
   const paginaNum = Math.max(1, pagina)
   const skip = (paginaNum - 1) * RESULTADOS_POR_PAGINA
@@ -166,6 +204,16 @@ export async function searchProfiles(
   }
   if (tipo) {
     filtrosSql.push(Prisma.sql`AND p.type::text = ${tipo}`)
+  }
+  if (palabras.length > 0) {
+    const porPalabra = palabras.map((palabra) => {
+      const patron = `%${palabra}%`
+      return Prisma.sql`(p.name ILIKE ${patron}
+        OR p."tradeName" ILIKE ${patron}
+        OR p."shortBio" ILIKE ${patron}
+        OR p.description ILIKE ${patron})`
+    })
+    filtrosSql.push(Prisma.sql`AND (${Prisma.join(porPalabra, ' AND ')})`)
   }
   const whereSql =
     filtrosSql.length > 0 ? Prisma.join(filtrosSql, ' ') : Prisma.empty

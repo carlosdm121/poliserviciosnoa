@@ -58,3 +58,147 @@ export async function obtenerRubrosConPerfiles(
 
   return conPerfiles.sort((a, b) => b.count - a.count)
 }
+
+/**
+ * Sinónimos que la gente usa para nombrar un oficio.
+ *
+ * El nombre del rubro alcanza para "masajista" → "Masajistas", pero no para
+ * "plomero" → "Plomeria". Las claves van normalizadas (sin tildes, minúsculas)
+ * y los valores son slugs reales del catálogo.
+ */
+const SINONIMOS_RUBRO: Record<string, readonly string[]> = {
+  plomeria: ['plomero', 'canilla', 'cano', 'desague', 'destapacion', 'filtracion', 'inodoro', 'termotanque'],
+  electricidad: ['electricista', 'enchufe', 'cortocircuito', 'tablero', 'luminaria', 'cable', 'luz'],
+  'gas-matriculado': ['gasista', 'gas', 'calefon', 'estufa', 'caldera', 'hornalla', 'anafe'],
+  albanileria: ['albanil', 'ladrillo', 'revoque', 'contrapiso', 'mamposteria'],
+  pintura: ['pintor', 'pintura', 'pintar'],
+  carpinteria: ['carpintero', 'placard', 'madera', 'mueble'],
+  herreria: ['herrero', 'reja', 'porton', 'soldar', 'soldadura'],
+  cerrajeria: ['cerrajero', 'cerradura', 'llave', 'candado'],
+  'aire-acondicionado': ['aire', 'refrigeracion', 'heladera', 'freezer', 'split'],
+  'pisos-ceramicos': ['piso', 'ceramico', 'ceramica', 'porcelanato'],
+  'durlock-yeseria': ['durlock', 'yeso', 'yesero', 'yeseria'],
+  'techistas-impermeabilizacion': ['techo', 'gotera', 'impermeabilizacion', 'tejado'],
+  vidrieria: ['vidrio', 'vidriero', 'cristal', 'espejo', 'ventana'],
+  'jardineria-poda': ['jardinero', 'jardin', 'cesped', 'poda', 'arbol', 'planta'],
+  'cuidado-del-hogar': ['empleada', 'domestica'],
+  pileteros: ['piletero', 'piscina', 'pileta', 'clorador'],
+  'control-plagas': ['plaga', 'fumigacion', 'fumigador', 'cucaracha', 'rata', 'termita'],
+  limpieza: ['limpieza', 'limpiar', 'aseo', 'limpiador', 'limpiadora'],
+  tapiceria: ['tapicero', 'tapizado', 'sillon'],
+  'alarmas-camaras': ['alarma', 'camara', 'seguridad', 'monitoreo'],
+  'fletes-mudanzas': ['flete', 'mudanza', 'camion', 'transporte'],
+  'remises-traslados': ['remis', 'traslado'],
+  'mecanica-automotor': ['mecanico', 'auto', 'automotor', 'taller'],
+  'mecanica-motos': ['moto', 'motocicleta'],
+  gomeria: ['gomeria', 'gomero', 'neumatico', 'cubierta'],
+  'chapa-pintura': ['chapa', 'abolladura'],
+  'auxilio-mecanico': ['auxilio', 'grua', 'bateria'],
+  'lavadero-autos': ['lavadero', 'lavado'],
+  'cadeteria-mensajeria': ['cadete', 'cadeteria', 'mensajeria', 'mensajero', 'envio', 'delivery'],
+  'tecnologia-oficina': ['impresora', 'redes', 'informatica'],
+  'tecnico-computacion': ['tecnico', 'computadora', 'pc', 'notebook', 'software', 'hardware'],
+  'reparacion-celulares': ['celular', 'telefono', 'movil'],
+  'diseno-web-grafico': ['web', 'diseno', 'logo', 'grafico'],
+  'community-manager': ['community', 'redes sociales'],
+  'contadores-gestoria': ['contador', 'gestoria', 'impuesto', 'monotributo', 'facturacion'],
+  'estudios-juridicos': ['abogado', 'juridico', 'legal', 'divorcio', 'sucesion'],
+  traducciones: ['traductor', 'traduccion', 'idioma', 'ingles', 'portugues'],
+  'peluqueria-barberia': ['peluquero', 'peluqueria', 'barbero', 'barberia', 'corte'],
+  'manicura-estetica': ['manicura', 'manicuria', 'unas', 'pedicura', 'estetica'],
+  masajistas: ['masajista', 'masaje', 'masoterapia'],
+  'cuidado-adultos-mayores': ['geriatrico', 'anciano', 'cuidador', 'abuelo'],
+  nineras: ['ninera', 'nino'],
+  'paseadores-mascotas': ['paseador', 'mascota', 'perro', 'gato'],
+  'veterinarios-domicilio': ['veterinario', 'vacuna'],
+  'entrenadores-personales': ['entrenador', 'gimnasio', 'gym'],
+  'enfermeria-domicilio': ['enfermero', 'enfermera', 'enfermeria', 'inyeccion', 'curacion'],
+  'clases-particulares': ['profesor', 'clase', 'maestro', 'particular'],
+  idiomas: ['aleman', 'frances'],
+  musica: ['musica', 'guitarra', 'piano', 'canto'],
+  'apoyo-escolar': ['escolar', 'matematica', 'secundaria', 'primaria'],
+  'fotografia-video': ['fotografo', 'fotografia', 'video'],
+  'dj-sonido': ['dj', 'sonido', 'audio', 'parlante'],
+  catering: ['catering', 'vianda', 'comida'],
+  'pasteleria-tortas': ['pasteleria', 'torta', 'pastelero', 'cupcake'],
+  'alquiler-livings': ['living', 'mobiliario'],
+  'animacion-infantil': ['animacion', 'payaso', 'mago', 'infantil'],
+  'decoracion-eventos': ['decoracion', 'evento', 'globo', 'flor'],
+  'sandwiches-minutas-viandas': ['sandwich', 'minuta', 'vianda'],
+  'guias-turisticos': ['guia', 'turistico', 'excursion'],
+  'artesanias-regionales': ['artesania', 'regional', 'souvenir'],
+}
+
+/** Palabras que aparecen en cualquier frase y no identifican un rubro. */
+const PALABRAS_VACIAS = new Set([
+  'necesito', 'busco', 'quiero', 'tengo', 'hay', 'para', 'con', 'por', 'los',
+  'las', 'del', 'una', 'uno', 'unos', 'unas', 'que', 'como', 'donde', 'cerca',
+  'urgente', 'hola', 'buenas', 'tardes', 'dias', 'alguien', 'sabe', 'saben',
+  'conocen', 'recomiendan', 'servicio', 'servicios', 'profesional',
+  'profesionales', 'trabajo', 'trabajos', 'oficio', 'oficios', 'problema',
+  'arreglar', 'reparar', 'instalar', 'cambiar', 'rompio', 'roto', 'anda', 'funciona',
+])
+
+/** Minúsculas y sin tildes, para comparar palabras del mismo modo. */
+function normalizarTexto(texto: string): string {
+  return texto
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+}
+
+/** "masajistas" → "masajista"; "particulares" → "particular". */
+function singular(palabra: string): string {
+  if (palabra.length > 4 && palabra.endsWith('es')) return palabra.slice(0, -2)
+  if (palabra.length > 3 && palabra.endsWith('s')) return palabra.slice(0, -1)
+  return palabra
+}
+
+/** Índice sinónimo normalizado → slug del rubro. */
+const POR_SINONIMO = new Map<string, string>()
+for (const [slug, palabras] of Object.entries(SINONIMOS_RUBRO)) {
+  for (const palabra of palabras) {
+    for (const parte of normalizarTexto(palabra).split(/[^a-z0-9]+/)) {
+      if (parte.length >= 3) POR_SINONIMO.set(singular(parte), slug)
+    }
+  }
+}
+
+/** Índice palabra del nombre del rubro → slug. */
+const POR_NOMBRE = new Map<string, string>()
+for (const rubro of obtenerRubrosConSlug()) {
+  for (const palabra of normalizarTexto(rubro.name).split(/[^a-z0-9]+/)) {
+    if (palabra.length >= 3) POR_NOMBRE.set(singular(palabra), rubro.slug)
+  }
+}
+
+/**
+ * Palabras útiles de una frase, en minúsculas y sin repetir.
+ *
+ * Conserva las tildes a propósito: se usan para buscar texto en la base, donde
+ * "Pérez" no coincide con "perez".
+ */
+export function palabrasClave(texto: string): string[] {
+  const vistas = new Set<string>()
+  for (const palabra of texto.toLowerCase().split(/[^a-záéíóúüñ0-9]+/)) {
+    if (palabra.length < 3 || PALABRAS_VACIAS.has(normalizarTexto(palabra))) continue
+    vistas.add(palabra)
+  }
+  return [...vistas]
+}
+
+/**
+ * Deduce el rubro de una frase como "Necesito una masajista".
+ *
+ * Primero busca sinónimos de oficio y después el nombre real del rubro. La
+ * comparación ignora tildes y singular/plural. Devuelve `undefined` cuando la
+ * frase no alcanza para elegir un rubro.
+ */
+export function inferirRubroDesdeTexto(texto: string): string | undefined {
+  for (const palabra of palabrasClave(texto)) {
+    const base = singular(normalizarTexto(palabra))
+    const slug = POR_SINONIMO.get(base) ?? POR_NOMBRE.get(base)
+    if (slug) return slug
+  }
+  return undefined
+}

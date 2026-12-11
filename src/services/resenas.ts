@@ -227,7 +227,7 @@ async function obtenerPromedioGlobal(): Promise<number> {
  */
 export async function obtenerRecomendados(params: {
   rubro: string
-  provincia: string
+  provincia?: string
   ciudad?: string
   limite: number
 }): Promise<any[]> {
@@ -238,7 +238,6 @@ export async function obtenerRecomendados(params: {
   const condiciones: Prisma.Sql[] = [
     Prisma.sql`p."isPublished" = true
       AND p."moderationStatus" NOT IN ('SUSPENDED', 'REJECTED')
-      AND base.province::text = ${provincia}
       AND EXISTS (
         SELECT 1 FROM "ProfileCategory" pc2
         JOIN "Category" c ON pc2."categoryId" = c.id
@@ -248,6 +247,11 @@ export async function obtenerRecomendados(params: {
           AND c."isActive" = true
       )`,
   ]
+
+  // La provincia es opcional: el asistente recomienda igual si no se mencionó.
+  if (provincia) {
+    condiciones.push(Prisma.sql`AND base.province::text = ${provincia}`)
+  }
 
   if (ciudad) {
     condiciones.push(Prisma.sql`AND (
