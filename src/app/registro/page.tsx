@@ -5,6 +5,7 @@ import { FormularioPerfil } from '@/components/perfil/FormularioPerfil'
 import { SectionTitle } from '@/components/ui/SectionTitle'
 import { obtenerCatalogoPerfil } from '@/services/catalogo'
 import { VERSION_TERMINOS } from '@/lib/suscripcion'
+import { AyudaWhatsAppFlotante } from '@/components/busqueda/AyudaWhatsAppFlotante'
 
 // Render por request: si se prerenderiza, Next no inyecta el nonce de la CSP.
 export const dynamic = 'force-dynamic'
@@ -40,6 +41,7 @@ export default async function PaginaRegistro(): Promise<React.ReactElement> {
         </Link>{' '}
         — no hace falta que te registres.
       </p>
+      <AyudaWhatsAppFlotante />
     </div>
   )
 }

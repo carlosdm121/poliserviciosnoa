@@ -6,13 +6,15 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 
-import { ArrowRight, Mail, Menu, Phone, Search, User, X } from 'lucide-react'
+import { ArrowRight, Mail, Menu, Phone, Search, User, X, MapPin } from 'lucide-react'
 import { signOut, useSession } from 'next-auth/react'
 
 import { ButtonLink } from '@/components/ui/Button'
 import { IconButton, IconLink } from '@/components/ui/IconButton'
 import { cn } from '@/lib/cn'
 import { enlaceConsultaPortal, NOMBRE_PAGINA, rutaPorRol } from '@/lib/constantes'
+import { PROVINCIAS_UI } from '@/lib/provincia'
+import { leerProvincia, guardarProvincia } from '@/lib/provincia'
 
 /**
  * Cabecera de la marca.
@@ -39,6 +41,21 @@ export function Header(): JSX.Element {
     sesion?.user?.name?.trim() || sesion?.user?.email?.split('@')[0] || 'Mi cuenta'
   const [abierto, setAbierto] = useState(false)
 
+  // Provincia actual (localStorage + cookie)
+  const [provinciaActual, setProvinciaActual] = useState<string>('tucuman')
+
+  useEffect(() => {
+    const guardada = leerProvincia()
+    if (guardada) setProvinciaActual(guardada)
+  }, [])
+
+  const handleCambiarProvincia = (slug: string) => {
+    setProvinciaActual(slug)
+    guardarProvincia(slug)
+    // Recargar para que el servidor use la cookie
+    window.location.href = `/${slug}`
+  }
+
   // Cierra el menú al cambiar de ruta (navegación sin recarga de página).
   useEffect(() => {
     setAbierto(false)
@@ -64,10 +81,10 @@ export function Header(): JSX.Element {
   const activo = (href: string) => pathname === href || pathname.startsWith(`${href}/`)
 
   const enlaces = [
-    { href: '/buscar', etiqueta: 'Explorar servicios' },
-    { href: '/publica-tu-servicio', etiqueta: 'Para profesionales' },
-    { href: '/ayuda', etiqueta: 'Ayuda' },
-    { href: '/soporte', etiqueta: 'Contacto' },
+    { href: '/buscar', etiqueta: 'Buscar servicios' },
+    { href: '/publica-tu-servicio', etiqueta: 'Publicar mi servicio' },
+    { href: '/ayuda', etiqueta: 'Centro de ayuda' },
+    { href: '/soporte', etiqueta: 'Contactanos' },
   ] as const
 
   return (
@@ -79,14 +96,14 @@ export function Header(): JSX.Element {
             <a
               href={enlaceConsultaPortal()}
               aria-label="Comunicate por WhatsApp"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-noa-blue px-4 text-xs font-semibold text-white transition-colors hover:bg-noa-deep sm:text-sm"
+              className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-noa-blue px-4 text-xs font-semibold text-white transition-colors hover:bg-noa-deep sm:text-sm"
             >
               <Phone className="h-3.5 w-3.5" aria-hidden="true" />
               Comunicate
             </a>
             <a
               href="mailto:poliserviciosnoa@gmail.com"
-              className="hidden min-h-[44px] items-center gap-2 text-xs font-medium text-noa-mist transition-colors hover:text-paper sm:inline-flex sm:text-sm"
+              className="hidden min-h-[48px] items-center gap-2 text-xs font-medium text-noa-mist transition-colors hover:text-paper sm:inline-flex sm:text-sm"
             >
               <Mail className="h-3.5 w-3.5" aria-hidden="true" />
               poliserviciosnoa@gmail.com
@@ -95,7 +112,7 @@ export function Header(): JSX.Element {
 
           <Link
             href="/publica-tu-servicio"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-noa-cyan/40 bg-noa-cyan/10 px-4 text-xs font-semibold text-noa-cyan transition-colors hover:border-noa-cyan/60 hover:bg-noa-cyan/15 sm:text-sm"
+            className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-noa-cyan/40 bg-noa-cyan/10 px-4 text-xs font-semibold text-noa-cyan transition-colors hover:border-noa-cyan/60 hover:bg-noa-cyan/15 sm:text-sm"
             aria-label="Tu espacio web en nuestra página — publicá tu servicio"
           >
             <span className="h-2 w-2 rounded-full bg-noa-cyan" aria-hidden="true" />
@@ -103,6 +120,31 @@ export function Header(): JSX.Element {
             <span className="sm:hidden">Tu espacio web</span>
             <ArrowRight className="h-3 w-3" aria-hidden="true" />
           </Link>
+        </div>
+      </div>
+
+      {/* Selector de provincia en la barra de utilidad */}
+      <div className="bg-noa-navy/50 border-t border-noa-blue/20 px-4 py-2">
+        <div className="mx-auto max-w-7xl flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2">
+            <MapPin className="h-4 w-4 text-noa-cyan" aria-hidden="true" />
+            <span className="text-xs font-semibold text-noa-mist">Tu provincia:</span>
+            <select
+              value={provinciaActual}
+              onChange={(e) => handleCambiarProvincia(e.target.value)}
+              className="bg-noa-navy border border-noa-blue/40 rounded-full px-3 py-1.5 text-xs font-semibold text-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-noa-cyan/40 focus-visible:ring-offset-2 focus-visible:ring-offset-noa-navy cursor-pointer"
+              aria-label="Cambiar provincia"
+            >
+              {PROVINCIAS_UI.map((p) => (
+                <option key={p.slug} value={p.slug}>
+                  {p.nombre}
+                </option>
+              ))}
+            </select>
+          </div>
+          <span className="text-xs text-noa-mist hidden sm:inline">
+            Cambia de provincia cuando quieras
+          </span>
         </div>
       </div>
 
@@ -163,7 +205,7 @@ export function Header(): JSX.Element {
                 <Link
                   href={destino}
                   aria-label={`Ir a ${etiquetaDestino}`}
-                  className="hidden min-h-[44px] max-w-[190px] items-center gap-2 px-3 text-sm font-semibold text-ink transition-colors hover:text-noa-blue md:inline-flex"
+                  className="hidden min-h-[48px] max-w-[190px] items-center gap-2 px-3 text-sm font-semibold text-ink transition-colors hover:text-noa-blue md:inline-flex"
                 >
                   <User className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span className="truncate">{nombreVisible}</span>
@@ -171,7 +213,7 @@ export function Header(): JSX.Element {
                 <button
                   type="button"
                   onClick={() => void signOut({ callbackUrl: '/' })}
-                  className="hidden min-h-[44px] items-center px-3 text-sm font-semibold text-muted transition-colors hover:text-ink md:inline-flex"
+                  className="hidden min-h-[48px] items-center px-3 text-sm font-semibold text-muted transition-colors hover:text-ink md:inline-flex"
                 >
                   Cerrar sesión
                 </button>
@@ -182,7 +224,7 @@ export function Header(): JSX.Element {
                 variante="ghost"
                 className="hidden px-3 md:inline-flex"
               >
-                Entrar
+                Entrá
               </ButtonLink>
             )}
 
@@ -192,12 +234,18 @@ export function Header(): JSX.Element {
               aria-controls="menu-movil"
               aria-label={abierto ? 'Cerrar menú' : 'Abrir menú'}
               onClick={toggleMenu}
-              className="lg:hidden"
+              className="lg:hidden flex w-auto min-w-11 items-center gap-1.5 px-3"
             >
               {abierto ? (
-                <X className="h-5 w-5" aria-hidden="true" />
+                <>
+                  <X className="h-5 w-5" aria-hidden="true" />
+                  <span className="text-xs font-semibold">Cerrar</span>
+                </>
               ) : (
-                <Menu className="h-5 w-5" aria-hidden="true" />
+                <>
+                  <Menu className="h-5 w-5" aria-hidden="true" />
+                  <span className="text-xs font-semibold">Menú</span>
+                </>
               )}
             </IconButton>
           </div>
@@ -255,13 +303,13 @@ export function Header(): JSX.Element {
               <a
                 href={enlaceConsultaPortal()}
                 aria-label="Comunicate por WhatsApp"
-                className="flex min-h-[44px] items-center gap-2 rounded-xl px-2 font-semibold text-ink transition-colors hover:bg-surface"
+                className="flex min-h-[48px] items-center gap-2 rounded-xl px-2 font-semibold text-ink transition-colors hover:bg-surface"
               >
                 <Phone className="h-4 w-4 text-noa-blue" aria-hidden="true" /> Comunicate por WhatsApp
               </a>
               <a
                 href="mailto:poliserviciosnoa@gmail.com"
-                className="flex min-h-[44px] items-center gap-2 rounded-xl px-2 font-medium text-muted transition-colors hover:bg-surface hover:text-ink"
+                className="flex min-h-[48px] items-center gap-2 rounded-xl px-2 font-medium text-muted transition-colors hover:bg-surface hover:text-ink"
               >
                 <Mail className="h-4 w-4" aria-hidden="true" /> poliserviciosnoa@gmail.com
               </a>

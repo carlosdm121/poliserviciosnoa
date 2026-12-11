@@ -60,6 +60,8 @@ export function BotonCorazon({
   const [procesando, iniciarTransicion] = useTransition()
 
   const texto = explicacion(motivo, horasRestantes)
+  // Un perfil sin corazones es nuevo, no está "mal calificado".
+  const etiquetaConteo = conteo === 0 ? 'Todavía no tiene opiniones.' : String(conteo)
 
   function alternar(): void {
     if (!puedeVotar) {
@@ -97,7 +99,11 @@ export function BotonCorazon({
         onClick={alternar}
         disabled={procesando}
         aria-pressed={votado}
-        aria-label={`${votado ? 'Quitar voto' : 'Valorar'}: ${conteo} ${conteo === 1 ? 'corazón' : 'corazones'}`}
+        aria-label={
+          conteo === 0
+            ? `${votado ? 'Quitar voto' : 'Valorar'}: todavía sin opiniones`
+            : `${votado ? 'Quitar voto' : 'Valorar'}: ${conteo} ${conteo === 1 ? 'corazón' : 'corazones'}`
+        }
         title={texto}
         className={cn('min-h-11 justify-start gap-2 px-0 text-sm font-semibold', votado ? 'text-noa-blue' : 'text-ink', !puedeVotar && 'opacity-50', procesando && 'opacity-60', 'hover:bg-transparent')}
       >
@@ -107,7 +113,7 @@ export function BotonCorazon({
           fill={votado ? 'currentColor' : 'none'}
           strokeWidth={votado ? 2.5 : 2}
         />
-        <span aria-hidden>{conteo}</span>
+        <span aria-hidden>{etiquetaConteo}</span>
       </Button>
 
       {error && (

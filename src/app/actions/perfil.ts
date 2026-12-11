@@ -6,6 +6,7 @@ import { headers } from 'next/headers'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { guardarPerfil } from '@/services/perfil'
+import { despublicarPerfil as despublicarPerfilEnBase } from '@/services/publicacion'
 import { err, ERROR_CODES, ok, type Resultado } from '@/types/resultado'
 import type { PerfilInput } from '@/schemas/perfil'
 
@@ -56,4 +57,35 @@ async function ipDelRequest(): Promise<string | undefined> {
     headersList.get('x-real-ip') ??
     undefined
   )
+}
+
+/**
+ * Despublica el perfil del usuario autenticado.
+ *
+ * No borra datos: solo pone `isPublished = false`.
+ * El profesional puede volver a publicarlo cuando quiera desde el panel.
+ */
+export async function despublicarPerfil(): Promise<Resultado<null>> {
+  const sesion = await getServerSession(authOptions)
+
+  if (!sesion?.user?.id) {
+    return err('Iniciá sesión para continuar.', ERROR_CODES.NO_AUTENTICADO)
+  }
+
+  const perfil = await prisma.profile.findUnique({
+    where: { userId: sesion.user.id },
+    select: { id: true, isPublished: true },
+  })
+
+  if (!perfil) {
+    return err('No encontramos tu perfil.', ERROR_CODES.NO_ENCONTRADO)
+  }
+
+  if (!perfil.isPublished) {
+    return err('Tu perfil ya está despublicado.', ERROR_CODES.VALIDACION)
+  }
+
+  await despublicarPerfilEnBase(perfil.id)
+
+  return ok(null)
 }

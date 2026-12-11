@@ -16,7 +16,11 @@ import {
 } from 'lucide-react'
 
 import { AccesosPorProvincia, BuscadorHome } from '@/components/home/BuscadorHome'
+import { DoblePuerta } from '@/components/home/DoblePuerta'
 import { HeroSlideshow } from '@/components/home/HeroSlideshow'
+import { Destacados } from '@/components/busqueda/Destacados'
+import { BloqueAnuncio } from '@/components/busqueda/BloqueAnuncio'
+import { obtenerDestacadosHome } from '@/services/destacados'
 import { InstalarApp } from '@/components/legales/InstalarApp'
 import { ProfessionalCard } from '@/components/profesionales/ProfessionalCard'
 import { ButtonLink } from '@/components/ui/Button'
@@ -47,11 +51,20 @@ export async function generateMetadata(): Promise<Metadata> {
       title: `${NOMBRE_PAGINA} — Encontrá un profesional en el NOA`,
       description: descripcion,
       url: '/',
+      images: [
+        {
+          url: '/opengraph-image',
+          width: 1200,
+          height: 630,
+          alt: `${NOMBRE_PAGINA} — Profesionales en el NOA argentino`,
+        },
+      ],
     },
     twitter: {
       card: 'summary_large_image',
       title: `${NOMBRE_PAGINA} — Encontrá un profesional en el NOA`,
       description: descripcion,
+      images: ['/opengraph-image'],
     },
   }
 }
@@ -89,6 +102,34 @@ const PASOS = [
   },
 ] as const
 
+/** Indicadores de confianza con datos reales de la base. */
+async function obtenerIndicadoresConfianza() {
+  const [totalProfesionales, rubrosConPerfiles, provinciasConPerfiles] = await Promise.all([
+    prisma.profile.count({
+      where: { isPublished: true, moderationStatus: 'APPROVED' },
+    }),
+    // Rubros únicos con al menos un perfil publicado
+    prisma.profileCategory.groupBy({
+      by: ['categoryId'],
+      where: {
+        isPrimary: true,
+        profile: { isPublished: true, moderationStatus: 'APPROVED' },
+      },
+    }).then((r) => r.length),
+    // Provincias únicas con al menos un perfil publicado
+    prisma.profile.groupBy({
+      by: ['baseCityId'],
+      where: {
+        isPublished: true,
+        moderationStatus: 'APPROVED',
+        baseCityId: { not: null },
+      },
+    }).then((r) => r.length),
+  ])
+
+  return { totalProfesionales, rubrosConPerfiles, provinciasConPerfiles }
+}
+
 export default async function HomePage(): Promise<React.ReactElement> {
   // Solo los grupos con rubros activos. Traer el árbol completo y filtrar en
   // memoria funciona en desarrollo y se rompe cuando el catálogo crezca.
@@ -123,6 +164,10 @@ export default async function HomePage(): Promise<React.ReactElement> {
   const { perfiles } = await searchProfiles({})
   const mejorValorados = perfiles.filter((perfil) => perfil.heartsCount > 0).slice(0, 6)
 
+  // Indicadores de confianza (datos reales, se ocultan si < 10).
+  const { totalProfesionales, rubrosConPerfiles, provinciasConPerfiles } =
+    await obtenerIndicadoresConfianza()
+
   return (
     <>
       {/* ------------------------------------------------------------------
@@ -138,7 +183,7 @@ export default async function HomePage(): Promise<React.ReactElement> {
         ]}
         texto={
           <div className="hero-texto">
-            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-noa-cyan sm:text-xs">
+            <p className="text-[11px] font-bold tracking-[0.18em] text-noa-cyan sm:text-xs">
               Tucumán · Salta · Santiago del Estero · Catamarca · Jujuy
             </p>
 
@@ -158,20 +203,67 @@ export default async function HomePage(): Promise<React.ReactElement> {
         }
         buscador={<BuscadorHome />}
         extras={
-          <ul className="flex flex-wrap gap-2">
-            {['Sin comisiones', 'Contacto directo', `${PROVINCIAS_LISTA.length} provincias`].map(
-              (texto) => (
-                <li
-                  key={texto}
-                  className="inline-flex min-h-[34px] items-center rounded-full border border-paper/20 bg-paper/5 px-3.5 text-xs font-semibold text-paper/90"
-                >
-                  {texto}
-                </li>
-              ),
-            )}
-          </ul>
+          <>
+            <DoblePuerta />
+            <ul className="flex flex-wrap gap-2 mt-4">
+              {['Sin comisiones', 'Contacto directo', `${PROVINCIAS_LISTA.length} provincias`].map(
+                (texto) => (
+                  <li
+                    key={texto}
+                    className="inline-flex min-h-[34px] items-center rounded-full border border-paper/20 bg-paper/5 px-3.5 text-xs font-semibold text-paper/90"
+                  >
+                    {texto}
+                  </li>
+                ),
+              )}
+            </ul>
+          </>
         }
       />
+
+      {/* ------------------------------------------------------------------
+       * Destacados (plan pago) — después del hero
+       * ---------------------------------------------------------------- */}
+      <Destacados
+        perfiles={await obtenerDestacadosHome(8)}
+        titulo="Destacados en tu zona"
+        subtitulo="Estos profesionales contrataron el plan Destacado para aparecer primero."
+        ctaHref="/publica-tu-servicio#planes"
+        ctaTexto="¿Querés aparecer acá? Conocé el plan Destacado"
+      />
+
+      {/* ------------------------------------------------------------------
+       * Indicadores de confianza: datos reales, solo si son ≥ 10.
+       * ---------------------------------------------------------------- */}
+      {(totalProfesionales >= 10 || rubrosConPerfiles >= 10 || provinciasConPerfiles >= 10) && (
+        <section className="bg-surface mx-auto max-w-6xl px-4 py-6" aria-labelledby="indicadores-confianza">
+          <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-8 text-sm">
+            {totalProfesionales >= 10 && (
+              <span className="inline-flex items-center gap-1.5 text-ink/70">
+                <span className="font-semibold text-ink">{totalProfesionales}</span>
+                <span>{totalProfesionales === 1 ? 'profesional' : 'profesionales'}</span>
+              </span>
+            )}
+            {rubrosConPerfiles >= 10 && (
+              <span className="inline-flex items-center gap-1.5 text-ink/70">
+                <span className="font-semibold text-ink">{rubrosConPerfiles}</span>
+                <span>rubros con profesionales</span>
+              </span>
+            )}
+            {provinciasConPerfiles >= 10 && (
+              <span className="inline-flex items-center gap-1.5 text-ink/70">
+                <span className="font-semibold text-ink">{provinciasConPerfiles}</span>
+                <span>provincias con oferta</span>
+              </span>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* Identidad regional: siempre visible. */}
+      <p className="mx-auto max-w-6xl px-4 py-2 text-xs font-bold tracking-[0.18em] text-noa-cyan text-center">
+        Hecha en Tucumán para todo el NOA.
+      </p>
 
       {/* ------------------------------------------------------------------
        * Rubros
@@ -295,6 +387,13 @@ export default async function HomePage(): Promise<React.ReactElement> {
             </li>
           ))}
         </ol>
+      </section>
+
+      {/* ------------------------------------------------------------------
+       * Anuncio AdSense — después de "Cómo funciona" (solo si slot configurado)
+       * ---------------------------------------------------------------- */}
+      <section className="mx-auto mt-16 max-w-6xl px-4">
+        <BloqueAnuncio slot="homeDespuesComoFunciona" />
       </section>
 
       {/* ------------------------------------------------------------------

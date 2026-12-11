@@ -15,8 +15,8 @@
   --color-line-card: #dce8fb;
   --color-line-field: #d6e3f8;
   --color-muted: #64748b;
-  --color-blue: #0a84ff;
-  --color-blue-rgb: 10 132 255;
+  --color-blue: #0860D0;
+  --color-blue-rgb: 8 96 208;
   --color-accent-ink: #04122e;
   --color-whatsapp: #25d366;
 }
@@ -44,7 +44,7 @@
 @layer components {
   /* BOTONES — pill de 48px, un solo azul de acción y anillo de foco visible. */
   .btn {
-    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border-[1.5px] border-transparent px-6 py-3 text-sm font-semibold text-ink;
+    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-transparent px-6 py-3 text-sm font-semibold text-ink;
     transition:
       background-color 180ms ease-out,
       color 180ms ease-out,
@@ -57,7 +57,10 @@
     @apply pointer-events-none opacity-50;
   }
   .btn:focus-visible {
-    @apply outline-none ring-2 ring-noa-blue/40 ring-offset-2;
+    @apply outline-none;
+    box-shadow:
+      0 0 0 3px rgb(var(--color-blue-rgb) / 0.3),
+      0 0 0 5px white;
   }
   .btn:active {
     transform: scale(0.98);
@@ -139,7 +142,7 @@
 
   /* CAMPOS — 52px de alto, 16px de texto y foco azul. */
   .campo {
-    @apply min-h-[52px] w-full rounded-2xl border-[1.5px] border-line-field bg-paper px-4 py-3 text-base text-ink placeholder:text-muted/70;
+    @apply min-h-[52px] w-full rounded-2xl border border-line-field bg-paper px-4 py-3 text-base text-ink placeholder:text-muted/70;
     transition:
       border-color 150ms ease,
       box-shadow 150ms ease,
@@ -157,7 +160,7 @@
     @apply cursor-not-allowed opacity-50;
   }
   .campo-error {
-    @apply rounded-2xl border-[1.5px] border-red-300 bg-red-50 px-4 py-3 text-base text-red-900;
+    @apply rounded-2xl border border-red-300 bg-red-50 px-4 py-3 text-base text-red-900;
     transition:
       border-color 150ms ease,
       box-shadow 150ms ease;

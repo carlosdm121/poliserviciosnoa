@@ -2,10 +2,14 @@ import type { Metadata } from 'next'
 
 import { BuscadorHome } from '@/components/home/BuscadorHome'
 import { ResultadosBusqueda } from '@/components/busqueda/ResultadosBusqueda'
+import { AsistenteIA } from '@/components/busqueda/AsistenteIA'
 import { PROVINCIAS, PROVINCIAS_LISTA, provinceDesdeSlug } from '@/lib/constantes'
 import { searchProfiles } from '@/server/search'
+import { BackButton } from '@/components/ui/BackButton'
 
-export const revalidate = 60
+// Force dynamic rendering because the database view ProfileConPuntaje
+// is created by a migration that runs at deploy time, not build time.
+export const dynamic = 'force-dynamic'
 
 interface PageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>
@@ -17,15 +21,21 @@ export async function generateMetadata({
   const sp = await searchParams
   const q = typeof sp.q === 'string' ? sp.q : ''
   const provinciaSlug = typeof sp.provincia === 'string' ? sp.provincia : ''
-  const provinciaNombre = sp.provincia ? 'NOA' : ''
+  const rubroSlug = typeof sp.rubro === 'string' ? sp.rubro : ''
+  const ciudadSlug = typeof sp.ciudad === 'string' ? sp.ciudad : ''
+  const tipoSlug = typeof sp.tipo === 'string' ? sp.tipo : ''
+  const paginaStr = typeof sp.pagina === 'string' ? sp.pagina : ''
 
-  const suffix = q ? ` — ${q}` : ''
+  const tieneFiltros = q || provinciaSlug || rubroSlug || ciudadSlug || tipoSlug || paginaStr
+  const suffix = q ? `: ${q}` : ''
 
   return {
-    title: `Búsqueda${suffix ? `: ${suffix}` : ''} | PoliserviciosNOA`,
+    title: `Búsqueda${suffix}`,
     description: q
       ? `Resultados de búsqueda para "${q}" en el NOA argentino.`
       : 'Buscá profesionales por rubro, provincia y ciudad.',
+    alternates: { canonical: '/buscar' },
+    ...(tieneFiltros ? { robots: { index: false, follow: true } } : {}),
   }
 }
 
@@ -66,9 +76,20 @@ export default async function BuscarPage({
             </p>
           </div>
         </section>
+
+        {/* Botón Volver (solo móvil) */}
+        <div className="mb-6 sm:hidden">
+          <BackButton fallbackHref="/" texto="Volver al inicio" />
+        </div>
         
         <section className="mb-8">
           <BuscadorHome />
+        </section>
+
+        {/* Asistente IA - búsqueda por lenguaje natural */}
+        <section className="mb-8" aria-labelledby="asistente-titulo">
+          <h2 id="asistente-titulo" className="sr-only">Asistente de búsqueda inteligente</h2>
+          <AsistenteIA />
         </section>
         
         <ResultadosBusqueda

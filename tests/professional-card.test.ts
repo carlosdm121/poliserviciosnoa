@@ -112,9 +112,9 @@ describe('ProfessionalCard', () => {
     expect(html).toContain('San Miguel de Tucumán')
     expect(html).toContain('Tucumán')
     expect(html).toContain('Atiende en: Yerba Buena, Tafí Viejo (+2)')
-    expect(html).toContain('WhatsApp verificado')
-    expect(html).not.toContain('Empresa verificada')
-    expect(html).not.toContain('Matrícula informada')
+    expect(html).toContain('Comprobamos que este número de WhatsApp existe.')
+    expect(html).not.toContain('Comprobamos los datos de esta empresa.')
+    expect(html).not.toContain('El profesional informó su matrícula.')
     expect(html).not.toContain('Identidad verificada')
     expect(html).toContain('line-clamp-2')
     expect(html).toContain('data-next-image="true"')
@@ -127,7 +127,7 @@ describe('ProfessionalCard', () => {
   it('no afirma "WhatsApp verificado" de un perfil que no lo verificó', () => {
     const html = render(persona({ whatsappVerified: false }))
 
-    expect(html).not.toContain('WhatsApp verificado')
+    expect(html).not.toContain('Comprobamos que este número de WhatsApp existe.')
     expect(html).toContain('Ana Pérez')
   })
 
@@ -138,9 +138,9 @@ describe('ProfessionalCard', () => {
     expect(html).toContain('6 a 20 personas')
     expect(html).toContain('Refrigeración')
     expect(html).toContain('Electricista')
-    expect(html).toContain('Empresa verificada')
-    expect(html).toContain('Matrícula informada')
-    expect(html).toContain('WhatsApp verificado')
+    expect(html).toContain('Comprobamos los datos de esta empresa.')
+    expect(html).toContain('El profesional informó su matrícula.')
+    expect(html).toContain('Comprobamos que este número de WhatsApp existe.')
     expect(html).not.toContain('Atiende en:')
     expect(html).not.toContain('Identidad verificada')
     expect(html).toContain('alt="Logo de Clima Norte"')
@@ -157,12 +157,10 @@ describe('ProfessionalCard', () => {
     expect(html).not.toContain('Atiende en: San Miguel de Tucumán')
   })
 
-  it('avisa al visitante anónimo que puede valorar después de ingresar', () => {
+  it('invita al visitante anónimo a ingresar para dejar su opinión después de contratar', () => {
     const html = render(persona(), false)
 
-    expect(html).toContain(
-      'Ingresá antes de contactar para poder valorar a este profesional después',
-    )
+    expect(html).toContain('¿Lo contrataste? Entrá y dejá tu opinión.')
     expect(html).toContain('data-puede-votar="false"')
     expect(html).toContain('data-motivo="SIN_SESION"')
   })
@@ -170,7 +168,7 @@ describe('ProfessionalCard', () => {
   it('no muestra la nota de ingreso si el visitante ya inició sesión', () => {
     const html = render(persona(), true)
 
-    expect(html).not.toContain('Ingresá antes de contactar')
+    expect(html).not.toContain('¿Lo contrataste?')
   })
 
   // Rediseño: la nota de login va debajo de los botones (antes competía con
@@ -181,7 +179,7 @@ describe('ProfessionalCard', () => {
 
     const posicionWhatsapp = html.indexOf('href="/api/contacto/')
     const posicionVerPerfil = html.indexOf('href="/ana-perez"')
-    const posicionNota = html.indexOf('Ingresá antes de contactar')
+    const posicionNota = html.indexOf('¿Lo contrataste?')
 
     expect(posicionWhatsapp).toBeGreaterThan(-1)
     expect(posicionVerPerfil).toBeGreaterThan(posicionWhatsapp)

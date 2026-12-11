@@ -35,8 +35,8 @@ const config: Config = {
         noa: {
           navy: '#050B1A',
           void: '#040A14',
-          blue: '#0A84FF',
-          deep: '#0757C7',
+          blue: '#0860D0',
+          deep: '#0648A8',
           cyan: '#22D3EE',
           silver: '#DCE6F2',
           mist: '#8FA9C2',

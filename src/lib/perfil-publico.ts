@@ -354,6 +354,35 @@ export function construirMetadata(perfil: PerfilParaPublicar): Metadata {
       ? { url: perfil.logoUrl, alt: `Logo de ${nombre}` }
       : null
 
+  /**
+   * JSON-LD LocalBusiness para el perfil.
+   *
+   * Solo incluye datos reales del perfil. `aggregateRating` se omite porque
+   * el sistema usa "corazones" (votos de confianza), no reseñas con puntuación
+   * numérica. Incluirlo con datos inventados sería spam estructurado.
+   */
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'LocalBusiness',
+    name: nombre,
+    description: descripcion,
+    url: `https://poliserviciosnoa.vercel.app/${perfil.slug}`,
+    image: imagen?.url ?? undefined,
+    address: ciudad
+      ? {
+          '@type': 'PostalAddress',
+          addressLocality: ciudad,
+          addressRegion: perfil.baseCity?.province
+            ? PROVINCIAS[perfil.baseCity.province].nombre
+            : undefined,
+          addressCountry: 'AR',
+        }
+      : undefined,
+    ...(rubro ? { knowsAbout: [rubro] } : {}),
+    // No incluimos telephone porque el número está cifrado y solo se expone
+    // vía wa.me al hacer clic; schema.org espera tel: en claro.
+  }
+
   return {
     title: titulo,
     description: descripcion,
@@ -372,6 +401,9 @@ export function construirMetadata(perfil: PerfilParaPublicar): Metadata {
       title: titulo,
       description: descripcion,
       ...(imagen ? { images: [imagen.url] } : {}),
+    },
+    other: {
+      'script:ld+json': JSON.stringify(jsonLd),
     },
   }
 }

@@ -2,7 +2,7 @@ import { PaginaLegal } from '@/components/legales/PaginaLegal'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Privacidad | PoliserviciosNOA',
+  title: 'Privacidad',
   description:
     'Política de privacidad de PoliserviciosNOA: qué datos tratamos, con qué finalidad, quiénes los tratan y cómo ejercer tus derechos bajo la Ley 25.326.',
 }

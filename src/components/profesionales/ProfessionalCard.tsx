@@ -119,13 +119,13 @@ export function ProfessionalCard({ profile, logueado, voto }: Props): React.Reac
           {profile.whatsappVerified && (
             <Badge tono="azul">
               <Check className="check-icon" aria-hidden="true" />
-              WhatsApp verificado
+              Comprobamos que este número de WhatsApp existe.
             </Badge>
           )}
           {esEmpresa && profile.companyVerified && (
-            <Badge tono="azul">Empresa verificada</Badge>
+            <Badge tono="azul">Comprobamos los datos de esta empresa.</Badge>
           )}
-          {matricula && <Badge tono="azul">Matrícula informada</Badge>}
+          {matricula && <Badge tono="azul">El profesional informó su matrícula.</Badge>}
         </div>
 
         <div className="flex items-start gap-3">
@@ -194,17 +194,17 @@ export function ProfessionalCard({ profile, logueado, voto }: Props): React.Reac
               aria-label={`Contactar a ${nombre} por WhatsApp`}
               className={clasesBoton('whatsapp', 'w-full')}
             >
-              WhatsApp
+              Escribir por WhatsApp
             </a>
 
             <ButtonLink href={`/${profile.slug}`} variante="secondary" className="w-full">
-              Ver perfil
+              Ver perfil completo
             </ButtonLink>
           </div>
 
           {!logueado && (
             <p className="text-xs leading-tight text-muted">
-              Ingresá antes de contactar para poder valorar a este profesional después
+              ¿Lo contrataste? Entrá y dejá tu opinión.
             </p>
           )}
         </div>

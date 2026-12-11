@@ -302,6 +302,7 @@ model User {
   profile        Profile?
   contactIntents ContactIntent[]
   votes          ProfileVote[]
+  profileReviews ProfileReview[]
   voteInvites    VoteInvite[]
   reclamos       Reclamo[]
 
@@ -599,6 +600,7 @@ model Profile {
   verifications  WhatsAppVerification[]
   contactIntents ContactIntent[]
   votes          ProfileVote[]
+  reviews        ProfileReview[]
   reclamos       Reclamo[]
   dailyStats     ProfileDailyStat[]
 
@@ -615,6 +617,12 @@ model Profile {
   // Fecha del último cobro aprobado; se usa para ordenar por actividad
   // reciente sin depender de updatedAt (que cambia por cualquier edición).
   lastPaymentAt DateTime?
+
+  // --- Plan Destacado ---
+  // Un perfil es DESTACADO si destacadoHasta > NOW() y isPublished = true
+  // y moderationStatus = 'APPROVED'. No hay booleano suelto para evitar
+  // desincronización: la fecha es la única fuente de verdad.
+  destacadoHasta DateTime?
 
   createdAt     DateTime              @default(now())
   updatedAt     DateTime              @updatedAt
@@ -675,6 +683,29 @@ model ProfileVote {
   @@unique([profileId, clientId])
   @@index([profileId, createdAt])
   @@index([clientId, createdAt])
+}
+
+/**
+ * Reseña de 1 a 5 estrellas con comentario opcional.
+ * Un cliente puede reseñar un perfil solo si contactó al profesional.
+ */
+model ProfileReview {
+  id        String   @id @default(cuid())
+  profileId String
+  profile   Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  clientId  String
+  client    User    @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  rating    Int      @default(5)
+  comment   String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([profileId, clientId])
+  @@index([profileId])
+  @@index([clientId])
 }
 
 /**

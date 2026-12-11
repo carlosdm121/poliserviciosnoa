@@ -1,0 +1,358 @@
+'use client'
+
+import { useState, useCallback, useEffect } from 'react'
+import { ChevronLeft, ChevronRight, CheckCircle } from 'lucide-react'
+
+import { Button } from '@/components/ui/Button'
+import { cn } from '@/lib/cn'
+import type { GrupoCatalogo, CiudadCatalogo } from '@/services/catalogo'
+
+import { Paso1Datos } from '@/components/perfil/Paso1Datos'
+import { Paso2Oficio } from '@/components/perfil/Paso2Oficio'
+import { Paso3Trabajo } from '@/components/perfil/Paso3Trabajo'
+import { Paso4Preview } from '@/components/perfil/Paso4Preview'
+
+// Tipos para el draft
+interface DraftDatos {
+  // Paso 1
+  tipo?: 'PERSON' | 'COMPANY'
+  nombre?: string
+  email?: string
+  telefono?: string
+  password?: string
+  // Paso 2
+  rubroPrincipal?: string
+  rubroSecundario?: string
+  provincia?: string
+  ciudad?: string
+  cobertura?: string[]
+  todaProvincia?: boolean
+  otrasProvincias?: string[]
+  // Paso 3
+  descripcion?: string
+  facebookUrl?: string
+  instagramUrl?: string
+  subcategorias?: string[]
+  matricula?: string
+  // Paso 4 (no hay campos, solo preview)
+  aceptaTerminos?: boolean
+}
+
+const PASOS = [
+  { id: 1, titulo: 'Tus datos', descripcion: 'Nombre, WhatsApp, email, contraseña' },
+  { id: 2, titulo: 'Tu oficio', descripcion: 'Rubro, provincia, ciudad, cobertura' },
+  { id: 3, titulo: 'Tu trabajo', descripcion: 'Descripción, fotos, detalles' },
+  { id: 4, titulo: 'Revisá y publicá', descripcion: 'Vista previa y publicar' },
+] as const
+
+type PasoActual = 1 | 2 | 3 | 4
+
+const DRAFT_KEY = 'registro_draft_v1'
+
+function leerDraft(): Partial<DraftDatos> | null {
+  if (typeof window === 'undefined') return null
+  try {
+    const raw = localStorage.getItem('registro_draft_v1')
+    if (!raw) return null
+    const parsed = JSON.parse(raw)
+    return parsed
+  } catch {
+    return null
+  }
+}
+
+function guardarDraft(datos: Partial<DraftDatos>): void {
+  if (typeof window === 'undefined') return
+  try {
+    const actual = leerDraft() || {}
+    const merged = { ...actual, ...datos }
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(merged))
+  } catch {
+    // Ignorar errores (privado, lleno, etc.)
+  }
+}
+
+function limpiarDraft(): void {
+  if (typeof window === 'undefined') return
+  try {
+    localStorage.removeItem(DRAFT_KEY)
+  } catch {
+    // Ignorar
+  }
+}
+
+interface RegistroStepperProps {
+  grupos: GrupoCatalogo[]
+  ciudades: CiudadCatalogo[]
+  versionTerminos?: string
+  onCompletado: (datos: DraftDatos) => void
+}
+
+export function RegistroStepper({
+  grupos,
+  ciudades,
+  versionTerminos,
+  onCompletado,
+}: RegistroStepperProps) {
+  const [pasoActual, setPasoActual] = useState<PasoActual>(1)
+  const [datos, setDatos] = useState<DraftDatos>({})
+  const [error, setError] = useState<string | null>(null)
+  const [enviando, setEnviando] = useState(false)
+
+  // Cargar draft al montar
+  useEffect(() => {
+    const draft = leerDraft()
+    if (draft) {
+      setDatos(draft)
+      if (draft.rubroPrincipal || draft.provincia) setPasoActual(2)
+      if (draft.descripcion || draft.subcategorias?.length) setPasoActual(3)
+      if (draft.aceptaTerminos) setPasoActual(4)
+    }
+  }, [])
+
+  // Guardar draft automáticamente
+  useEffect(() => {
+    if (Object.keys(datos).length > 0) {
+      guardarDraft(datos)
+    }
+  }, [datos])
+
+  const actualizarDatos = useCallback((nuevos: Partial<DraftDatos>) => {
+    setDatos((prev) => ({ ...prev, ...nuevos }))
+  }, [])
+
+  const validarPaso = (paso: PasoActual): boolean => {
+    switch (paso) {
+      case 1:
+        if (!datos.tipo) return setError('Elegí si trabajás solo o tenés empresa')
+        if (!datos.nombre?.trim()) return setError('Escribí tu nombre')
+        if (!datos.email?.trim()) return setError('Escribí tu email')
+        if (!datos.telefono?.trim()) return setError('Escribí tu WhatsApp')
+        if (!datos.password || datos.password.length < 8) return setError('La contraseña necesita al menos 8 caracteres')
+        return true
+      case 2:
+        if (!datos.rubroPrincipal) return setError('Elegí tu rubro principal')
+        if (!datos.provincia) return setError('Elegí tu provincia')
+        if (!datos.ciudad) return setError('Elegí tu ciudad')
+        return true
+      case 3:
+        if (!datos.descripcion?.trim() || datos.descripcion.trim().length < 20) return setError('Contá qué hacés (mínimo 20 caracteres)')
+        return true
+      case 4:
+        if (!datos.aceptaTerminos) return setError('Tenés que aceptar los términos y condiciones')
+        return true
+      default:
+        return true
+    }
+  }
+
+  const irSiguiente = () => {
+    setError(null)
+    if (!validarPaso(pasoActual)) return
+
+    if (pasoActual < 4) {
+      setPasoActual((p) => (p + 1) as PasoActual)
+    } else {
+      enviarFormulario()
+    }
+  }
+
+  const irAtras = () => {
+    setError(null)
+    if (pasoActual > 1) {
+      setPasoActual((p) => (p - 1) as PasoActual)
+    }
+  }
+
+  const enviarFormulario = async () => {
+    if (!validarPaso(4)) return
+
+    setEnviando(true)
+    setError(null)
+
+    try {
+      const { registrarProfesional } = await import('@/app/actions/registro')
+
+      const payload = {
+        type: datos.tipo!,
+        name: datos.nombre!,
+        description: datos.descripcion || '',
+        facebookUrl: '',
+        instagramUrl: '',
+        company: {
+          companyName: '',
+          tradeName: '',
+          cuit: '',
+          teamSize: null,
+          yearFounded: null,
+          website: '',
+        },
+        province: datos.provincia,
+        baseCityId: datos.ciudad,
+        coversWholeProvince: false,
+        otherProvinces: [],
+        cityIds: [],
+        primaryCategoryId: datos.rubroPrincipal!,
+        secondaryCategoryId: datos.rubroSecundario || undefined,
+        subcategoryIds: datos.subcategorias || [],
+        licenseNumber: '',
+        email: datos.email!,
+        password: datos.password!,
+        whatsapp: datos.telefono!,
+        aceptaTerminos: true,
+      }
+
+      const resultado = await (await import('@/app/actions/registro')).registrarProfesional(payload)
+
+      if (!resultado.ok) {
+        setError(resultado.error)
+        return
+      }
+
+      limpiarDraft()
+      onCompletado(datos)
+    } catch (err: any) {
+      setError(err?.message ?? 'Error inesperado. Probá de nuevo.')
+    } finally {
+      setEnviando(false)
+    }
+  }
+
+  const progreso = (pasoActual / 4) * 100
+
+  return (
+    <div className="w-full max-w-[480px] mx-auto">
+      {/* Indicador de pasos */}
+      <div className="mb-6" role="progressbar" aria-valuenow={pasoActual} aria-valuemin={1} aria-valuemax={4}>
+        <div className="flex items-center justify-between gap-2">
+          {PASOS.map((paso, i) => {
+            const completado = i + 1 < pasoActual
+            const actual = i + 1 === pasoActual
+            return (
+              <div key={paso.id} className="flex flex-col items-center flex-1">
+                <div
+                  className={cn(
+                    'relative flex h-10 w-10 items-center justify-center rounded-full text-sm font-bold transition-all',
+                    completado && 'bg-noa-blue text-white',
+                    actual && 'bg-noa-blue text-white ring-2 ring-noa-blue ring-offset-2',
+                    !completado && !actual && 'bg-surface border-2 border-line text-muted'
+                  )}}
+                >
+                  {completado ? <CheckCircle className="h-5 w-5" /> : paso.id}
+                </div>
+                <div className="mt-1.5 text-center">
+                  <p className={cn('text-xs font-semibold', actual ? 'text-ink' : 'text-muted')}>
+                    {paso.titulo}
+                  </p>
+                  <p className={cn('text-[10px]', actual ? 'text-noa-cyan' : 'text-muted/70')}>
+                    {paso.descripcion}
+                  </p>
+                </div>
+              </div>
+            )
+          })}
+                >
+                  {completado ? <CheckCircle className="h-5 w-5" /> : paso.id}
+                </div>
+                <div className="mt-1.5 text-center">
+                  <p className={cn('text-xs font-semibold', actual ? 'text-ink' : 'text-muted')}>
+                    {paso.titulo}
+                  </p>
+                  <p className={cn('text-[10px]', actual ? 'text-noa-cyan' : 'text-muted/70')}>
+                    {paso.descripcion}
+                  </p>
+                </div>
+              </div>
+            )
+          })}
+          </div>
+        <div className="mt-2 h-2 bg-line rounded-full overflow-hidden">
+          <div
+            className="h-full bg-noa-blue transition-all duration-300 ease-out"
+            style={{ width: `${progreso}%` }}
+          />
+        </div>
+      </div>
+
+      {error && (
+        <div className="mb-4 error p-3 text-sm font-medium" role="alert">
+          {error}
+        </div>
+      )}
+
+      {/* Contenido del paso actual */}
+      <div className="space-y-6" role="group" aria-labelledby={`paso-${pasoActual}-titulo`}>
+        <h2 id={`paso-${pasoActual}-titulo`} className="sr-only">
+          Paso {pasoActual} de 4: {PASOS[pasoActual - 1].titulo}
+        </h2>
+
+        {pasoActual === 1 ? (
+          <Paso1Datos
+            datos={datos}
+            onChange={actualizarDatos}
+            error={error}
+          />
+        ) : null}
+        {pasoActual === 2 ? (
+          <Paso2Oficio
+            datos={datos}
+            onChange={actualizarDatos}
+            grupos={grupos}
+            ciudades={ciudades}
+            error={error}
+          />
+        ) : null}
+        {pasoActual === 3 ? (
+          <Paso3Trabajo
+            datos={datos}
+            onChange={actualizarDatos}
+            grupos={grupos}
+            error={error}
+          />
+        ) : null}
+        {pasoActual === 4 ? (
+          <Paso4Preview
+            datos={datos}
+            onChange={actualizarDatos}
+            versionTerminos={versionTerminos}
+            error={error}
+            enviando={enviando}
+            onEnviar={enviarFormulario}
+          />        ) : null}
+
+      {/* Navegación */}
+      <div className="mt-8 flex items-center justify-between gap-4">
+        {pasoActual > 1 && (
+          <Button
+            variante="secondary"
+            onClick={irAtras}
+            className="min-h-[48px] px-6 flex-1"
+          >
+            <ChevronLeft className="h-4 w-4 mr-2" aria-hidden="true" />
+            Atrás
+          </Button>
+        )}
+        {pasoActual < 4 ? (
+          <Button
+            variante="primary"
+            onClick={irSiguiente}
+            cargando={enviando}
+            className="min-h-[48px] px-6 flex-1"
+          >
+            Siguiente
+            <ChevronRight className="h-4 w-4 ml-2" aria-hidden="true" />
+          </Button>
+        ) : (
+          <Button
+            variante="primary"
+            onClick={enviarFormulario}
+            cargando={enviando}
+            className="min-h-[48px] px-6 w-full"
+          >
+            {enviando ? 'Publicando…' : 'Publicar mi perfil'}
+          </Button>
+        )}
+      </div>
+    </div>
+  )
+}

@@ -30,7 +30,7 @@ export function BuscadorHome(): React.ReactElement {
               type="search"
               label="¿Qué servicio necesitás?"
               labelOculto
-              placeholder="Plomero, corte de pelo, flete…"
+              placeholder="Ej.: se me rompió la canilla, arreglar aire acondicionado"
               iconoIzquierdo={<Search className="h-4 w-4" />}
               defaultValue=""
             />

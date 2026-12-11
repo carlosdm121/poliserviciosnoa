@@ -617,4 +617,70 @@ export async function adminReintentarFactura(
   return reintentarFactura(invoiceId)
 }
 
+// ---------------------------------------------------------------------------
+// Plan Destacado
+// ---------------------------------------------------------------------------
+
+/**
+ * Fija la fecha `destacadoHasta` de un perfil.
+ *
+ * Si el perfil ya es destacado, suma los días a la fecha actual.
+ * Si no lo es, empieza a contar desde ahora.
+ * Por defecto suma 30 días.
+ */
+export async function adminDestacarPerfil(
+  profileId: string,
+  dias: number = 30,
+): Promise<Resultado<null>> {
+  const admin = await exigirAdmin()
+  if (!admin.ok) return admin
+
+  const perfil = await prisma.profile.findUnique({
+    where: { id: profileId },
+    select: { destacadoHasta: true },
+  })
+
+  if (!perfil) {
+    return err('Perfil no encontrado.', ERROR_CODES.NO_ENCONTRADO)
+  }
+
+  const base = perfil.destacadoHasta && new Date(perfil.destacadoHasta) > new Date()
+    ? new Date(perfil.destacadoHasta)
+    : new Date()
+
+  const nuevaFecha = new Date(base)
+  nuevaFecha.setDate(nuevaFecha.getDate() + dias)
+
+  await prisma.profile.update({
+    where: { id: profileId },
+    data: { destacadoHasta: nuevaFecha },
+  })
+
+  await registrarAuditoria({
+    actor: admin.data,
+    accion: 'perfil.destacar',
+    entidad: 'Profile',
+    entidadId: profileId,
+    antes: { destacadoHasta: perfil.destacadoHasta },
+    despues: { destacadoHasta: nuevaFecha.toISOString() },
+    ipHash: await ipHasheada(),
+  })
+
+  return ok(null)
+}
+
+/** Versión de formulario para el panel de admin. */
+export async function adminDestacarPerfilForm(datos: FormData): Promise<void> {
+  const admin = await exigirAdmin()
+  if (!admin.ok) return volver(datos, false, admin.error)
+
+  const profileId = texto(datos, 'profileId')
+  const dias = numero(datos, 'dias') || 30
+
+  const resultado = await adminDestacarPerfil(profileId, dias)
+
+  refrescarPanel()
+  volver(datos, resultado.ok, resultado.ok ? 'Perfil destacado.' : resultado.error)
+}
+
 

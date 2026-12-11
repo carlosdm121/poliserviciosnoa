@@ -85,7 +85,7 @@ export default async function PaginaSuscripcion(): Promise<React.ReactElement> {
               </p>
               <Link
                 href="/panel"
-                className="mt-4 inline-flex min-h-[44px] items-center font-bold underline"
+                className="mt-4 inline-flex min-h-[48px] items-center font-bold underline"
               >
                 Volver al panel →
               </Link>

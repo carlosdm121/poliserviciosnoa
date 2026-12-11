@@ -34,6 +34,7 @@ export async function obtenerPerfilPublico(slug: string) {
       licenseNumber: true,
       companyVerifiedAt: true,
       whatsappVerifiedAt: true,
+      whatsappE164: true,
       description: true,
       shortBio: true,
       facebookUrl: true,

@@ -80,6 +80,23 @@ const nextConfig = {
   experimental: {
     optimizePackageImports: ['lucide-react'],
   },
+
+  async redirects() {
+    return [
+      // Slugs de rubro corregidos (query param ?rubro=)
+      { source: '/buscar', has: [{ type: 'query', key: 'rubro', value: 'cerrajería' }], destination: '/buscar?rubro=cerrajeria', permanent: true },
+      { source: '/buscar', has: [{ type: 'query', key: 'rubro', value: 'trabajos-herrería' }], destination: '/buscar?rubro=trabajos-herreria', permanent: true },
+      { source: '/buscar', has: [{ type: 'query', key: 'rubro', value: 'clas-particulares' }], destination: '/buscar?rubro=clases-particulares', permanent: true },
+      // Rutas /provincia/rubro (catch-all /[provincia]/[[...filtros]])
+      { source: '/:provincia/cerrajería', destination: '/:provincia/cerrajeria', permanent: true },
+      { source: '/:provincia/trabajos-herrería', destination: '/:provincia/trabajos-herreria', permanent: true },
+      { source: '/:provincia/clas-particulares', destination: '/:provincia/clases-particulares', permanent: true },
+      // Rutas con ciudad: /provincia/ciudad/rubro
+      { source: '/:provincia/:ciudad/cerrajería', destination: '/:provincia/:ciudad/cerrajeria', permanent: true },
+      { source: '/:provincia/:ciudad/trabajos-herrería', destination: '/:provincia/:ciudad/trabajos-herreria', permanent: true },
+      { source: '/:provincia/:ciudad/clas-particulares', destination: '/:provincia/:ciudad/clases-particulares', permanent: true },
+    ]
+  },
 }
 
 export default nextConfig

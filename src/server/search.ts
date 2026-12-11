@@ -35,6 +35,10 @@ export type PerfilResultadoBusqueda = {
   province: Province | null
   coverage: string[]
   coversWholeProvince: boolean
+  // Nuevos campos para ranking bayesiano
+  puntajeBayesiano: number
+  cantidadResenas: number
+  promedioResenas: number
 }
 
 /**
@@ -106,80 +110,180 @@ export async function searchProfiles(
     pagina = 1,
   } = filtros
 
-  const skip = (Math.max(1, pagina) - 1) * RESULTADOS_POR_PAGINA
+  const paginaNum = Math.max(1, pagina)
+  const skip = (paginaNum - 1) * RESULTADOS_POR_PAGINA
+  const esPrimeraPagina = paginaNum === 1
+  const MAX_DESTACADOS_POR_PAGINA = 3
 
   const donde = construirDonde(filtros)
 
+  // Para el total, usamos el count tradicional (más rápido)
   const total = await prisma.profile.count({ where: donde })
 
   if (total === 0) {
     return { perfiles: [], total: 0 }
   }
 
-  const perfilesRaw = await prisma.profile.findMany({
-    where: donde,
-    select: {
-      id: true,
-      slug: true,
-      type: true,
-      name: true,
-      tradeName: true,
-      logoUrl: true,
-      teamSize: true,
-      shortBio: true,
-      licenseNumber: true,
-      companyVerifiedAt: true,
-      whatsappVerifiedAt: true,
-      heartsCount: true,
-      images: {
-        where: { isHidden: false },
-        orderBy: { sortOrder: 'asc' },
-        take: 1,
-        select: { url: true, width: true, height: true },
-      },
-      categories: {
-        orderBy: { isPrimary: 'desc' },
-        take: 2,
-        select: {
-          category: { select: { name: true } },
-        },
-      },
-      baseCity: { select: { name: true, province: true } },
-      coverage: { select: { city: { select: { name: true } } } },
-      coversWholeProvince: true,
-    },
-    orderBy: { heartsCount: 'desc' },
-    skip,
-    take: RESULTADOS_POR_PAGINA,
-  })
+  const ahora = new Date()
 
-  const perfiles: PerfilResultadoBusqueda[] = perfilesRaw.map((p) => {
-    const catPrimaria = p.categories[0]?.category.name ?? ''
-    const catSecundaria = p.categories[1]?.category.name ?? null
-    const cobertura = p.coverage.map((c) => c.city.name)
-    return {
-      id: p.id,
-      slug: p.slug,
-      type: p.type,
-      name: p.name,
-      tradeName: p.tradeName,
-      logoUrl: p.logoUrl,
-      teamSize: p.teamSize,
-      shortBio: p.shortBio,
-      licenseNumber: p.licenseNumber,
-      companyVerified: p.companyVerifiedAt !== null,
-      whatsappVerified: p.whatsappVerifiedAt !== null,
-      heartsCount: p.heartsCount,
-      image: p.images[0]
-        ? { url: p.images[0].url, width: p.images[0].width, height: p.images[0].height }
-        : null,
-      primaryCategory: catPrimaria,
-      secondaryCategory: catSecundaria,
-      baseCity: p.baseCity?.name ?? null,
-      province: p.baseCity?.province ?? null,
-      coverage: cobertura,
-      coversWholeProvince: p.coversWholeProvince,
-    }
+  // La vista ProfileConPuntaje no está en el schema Prisma, así que el ranking
+  // (y los filtros que dependen de relaciones) se resuelve en SQL crudo.
+  // Solo devuelve IDs + puntajes; el resto se hidrata con Prisma para no
+  // reimplementar joins y agregados a mano.
+  const filtrosSql: Prisma.Sql[] = []
+  if (rubro) {
+    filtrosSql.push(Prisma.sql`AND EXISTS (
+      SELECT 1 FROM "ProfileCategory" pc2
+      JOIN "Category" c ON pc2."categoryId" = c.id
+      WHERE pc2."profileId" = p.id
+        AND pc2."isPrimary" = true
+        AND c.slug = ${rubro}
+        AND c."isActive" = true
+    )`)
+  }
+  if (subcategoria) {
+    filtrosSql.push(Prisma.sql`AND EXISTS (
+      SELECT 1 FROM "ProfileSubcategory" ps
+      JOIN "Subcategory" s ON ps."subcategoryId" = s.id
+      WHERE ps."profileId" = p.id
+        AND s.slug = ${subcategoria}
+        AND s."isActive" = true
+    )`)
+  }
+  if (provincia) {
+    filtrosSql.push(Prisma.sql`AND base.province::text = ${provincia}`)
+  }
+  if (ciudad) {
+    filtrosSql.push(Prisma.sql`AND (
+      base.slug = ${ciudad}
+      OR EXISTS (
+        SELECT 1 FROM "ProfileCoverage" pcov
+        JOIN "City" c ON pcov."cityId" = c.id
+        WHERE pcov."profileId" = p.id AND c.slug = ${ciudad}
+      )
+      ${provincia ? Prisma.sql`OR p."coversWholeProvince" = true` : Prisma.empty}
+    )`)
+  }
+  if (tipo) {
+    filtrosSql.push(Prisma.sql`AND p.type::text = ${tipo}`)
+  }
+  const whereSql =
+    filtrosSql.length > 0 ? Prisma.join(filtrosSql, ' ') : Prisma.empty
+
+  // Debe coincidir con CONDICION_PERFIL_PUBLICO: el total sale de Prisma y si
+  // acá se filtra distinto, el listado y el conteo discrepan.
+  const condicionPublico = Prisma.sql`
+    p."isPublished" = true
+    AND p."moderationStatus" NOT IN ('SUSPENDED', 'REJECTED')
+  `
+
+  type FilaRanking = {
+    id: string
+    puntaje_bayesiano: number | string | null
+    cantidad_resenas: number | string | null
+    promedio_resenas: number | string | null
+  }
+
+  // Destacados vigentes: solo primera página, máx 3, en orden aleatorio.
+  const idsDestacados = esPrimeraPagina
+    ? await prisma.$queryRaw<FilaRanking[]>(Prisma.sql`
+        SELECT p.id, pc.puntaje_bayesiano, pc.cantidad_resenas, pc.promedio_resenas
+        FROM "Profile" p
+        JOIN "ProfileConPuntaje" pc ON pc.id = p.id
+        LEFT JOIN "City" base ON base.id = p."baseCityId"
+        WHERE ${condicionPublico}
+          AND p."destacadoHasta" > ${ahora}
+          ${whereSql}
+        ORDER BY RANDOM()
+        LIMIT ${MAX_DESTACADOS_POR_PAGINA}
+      `)
+    : []
+
+  // Regulares: destacados vencidos o sin destacar, por ranking bayesiano.
+  const regularesNecesarios = esPrimeraPagina
+    ? RESULTADOS_POR_PAGINA - idsDestacados.length
+    : RESULTADOS_POR_PAGINA
+
+  // Los destacados de la página 1 no están en esta lista: el offset se corre
+  // para no saltear regulares que nunca se mostraron.
+  const offsetRegulares = esPrimeraPagina
+    ? 0
+    : Math.max(0, skip - MAX_DESTACADOS_POR_PAGINA)
+
+  const idsRegulares = await prisma.$queryRaw<FilaRanking[]>(Prisma.sql`
+    SELECT p.id, pc.puntaje_bayesiano, pc.cantidad_resenas, pc.promedio_resenas
+    FROM "Profile" p
+    JOIN "ProfileConPuntaje" pc ON pc.id = p.id
+    LEFT JOIN "City" base ON base.id = p."baseCityId"
+    WHERE ${condicionPublico}
+      AND (p."destacadoHasta" IS NULL OR p."destacadoHasta" <= ${ahora})
+      ${whereSql}
+    ORDER BY
+      CASE WHEN pc.cantidad_resenas > 0 THEN 0 ELSE 1 END,
+      pc.puntaje_bayesiano DESC,
+      pc.cantidad_resenas DESC,
+      p."createdAt" DESC
+    LIMIT ${regularesNecesarios} OFFSET ${offsetRegulares}
+  `)
+
+  const rankingPorId = new Map(
+    [...idsDestacados, ...idsRegulares].map((r) => [r.id, r]),
+  )
+  const ids = [...rankingPorId.keys()]
+  if (ids.length === 0) {
+    return { perfiles: [], total }
+  }
+
+  // Hidratación con Prisma, conservando el orden de los IDs.
+  const filas = await prisma.profile.findMany({
+    where: { id: { in: ids } },
+    include: {
+      images: true,
+      categories: { include: { category: true } },
+      baseCity: true,
+      coverage: { include: { city: true } },
+    },
+  })
+  const porId = new Map(filas.map((f) => [f.id, f]))
+
+  const perfiles: PerfilResultadoBusqueda[] = ids.flatMap((id) => {
+    const p = porId.get(id)
+    if (!p) return []
+
+    const ranking = rankingPorId.get(id)
+    const imagenes = [...p.images].sort((a, b) => a.sortOrder - b.sortOrder)
+    const categorias = [...p.categories].sort(
+      (a, b) => Number(b.isPrimary) - Number(a.isPrimary),
+    )
+
+    return [
+      {
+        id: p.id,
+        slug: p.slug,
+        type: p.type,
+        name: p.name,
+        tradeName: p.tradeName,
+        logoUrl: p.logoUrl,
+        teamSize: p.teamSize,
+        shortBio: p.shortBio,
+        licenseNumber: p.licenseNumber,
+        companyVerified: p.companyVerifiedAt !== null,
+        whatsappVerified: p.whatsappVerifiedAt !== null,
+        heartsCount: p.heartsCount,
+        image: imagenes[0]
+          ? { url: imagenes[0].url, width: imagenes[0].width, height: imagenes[0].height }
+          : null,
+        primaryCategory: categorias[0]?.category.name ?? '',
+        secondaryCategory: categorias[1]?.category.name ?? null,
+        baseCity: p.baseCity?.name ?? null,
+        province: p.baseCity?.province ?? null,
+        coverage: p.coverage.map((c) => c.city.name),
+        coversWholeProvince: p.coversWholeProvince,
+        puntajeBayesiano: Number(ranking?.puntaje_bayesiano ?? 0),
+        cantidadResenas: Number(ranking?.cantidad_resenas ?? 0),
+        promedioResenas: Number(ranking?.promedio_resenas ?? 0),
+      },
+    ]
   })
 
   return { perfiles, total }

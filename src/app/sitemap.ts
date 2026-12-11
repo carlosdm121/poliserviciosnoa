@@ -1,132 +1,146 @@
 import { MetadataRoute } from 'next'
-import type { Province } from '@prisma/client'
 
 import { prisma } from '@/lib/prisma'
-import { PROVINCIAS, PROVINCIAS_LISTA } from '@/lib/constantes'
-import { CONDICION_PERFIL_PUBLICO } from '@/services/publicacion'
 
-const URL_BASE = (process.env.NEXTAUTH_URL ?? 'http://localhost:3000').replace(/\/+$/, '')
-
-/** Siempre en runtime: el sitemap depende de la base de datos y no se puede
- * prerenderizar en el build (no hay Postgres en el entorno de build). */
+// Force dynamic rendering because the database is not available at build time.
 export const dynamic = 'force-dynamic'
+import { PROVINCIAS, PROVINCIAS_LISTA } from '@/lib/constantes'
+import { contarPerfilesPublicos } from '@/server/search'
 
-const PROVINCIA_SLUG: Record<string, string> = {}
-for (const provincia of PROVINCIAS_LISTA) {
-  PROVINCIA_SLUG[provincia] = PROVINCIAS[provincia].slug
-}
+const BASE_URL = 'https://poliserviciosnoa.vercel.app'
 
 /**
- * Sitemap dinámico.
+ * Genera el sitemap.xml dinámico.
  *
- * Solo se indexan URLs que tienen contenido real: rubros, combinaciones
- * provincia/rubro y provincia/ciudad/rubro con al menos un perfil que cumpla
- * `CONDICION_PERFIL_PUBLICO`, y los propios perfiles publicados. Así no se
- * publican páginas vacías que Google interpretaría como contenido fino.
+ * Incluye:
+ * - Home
+ * - Páginas legales y públicas principales
+ * - Landing de provincias (5)
+ * - **Combinaciones provincia + rubro con al menos 1 perfil publicado**
+ * - **Todos los perfiles publicados** leídos de la base con `lastModified`
+ *
+ * Se regenera en cada request (no estático) para reflejar perfiles nuevos/actualizados.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const entradas: MetadataRoute.Sitemap = []
+  const ahora = new Date()
 
-  entradas.push({ url: URL_BASE, changeFrequency: 'daily', priority: 1 })
-
-  const perfiles = await prisma.profile.findMany({
-    where: CONDICION_PERFIL_PUBLICO,
-    select: {
-      slug: true,
-      updatedAt: true,
-      coversWholeProvince: true,
-      coversOtherProvinces: true,
-      baseCity: { select: { slug: true, province: true } },
-      coverage: { select: { city: { select: { slug: true, province: true } } } },
-      categories: { select: { category: { select: { slug: true } } } },
+  // 1. Páginas estáticas principales
+  const estaticas: MetadataRoute.Sitemap = [
+    {
+      url: BASE_URL,
+      lastModified: ahora,
+      changeFrequency: 'daily',
+      priority: 1.0,
     },
-    orderBy: { updatedAt: 'desc' },
-    take: 45000,
-  })
-
-  // Perfiles publicados.
-  for (const perfil of perfiles) {
-    entradas.push({
-      url: `${URL_BASE}/${perfil.slug}`,
-      lastModified: perfil.updatedAt,
+    {
+      url: `${BASE_URL}/buscar`,
+      lastModified: ahora,
+      changeFrequency: 'daily',
+      priority: 0.9,
+    },
+    {
+      url: `${BASE_URL}/publica-tu-servicio`,
+      lastModified: ahora,
       changeFrequency: 'weekly',
       priority: 0.8,
+    },
+    {
+      url: `${BASE_URL}/ayuda`,
+      lastModified: ahora,
+      changeFrequency: 'monthly',
+      priority: 0.6,
+    },
+    {
+      url: `${BASE_URL}/terminos`,
+      lastModified: ahora,
+      changeFrequency: 'yearly',
+      priority: 0.3,
+    },
+    {
+      url: `${BASE_URL}/privacidad`,
+      lastModified: ahora,
+      changeFrequency: 'yearly',
+      priority: 0.3,
+    },
+    {
+      url: `${BASE_URL}/politica-de-pagos`,
+      lastModified: ahora,
+      changeFrequency: 'yearly',
+      priority: 0.3,
+    },
+  ]
+
+  // 2. Provincias (landing /tucuman, /salta, etc.)
+  const provincias: MetadataRoute.Sitemap = PROVINCIAS_LISTA.map((prov) => ({
+    url: `${BASE_URL}/${PROVINCIAS[prov].slug}`,
+    lastModified: ahora,
+    changeFrequency: 'daily',
+    priority: 0.7,
+  }))
+
+  // 3. Combinaciones provincia + rubro con perfiles
+  const rubrosConPerfiles: MetadataRoute.Sitemap = []
+  for (const prov of PROVINCIAS_LISTA) {
+    const provSlug = PROVINCIAS[prov].slug
+    const provEnum = prov
+
+    // Obtener rubros únicos de perfiles publicados en esta provincia
+    const perfilesConRubro = await prisma.profile.findMany({
+      where: {
+        isPublished: true,
+        moderationStatus: 'APPROVED',
+        baseCity: { province: provEnum },
+      },
+      select: {
+        categories: {
+          where: { isPrimary: true },
+          select: { category: { select: { slug: true } } },
+        },
+      },
+      distinct: ['id'],
     })
-  }
 
-  // Combina en memoria para una sola consulta: provincias donde aparece el
-  // perfil, sus rubros y sus ciudades por provincia.
-  const rubrosConPerfiles = new Set<string>()
-  const provinciaRubro = new Set<string>()
-  const provinciaCiudadRubro = new Set<string>()
-
-  for (const perfil of perfiles) {
-    const provincias = new Set<Province>()
-    if (perfil.baseCity) provincias.add(perfil.baseCity.province)
-    for (const cobertura of perfil.coverage) provincias.add(cobertura.city.province)
-    for (const provincia of perfil.coversOtherProvinces) provincias.add(provincia)
-    if (perfil.coversWholeProvince && perfil.baseCity) {
-      provincias.add(perfil.baseCity.province)
+    const rubroSlugs = new Set<string>()
+    for (const perfil of perfilesConRubro) {
+      const catSlug = perfil.categories[0]?.category.slug
+      if (catSlug) rubroSlugs.add(catSlug)
     }
 
-    const rubros = perfil.categories.map((c) => c.category.slug)
-    rubros.forEach((rubro) => rubrosConPerfiles.add(rubro))
-
-    const ciudadesPorProvincia = new Map<Province, Set<string>>()
-    if (perfil.baseCity) {
-      const ciudades =
-        ciudadesPorProvincia.get(perfil.baseCity.province) ?? new Set<string>()
-      ciudades.add(perfil.baseCity.slug)
-      ciudadesPorProvincia.set(perfil.baseCity.province, ciudades)
-    }
-    for (const cobertura of perfil.coverage) {
-      const ciudades =
-        ciudadesPorProvincia.get(cobertura.city.province) ?? new Set<string>()
-      ciudades.add(cobertura.city.slug)
-      ciudadesPorProvincia.set(cobertura.city.province, ciudades)
-    }
-
-    for (const provincia of provincias) {
-      const provinciaSlug = PROVINCIA_SLUG[provincia]
-      if (!provinciaSlug) continue
-      for (const rubro of rubros) {
-        provinciaRubro.add(`${provinciaSlug}/${rubro}`)
-        const ciudades = ciudadesPorProvincia.get(provincia)
-        if (ciudades) {
-          for (const ciudad of ciudades) {
-            provinciaCiudadRubro.add(`${provinciaSlug}/${ciudad}/${rubro}`)
-          }
-        }
+    for (const rubroSlug of rubroSlugs) {
+      // Verificar que realmente hay perfiles (double-check)
+      const count = await contarPerfilesPublicos({
+        rubro: rubroSlug,
+        provincia: provEnum,
+      })
+      if (count > 0) {
+        rubrosConPerfiles.push({
+          url: `${BASE_URL}/${provSlug}/${rubroSlug}`,
+          lastModified: ahora,
+          changeFrequency: 'daily',
+          priority: 0.8,
+        })
       }
     }
   }
 
-  // Rubros con al menos un perfil publicado (listado general de búsqueda).
-  for (const rubro of rubrosConPerfiles) {
-    entradas.push({
-      url: `${URL_BASE}/buscar?rubro=${rubro}`,
-      changeFrequency: 'daily',
-      priority: 0.6,
-    })
-  }
+  // 4. Perfiles publicados
+  const perfiles = await prisma.profile.findMany({
+    where: {
+      isPublished: true,
+      moderationStatus: 'APPROVED',
+    },
+    select: {
+      slug: true,
+      updatedAt: true,
+    },
+  })
 
-  // Provincia + rubro.
-  for (const combinacion of provinciaRubro) {
-    entradas.push({
-      url: `${URL_BASE}/${combinacion}`,
-      changeFrequency: 'daily',
-      priority: 0.7,
-    })
-  }
+  const perfilesUrls: MetadataRoute.Sitemap = perfiles.map((p) => ({
+    url: `${BASE_URL}/${p.slug}`,
+    lastModified: p.updatedAt,
+    changeFrequency: 'weekly',
+    priority: 0.8,
+  }))
 
-  // Provincia + ciudad + rubro.
-  for (const combinacion of provinciaCiudadRubro) {
-    entradas.push({
-      url: `${URL_BASE}/${combinacion}`,
-      changeFrequency: 'weekly',
-      priority: 0.6,
-    })
-  }
-
-  return entradas
+  return [...estaticas, ...provincias, ...rubrosConPerfiles, ...perfilesUrls]
 }

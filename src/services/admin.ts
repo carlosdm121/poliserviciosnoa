@@ -180,6 +180,7 @@ export async function perfilDetalleAdmin(profileId: string) {
       companyVerifiedBy: true,
       companyRejectionReason: true,
       createdAt: true,
+      destacadoHasta: true,
       user: { select: { id: true, email: true, createdAt: true } },
       baseCity: { select: { name: true, province: true } },
       coverage: { select: { city: { select: { name: true, province: true } } } },

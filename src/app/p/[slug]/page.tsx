@@ -1,4 +1,5 @@
-import { Facebook, Instagram, MapPin } from 'lucide-react'
+import { Facebook, Instagram, MapPin, Phone, MessageCircle } from 'lucide-react'
+import { BloqueAnuncio } from '@/components/busqueda/BloqueAnuncio'
 import type { Metadata } from 'next'
 import { getServerSession } from 'next-auth'
 import Image from 'next/image'
@@ -10,10 +11,13 @@ import { BotonCorazon } from '@/components/votos/BotonCorazon'
 import { BotonReportarPerfil } from '@/components/reportes/BotonReportarPerfil'
 import { Badge } from '@/components/ui/Badge'
 import { clasesBoton } from '@/components/ui/Button'
+import { BackButton } from '@/components/ui/BackButton'
 import { Card } from '@/components/ui/Card'
 import { authOptions } from '@/lib/auth'
 
 import { EQUIPOS, PROVINCIAS } from '@/lib/constantes'
+import { decryptField } from '@/lib/db/encrypt'
+import { telDesdeE164 } from '@/lib/telefono'
 import {
   AVISO_WHATSAPP,
   ciudadesCubiertas,
@@ -92,6 +96,10 @@ export default async function PerfilPublicoPage({
   const facebook = urlRedSocial(perfil.facebookUrl, 'facebook')
   const instagram = urlRedSocial(perfil.instagramUrl, 'instagram')
 
+  // Teléfono para enlace "Llamar" (usamos el mismo número de WhatsApp)
+  const telefonoE164 = decryptField(perfil.whatsappE164)
+  const hrefLlamar = telefonoE164 ? `tel:${telDesdeE164(telefonoE164)}` : null
+
   return (
     <article className="bg-[#F4F8FF] pb-[calc(6.5rem_+_env(safe-area-inset-bottom))] sm:pb-12">
       <script
@@ -105,13 +113,13 @@ export default async function PerfilPublicoPage({
             <div className="flex flex-wrap gap-2">
               {perfil.whatsappVerifiedAt && (
                 <Badge tono="azul" className="border-[#EAF2FF] bg-[#EAF2FF] text-[#0B63E5]">
-                  WhatsApp verificado
+                  Comprobamos que este número de WhatsApp existe.
                 </Badge>
               )}
               {esEmpresa && perfil.companyVerifiedAt && (
-                <Badge tono="azul">Empresa verificada</Badge>
+                <Badge tono="azul">Comprobamos los datos de esta empresa.</Badge>
               )}
-              {matricula && <Badge tono="azul">Matrícula informada</Badge>}
+              {matricula && <Badge tono="azul">El profesional informó su matrícula.</Badge>}
             </div>
 
             <div className="mt-4 flex items-start gap-4">
@@ -170,9 +178,17 @@ export default async function PerfilPublicoPage({
           </div>
         </div>
 
+        {/* Botón Volver */}
+        <div className="mt-4 sm:hidden">
+          <BackButton fallbackHref={volverHref} texto={volverTexto} />
+        </div>
+
         <div className="mt-4 grid gap-8 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:gap-10">
           <div className="min-w-0 space-y-8">
             <GaleriaPerfil imagenes={perfil.images} nombre={nombre} />
+
+            {/* Anuncio AdSense — después de la galería, lejos del botón WhatsApp */}
+            <BloqueAnuncio slot="perfilFinal" />
 
             <section aria-labelledby="sobre-el-trabajo">
               <h2
@@ -249,10 +265,22 @@ export default async function PerfilPublicoPage({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Contactar a ${nombre} por WhatsApp`}
-                className={clasesBoton('whatsapp', 'w-full')}
+                className={clasesBoton('whatsapp', 'w-full gap-2 justify-center')}
               >
-                Contactar por WhatsApp
+                <MessageCircle aria-hidden className="h-4 w-4 shrink-0" />
+                Escribir por WhatsApp
               </a>
+
+              {hrefLlamar && (
+                <a
+                  href={hrefLlamar}
+                  aria-label={`Llamar a ${nombre}`}
+                  className={clasesBoton('secondary', 'w-full gap-2')}
+                >
+                  <Phone aria-hidden className="h-4 w-4 shrink-0" />
+                  Llamar por teléfono
+                </a>
+              )}
 
               {(facebook || instagram) && (
                 <div className="grid gap-2">
@@ -289,7 +317,7 @@ export default async function PerfilPublicoPage({
                   href="/login"
                   className="block break-words text-xs font-bold leading-tight underline decoration-2 underline-offset-2"
                 >
-                  Ingresá antes de contactar para poder valorar a este profesional después
+                  ¿Lo contrataste? Entrá y dejá tu opinión.
                 </Link>
               )}
 
@@ -305,15 +333,28 @@ export default async function PerfilPublicoPage({
         </div>
 
         <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line-card bg-white p-3 pb-[calc(0.75rem_+_env(safe-area-inset-bottom))] shadow-suave sm:hidden">
-          <a
-            href={`/api/contacto/${perfil.slug}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Contactar a ${nombre} por WhatsApp`}
-            className={clasesBoton('whatsapp', 'w-full')}
-          >
-            Contactar por WhatsApp
-          </a>
+          <div className="grid grid-cols-2 gap-2">
+            {hrefLlamar && (
+              <a
+                href={hrefLlamar}
+                aria-label={`Llamar a ${nombre}`}
+                className={clasesBoton('secondary', 'w-full gap-2 justify-center')}
+              >
+                <Phone aria-hidden className="h-4 w-4 shrink-0" />
+                Llamar por teléfono
+              </a>
+            )}
+            <a
+              href={`/api/contacto/${perfil.slug}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Contactar a ${nombre} por WhatsApp`}
+              className={clasesBoton('whatsapp', 'w-full gap-2 justify-center')}
+            >
+              <MessageCircle aria-hidden className="h-4 w-4 shrink-0" />
+              Escribir por WhatsApp
+            </a>
+          </div>
         </div>
       </div>
     </article>

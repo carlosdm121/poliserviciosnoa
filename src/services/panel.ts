@@ -189,6 +189,8 @@ export type MetricasPanel = {
   } | null
   /** Precio mensual vigente del plan, formateado para mostrar. `null` si no hay plan. */
   precioVigente: string | null
+  /** Hasta cuándo el perfil es destacado (null = no destacado). */
+  destacadoHasta: Date | null
 }
 
 export async function obtenerMetricasPanel(
@@ -198,7 +200,7 @@ export async function obtenerMetricasPanel(
   const [perfil, stats, suscripcion] = await Promise.all([
     prisma.profile.findUnique({
       where: { id: profileId },
-      select: { heartsCount: true },
+      select: { heartsCount: true, destacadoHasta: true },
     }),
     prisma.profileDailyStat.findMany({
       where: { profileId },
@@ -240,6 +242,7 @@ export async function obtenerMetricasPanel(
         }
       : null,
     precioVigente: plan?.precio ?? null,
+    destacadoHasta: perfil?.destacadoHasta ?? null,
   }
 }
 

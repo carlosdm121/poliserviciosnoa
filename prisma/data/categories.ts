@@ -1,15 +1,15 @@
 /**
- * Grupos, rubros y subcategorías del portal.
+ * Grupos, rubros y subcategorias del portal.
  *
  * Datos separados de la lógica para poder editarlos sin tocar `seed.ts`.
  * Cuando hay que corregir un nombre o agregar un rubro, se edita acá.
  *
  * Todos con `isActive: true`. La desactivación real depende de que haya
  * perfiles publicados (módulo de lanzamiento): un rubro sin oferta no se
- * muestra como vacío, sino como "próximamente".
+ * muestra como vacio, sino como "próximamente".
  */
 
-/** Estructura de un subcategoría tal como se persiste. */
+/** Estructura de un subcategoria tal como se persiste. */
 type Subcategoria = {
   name: string
   slug: string
@@ -20,9 +20,9 @@ export type Rubro = {
   name: string
   slug: string
   icon: string
-  /** Rubros regulados: exigen matrícula para publicar. */
+  /** Rubros regulados: exigen matricula para publicar. */
   requiresLicense?: boolean
-  /** Etiqueta de la matrícula, tal como la entiende el profesional. */
+  /** Etiqueta de la matricula, tal como la entiende el profesional. */
   licenseLabel?: string
   subcategories: Subcategoria[]
 }
@@ -38,7 +38,7 @@ export type Grupo = {
 /**
  * 57 rubros en 8 grupos.
  *
- * Los nombres son los que busca la gente: "plomería", no "instalaciones
+ * Los nombres son los que busca la gente: "plomeria", no "instalaciones
  * hidráulicas". Un rubro con nombre técnico no lo encuentra nadie.
  */
 export const GRUPOS: Grupo[] = [
@@ -48,7 +48,7 @@ export const GRUPOS: Grupo[] = [
     icon: 'House',
     categories: [
       {
-        name: 'Plomería',
+        name: 'Plomeria',
         slug: 'plomeria',
         icon: 'Wrench',
         subcategories: [
@@ -76,7 +76,7 @@ export const GRUPOS: Grupo[] = [
         slug: 'gas-matriculado',
         icon: 'Flame',
         requiresLicense: true,
-        licenseLabel: 'Matrícula de gasista',
+        licenseLabel: 'Matricula de gasista',
         subcategories: [
           { name: 'Instalación de gas', slug: 'instalacion-gas' },
           { name: 'Revisiones y certificados', slug: 'revisiones-certificados' },
@@ -85,7 +85,7 @@ export const GRUPOS: Grupo[] = [
         ],
       },
       {
-        name: 'Albañilería',
+        name: 'Albañileria',
         slug: 'albanileria',
         icon: 'BrickWall',
         subcategories: [
@@ -108,7 +108,7 @@ export const GRUPOS: Grupo[] = [
         ],
       },
       {
-        name: 'Carpintería',
+        name: 'Carpinteria',
         slug: 'carpinteria',
         icon: 'Hammer',
         subcategories: [
@@ -120,19 +120,19 @@ export const GRUPOS: Grupo[] = [
         ],
       },
       {
-        name: 'Herrería',
+        name: 'Herreria',
         slug: 'herreria',
         icon: 'Anvil',
         subcategories: [
           { name: 'Portones', slug: 'portones' },
           { name: 'Rejas y barandas', slug: 'rejas-barandas' },
-          { name: 'Trabajos de herrería', slug: 'trabajos-herrería' },
+          { name: 'Trabajos de herrería', slug: 'trabajos-herreria' },
           { name: 'Estructuras metálicas', slug: 'estructuras-metalicas' },
         ],
       },
       {
         name: 'Cerrajería',
-        slug: 'cerrajería',
+        slug: 'cerrajeria',
         icon: 'KeyRound',
         subcategories: [
           { name: 'Cambio de cerraduras', slug: 'cambio-cerraduras' },
@@ -164,14 +164,14 @@ export const GRUPOS: Grupo[] = [
         ],
       },
       {
-        name: 'Durlock y yesería',
+        name: 'Durlock y yeseria',
         slug: 'durlock-yeseria',
         icon: 'PanelTop',
         subcategories: [
           { name: 'Placares de durlock', slug: 'placares-durlock' },
           { name: 'Tabiques', slug: 'tabiques' },
           { name: 'Cielos rasos', slug: 'cielos-rasos' },
-          { name: 'Yesería y terminaciones', slug: 'yeseria-terminaciones' },
+          { name: 'Yeseria y terminaciones', slug: 'yeseria-terminaciones' },
         ],
       },
       {
@@ -186,7 +186,7 @@ export const GRUPOS: Grupo[] = [
         ],
       },
       {
-        name: 'Vidriería',
+        name: 'Vidrieria',
         slug: 'vidrieria',
         icon: 'AppWindow',
         subcategories: [
@@ -197,7 +197,7 @@ export const GRUPOS: Grupo[] = [
         ],
       },
       {
-        name: 'Jardinería y poda',
+        name: 'Jardineria y poda',
         slug: 'jardineria-poda',
         icon: 'Trees',
         subcategories: [
@@ -213,9 +213,9 @@ export const GRUPOS: Grupo[] = [
   {
     // Octavo grupo.
     //
-    // "Hogar y construcción" había quedado con 19 rubros, el doble que
-    // cualquier otro grupo, y la mitad no tenía nada que ver con obra:
-    // limpieza, jardinería, control de plagas. En una pantalla de móvil eso
+    // "Hogar y construcción" habia quedado con 19 rubros, el doble que
+    // cualquier otro grupo, y la mitad no tenia nada que ver con obra:
+    // limpieza, jardineria, control de plagas. En una pantalla de móvil eso
     // es un bloque interminable donde nadie encuentra lo suyo.
     //
     // Se separa ahora y no más adelante porque cambiar el grupo de un rubro
@@ -259,7 +259,7 @@ export const GRUPOS: Grupo[] = [
         ],
       },
       {
-        name: 'Tapicería',
+        name: 'Tapiceria',
         slug: 'tapiceria',
         icon: 'Armchair',
         subcategories: [
@@ -334,7 +334,7 @@ export const GRUPOS: Grupo[] = [
         ],
       },
       {
-        name: 'Gomería',
+        name: 'Gomeria',
         slug: 'gomeria',
         icon: 'CircleDot',
         subcategories: [
@@ -362,7 +362,7 @@ export const GRUPOS: Grupo[] = [
           { name: 'Auxilio 24 horas', slug: 'auxilio-24-horas' },
           { name: 'Remolque', slug: 'remolque' },
           { name: 'Arranque de motor', slug: 'arranque-motor' },
-          { name: 'Cambio de batería en el lugar', slug: 'cambio-bateria-lugar' },
+          { name: 'Cambio de bateria en el lugar', slug: 'cambio-bateria-lugar' },
         ],
       },
       {
@@ -377,13 +377,13 @@ export const GRUPOS: Grupo[] = [
         ],
       },
       {
-        name: 'Cadetería y mensajería',
+        name: 'Cadeteria y mensajeria',
         slug: 'cadeteria-mensajeria',
         icon: 'Bike',
         subcategories: [
           { name: 'Entregas en moto', slug: 'entregas-en-moto' },
           { name: 'Entregas en bicicleta', slug: 'entregas-en-bicicleta' },
-          { name: 'Mensajería exprés', slug: 'mensajeria-expres' },
+          { name: 'Mensajeria exprés', slug: 'mensajeria-expres' },
           { name: 'Trámites y gestiones', slug: 'tramites-y-gestiones' },
           { name: 'Delivery de comida', slug: 'delivery-de-comida' },
           { name: 'Delivery de compras', slug: 'delivery-de-compras' },
@@ -392,7 +392,7 @@ export const GRUPOS: Grupo[] = [
     ],
   },
   {
-    name: 'Tecnología y oficina',
+    name: 'Tecnologia y oficina',
     slug: 'tecnologia-oficina',
     icon: 'Laptop',
     categories: [
@@ -414,8 +414,8 @@ export const GRUPOS: Grupo[] = [
         icon: 'Smartphone',
         subcategories: [
           { name: 'Cambio de pantalla', slug: 'cambio-pantalla' },
-          { name: 'Cambio de batería', slug: 'cambio-bateria' },
-          { name: 'Daño por líquido', slug: 'dao-liquido' },
+          { name: 'Cambio de bateria', slug: 'cambio-bateria' },
+          { name: 'Daño por liquido', slug: 'dao-liquido' },
           { name: 'Cambio de cámara y altavoz', slug: 'cambio-camara-altavoz' },
           { name: 'Desbloqueo', slug: 'desbloqueo' },
         ],
@@ -442,25 +442,25 @@ export const GRUPOS: Grupo[] = [
         ],
       },
       {
-        name: 'Contadores y gestoría',
+        name: 'Contadores y gestoria',
         slug: 'contadores-gestoria',
         icon: 'FileSpreadsheet',
         requiresLicense: true,
-        licenseLabel: 'Matrícula en el Consejo Profesional de Ciencias Económicas',
+        licenseLabel: 'Matricula en el Consejo Profesional de Ciencias Económicas',
         subcategories: [
           { name: 'Contabilidad', slug: 'contabilidad' },
           { name: 'Ganancias y bienes personales', slug: 'ganancias-bienes' },
           { name: 'Monotributo', slug: 'monotributo' },
-          { name: 'Gestoría', slug: 'gestoria' },
+          { name: 'Gestoria', slug: 'gestoria' },
           { name: 'Liquide de servicios públicos', slug: 'liquidacion-servicios' },
         ],
       },
       {
-        name: 'Estudios jurídicos',
+        name: 'Estudios juridicos',
         slug: 'estudios-juridicos',
         icon: 'Scale',
         requiresLicense: true,
-        licenseLabel: 'Matrícula del Colegio de Abogados de la Provincia',
+        licenseLabel: 'Matricula del Colegio de Abogados de la Provincia',
         subcategories: [
           { name: 'Civil', slug: 'civil' },
           { name: 'Laboral', slug: 'laboral' },
@@ -487,14 +487,14 @@ export const GRUPOS: Grupo[] = [
     icon: 'Heart',
     categories: [
       {
-        name: 'Peluquería y barbería',
+        name: 'Peluqueria y barberia',
         slug: 'peluqueria-barberia',
         icon: 'Scissors',
         subcategories: [
           { name: 'Corte de pelo', slug: 'corte-pelo' },
           { name: 'Coloración', slug: 'coloracion' },
           { name: 'Alisado y keratin', slug: 'alisado-keratin' },
-          { name: 'Barbería', slug: 'barberia' },
+          { name: 'Barberia', slug: 'barberia' },
           { name: 'Peinados y styling', slug: 'peinados-styling' },
         ],
       },
@@ -552,7 +552,7 @@ export const GRUPOS: Grupo[] = [
           { name: 'Paseos', slug: 'paseos' },
           { name: 'Paseoscones', slug: 'paseos-grandes' },
           { name: 'R paseo nocturno', slug: 'paseo-nocturno' },
-          { name: 'Paseo de perros de compañía', slug: 'paseo-compania' },
+          { name: 'Paseo de perros de compañia', slug: 'paseo-compania' },
         ],
       },
       {
@@ -560,7 +560,7 @@ export const GRUPOS: Grupo[] = [
         slug: 'veterinarios-domicilio',
         icon: 'Stethoscope',
         requiresLicense: true,
-        licenseLabel: 'Matrícula profesional en el Colegio de Veterinarios',
+        licenseLabel: 'Matricula profesional en el Colegio de Veterinarios',
         subcategories: [
           { name: 'Consulta a domicilio', slug: 'consulta-domicilio' },
           { name: 'Vacunación', slug: 'vacunacion' },
@@ -580,11 +580,11 @@ export const GRUPOS: Grupo[] = [
         ],
       },
       {
-        name: 'Enfermería a domicilio',
+        name: 'Enfermeria a domicilio',
         slug: 'enfermeria-domicilio',
         icon: 'HeartPulse',
         requiresLicense: true,
-        licenseLabel: 'Matrícula profesional de Enfermería',
+        licenseLabel: 'Matricula profesional de Enfermeria',
         subcategories: [
           { name: 'Curaciones a domicilio', slug: 'curaciones-a-domicilio' },
           { name: 'Inyectables', slug: 'inyectables' },
@@ -601,7 +601,7 @@ export const GRUPOS: Grupo[] = [
     categories: [
       {
         name: 'Clases particulares',
-        slug: 'clas-particulares',
+        slug: 'clases-particulares',
         icon: 'BookOpen',
         subcategories: [
           { name: 'Primaria', slug: 'primaria' },
@@ -628,9 +628,9 @@ export const GRUPOS: Grupo[] = [
         subcategories: [
           { name: 'Guitarra', slug: 'guitarra' },
           { name: 'Piano', slug: 'piano' },
-          { name: 'Batería', slug: 'bateria' },
+          { name: 'Bateria', slug: 'bateria' },
           { name: 'Canto', slug: 'canto' },
-          { name: 'Violín', slug: 'violin' },
+          { name: 'Violin', slug: 'violin' },
         ],
       },
       {
@@ -646,18 +646,18 @@ export const GRUPOS: Grupo[] = [
     ],
   },
   {
-    name: 'Eventos y gastronomía',
+    name: 'Eventos y gastronomia',
     slug: 'eventos-gastronomia',
     icon: 'PartyPopper',
     categories: [
       {
-        name: 'Fotografía y video',
+        name: 'Fotografia y video',
         slug: 'fotografia-video',
         icon: 'Camera',
         subcategories: [
-          { name: 'Fotografía de eventos', slug: 'fotografia-eventos' },
+          { name: 'Fotografia de eventos', slug: 'fotografia-eventos' },
           { name: 'Video eventos', slug: 'video-eventos' },
-          { name: 'Fotografía de productos', slug: 'fotografia-productos' },
+          { name: 'Fotografia de productos', slug: 'fotografia-productos' },
           { name: 'Drones', slug: 'drones' },
         ],
       },
@@ -684,7 +684,7 @@ export const GRUPOS: Grupo[] = [
         ],
       },
       {
-        name: 'Pastelería y tortas',
+        name: 'Pasteleria y tortas',
         slug: 'pasteleria-tortas',
         icon: 'CakeSlice',
         subcategories: [
@@ -724,7 +724,7 @@ export const GRUPOS: Grupo[] = [
           { name: 'Decoración de salones', slug: 'decoracion-salones' },
           { name: 'Arreglos florales', slug: 'arreglos-florales' },
           { name: 'Mesa de dulces', slug: 'mesa-dulces' },
-          { name: 'Cartelería', slug: 'carteleria' },
+          { name: 'Carteleria', slug: 'carteleria' },
         ],
       },
       {
@@ -747,21 +747,21 @@ export const GRUPOS: Grupo[] = [
     icon: 'Mountain',
     categories: [
       {
-        name: 'Guías turísticos',
+        name: 'Guias turisticos',
         slug: 'guias-turisticos',
         icon: 'Compass',
         requiresLicense: true,
-        licenseLabel: 'Credencial de Guía de Turismo habilitada',
+        licenseLabel: 'Credencial de Guia de Turismo habilitada',
         subcategories: [
           { name: 'Quebrada de Humahuaca', slug: 'humahuaca' },
-          { name: 'Valles Calchaquíes', slug: 'calchaquies' },
+          { name: 'Valles Calchaquies', slug: 'calchaquies' },
           { name: 'Cerros y trekking', slug: 'cerros-trekking' },
           { name: 'Circuitos históricos', slug: 'circuitos-historicos' },
           { name: 'Ruta del vino', slug: 'ruta-del-vino' },
         ],
       },
       {
-        name: 'Alquileres turísticos',
+        name: 'Alquileres turisticos',
         slug: 'alquileres-turisticos',
         icon: 'Building2',
         subcategories: [
@@ -772,18 +772,18 @@ export const GRUPOS: Grupo[] = [
         ],
       },
       {
-        name: 'Transporte turístico',
+        name: 'Transporte turistico',
         slug: 'transporte-turistico',
         icon: 'Bus',
         subcategories: [
           { name: 'Excursiones', slug: 'excursiones' },
           { name: 'Traslados de aeropuerto', slug: 'traslados-aeropuerto' },
-          { name: 'Minibus turístico', slug: 'minibus-turistico' },
+          { name: 'Minibus turistico', slug: 'minibus-turistico' },
           { name: 'Traslados entre provincias', slug: 'traslados-provincias' },
         ],
       },
       {
-        name: 'Artesanías y productos regionales',
+        name: 'Artesanias y productos regionales',
         slug: 'artesanias-regionales',
         icon: 'Palette',
         subcategories: [

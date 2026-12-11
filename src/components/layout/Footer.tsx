@@ -58,7 +58,7 @@ export function Footer(): React.ReactElement {
                   href="/login"
                   className="inline-flex min-h-[36px] items-center text-sm text-noa-mist/80 transition-colors hover:text-noa-cyan"
                 >
-                  Entrar a mi panel
+                  Entrá a tu panel
                 </Link>
               </li>
               <li>
@@ -66,7 +66,7 @@ export function Footer(): React.ReactElement {
                   href="/ayuda"
                   className="inline-flex min-h-[36px] items-center text-sm text-noa-mist/80 transition-colors hover:text-noa-cyan"
                 >
-                  Ayuda
+                  Centro de ayuda
                 </Link>
               </li>
             </ul>
@@ -130,9 +130,11 @@ export function Footer(): React.ReactElement {
             <div className="mx-auto max-w-6xl space-y-3 text-xs text-noa-mist">
               <p>© {anio} {nombrePagina}. Hecho en Tucumán, Argentina.</p>
               <p>
-                {nombrePagina} es un intermediario: no prestamos servicios ni respondemos por el
-                trabajo de los profesionales. La plataforma verifica que el número de WhatsApp exista,
-                no verifica la identidad del profesional.
+                {nombrePagina} conecta clientes y profesionales.{' '}
+                <Link href="/terminos" className="underline hover:text-noa-cyan">
+                  Leé los Términos
+                </Link>
+                .
               </p>
             </div>
           </div>

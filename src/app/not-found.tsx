@@ -2,7 +2,7 @@ import { ButtonLink } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 
 export const metadata = {
-  title: 'Página no encontrada | PoliserviciosNOA',
+  title: 'Página no encontrada',
   robots: { index: false, follow: false },
 }
 

@@ -2,7 +2,7 @@ import { PaginaLegal } from '@/components/legales/PaginaLegal'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Política de pagos | PoliserviciosNOA',
+  title: 'Política de pagos',
   description:
     'Política de pagos de PoliserviciosNOA: suscripción mensual, renovación automática, aumentos con aviso previo, baja online, botón de arrepentimiento, reembolsos y facturación.',
 }

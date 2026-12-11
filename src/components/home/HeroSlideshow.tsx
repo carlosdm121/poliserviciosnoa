@@ -1,8 +1,10 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 
 import Image from 'next/image'
+
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 
 import { cn } from '@/lib/cn'
 
@@ -29,10 +31,12 @@ export function HeroSlideshow({
     setActivo((a) => (a + 1) % items.length)
   }, [items.length])
 
-  useEffect(() => {
-    const temporizador = setInterval(siguiente, 6000)
-    return () => clearInterval(temporizador)
-  }, [siguiente])
+  const anterior = useCallback(() => {
+    setActivo((a) => (a - 1 + items.length) % items.length)
+  }, [items.length])
+
+  // Sin autoplay: el usuario controla la navegación.
+  // El CSS ya respeta `prefers-reduced-motion` para `hero-zoom` y transiciones.
 
   const imagen = items[activo]!
 
@@ -91,6 +95,24 @@ export function HeroSlideshow({
             className="absolute -top-24 -right-24 z-10 h-96 w-96 rounded-full bg-noa-cyan/15 blur-3xl"
             aria-hidden="true"
           />
+
+          {/* Controles de navegación manual (sin autoplay) */}
+          <div className="absolute left-0 right-0 top-1/2 -translate-y-1/2 z-20 px-4">
+            <button
+              onClick={anterior}
+              aria-label="Slide anterior"
+              className="absolute left-2 sm:left-4 z-30 inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-noa-navy/50 text-white transition-colors hover:bg-noa-navy/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-noa-cyan/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050B1A]"
+            >
+              <ChevronLeft className="h-6 w-6" aria-hidden="true" />
+            </button>
+            <button
+              onClick={siguiente}
+              aria-label="Slide siguiente"
+              className="absolute right-2 sm:right-4 z-30 inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-noa-navy/50 text-white transition-colors hover:bg-noa-navy/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-noa-cyan/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050B1A]"
+            >
+              <ChevronRight className="h-6 w-6" aria-hidden="true" />
+            </button>
+          </div>
 
           <div className="relative z-20 mx-auto w-full max-w-6xl px-4">
             {texto}

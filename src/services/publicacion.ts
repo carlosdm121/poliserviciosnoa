@@ -200,6 +200,20 @@ export async function sincronizarPublicacion(profileId: string): Promise<Resulta
 }
 
 /**
+ * Despublica por pedido del profesional (botón "Despublicar / darme de baja").
+ *
+ * No borra datos. Vive acá y no en la action porque `isPublished` tiene un solo
+ * dueño; `sincronizarPublicacion` no sirve para esto: recalcula y volvería a
+ * publicar el perfil.
+ */
+export async function despublicarPerfil(profileId: string): Promise<void> {
+  await prisma.profile.update({
+    where: { id: profileId },
+    data: { isPublished: false },
+  })
+}
+
+/**
  * Condición que deben cumplir TODOS los perfiles en listados públicos.
  *
  * Se usa en `where` de las consultas de búsqueda y sitemap. Es el gemelo en

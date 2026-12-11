@@ -75,10 +75,12 @@ type InputProps = BaseProps &
   InputHTMLAttributes<HTMLInputElement> & {
     /** Ícono decorativo a la izquierda del texto. */
     iconoIzquierdo?: ReactNode
+    /** Ícono o botón a la derecha del texto (ej. toggle password). */
+    iconoDerecho?: ReactNode
   }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
-  { label, labelOculto, error, ayuda, iconoIzquierdo, className, id, ...props },
+  { label, labelOculto, error, ayuda, iconoIzquierdo, iconoDerecho, className, id, ...props },
   ref,
 ) {
   const idGenerado = useId()
@@ -106,9 +108,17 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           id={inputId}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${inputId}-error` : ayuda ? `${inputId}-ayuda` : undefined}
-          className={cn('campo', iconoIzquierdo && 'pl-10', error && 'campo-error', className)}
+          className={cn('campo', iconoIzquierdo && 'pl-10', iconoDerecho && 'pr-10', error && 'campo-error', className)}
           {...props}
         />
+        {iconoDerecho && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted"
+          >
+            {iconoDerecho}
+          </span>
+        )}
       </div>
     </Envoltorio>
   )

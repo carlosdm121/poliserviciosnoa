@@ -1,34 +1,63 @@
 import { MetadataRoute } from 'next'
 
-const URL_BASE = (process.env.NEXTAUTH_URL ?? 'http://localhost:3000').replace(/\/+$/, '')
+const BASE_URL = 'https://poliserviciosnoa.vercel.app'
 
 /**
- * robots.txt.
+ * Genera robots.txt dinámico.
  *
- * Bloquea las zonas privadas del sitio (/panel, /admin, /api y
- * /mis-contactos, entre otras) y apunta al sitemap. Las páginas de resultados
- * sin perfiles además se marcan con `noindex` desde su propio `generateMetadata`.
+ * Permite indexar:
+ * - Home, buscar, publica-tu-servicio, ayuda, páginas legales
+ * - Perfiles públicos (/p/... o /slug)
+ * - Provincias y combinaciones provincia/rubro/ciudad
+ *
+ * Bloquea:
+ * - /api/*, /login, /registro, /panel/*, /admin/*, /mis-contactos/*
+ * - Flujos de verificación, baja, arrepentimiento, soporte, etc.
+ * - Páginas que requieren auth o son funcionales, no de contenido
  */
-export default async function robots(): Promise<MetadataRoute.Robots> {
+export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       {
         userAgent: '*',
-        allow: '/',
+        allow: [
+          '/',
+          '/buscar',
+          '/publica-tu-servicio',
+          '/ayuda',
+          '/terminos',
+          '/privacidad',
+          '/politica-de-pagos',
+          '/tucuman/',
+          '/salta/',
+          '/santiago-del-estero/',
+          '/catamarca/',
+          '/jujuy/',
+          '/p/',
+        ],
         disallow: [
-          '/panel/',
-          '/admin/',
           '/api/',
-          '/mis-contactos',
           '/login',
           '/registro',
+          '/panel/',
+          '/admin/',
+          '/mis-contactos/',
+          '/verificar-whatsapp',
+          '/verificar-email',
+          '/reenviar-verificacion',
           '/baja',
           '/arrepentimiento',
-          '/libro-de-quejas',
           '/soporte',
+          '/libro-de-quejas',
+          '/invitacion/',
+          '/no-autorizado',
+          '/error',
+          '/dev-card-preview',
+          '/solicitar-codigo-promocional',
         ],
       },
     ],
-    sitemap: `${URL_BASE}/sitemap.xml`,
+    sitemap: `${BASE_URL}/sitemap.xml`,
+    host: BASE_URL,
   }
 }

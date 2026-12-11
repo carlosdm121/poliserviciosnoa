@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { PROVINCIAS, PROVINCIAS_LISTA } from '@/lib/constantes'
 import { validarCuit } from '@/lib/cuit'
 import { MAXIMO_DESCRIPCION, revisarDescripcion } from '@/lib/texto-perfil'
+import { capitalizarNombre } from '@/lib/nombres'
 
 /**
  * Validación del formulario de perfil.
@@ -62,6 +63,7 @@ const nombreMostrarSchema = z
   .trim()
   .min(2, 'Escribí tu nombre.')
   .max(80, 'El nombre es demasiado largo.')
+  .transform((valor) => capitalizarNombre(valor))
 
 /** Dominio de cada red social y nombre para los mensajes de error. */
 const REDES_SOCIALES = {
@@ -124,8 +126,8 @@ const empresaSchema = z
   .object({
     // El formulario manda `companyName: ''` cuando el perfil es de persona; la
     // exigencia para empresas la aplica el `superRefine` de abajo.
-    companyName: z.string().trim().max(120, 'La razón social es demasiado larga.').optional(),
-    tradeName: z.string().trim().max(120).optional(),
+    companyName: z.string().trim().max(120, 'La razón social es demasiado larga.').optional().transform((v) => (v ? capitalizarNombre(v) : v)),
+    tradeName: z.string().trim().max(120).optional().transform((v) => (v ? capitalizarNombre(v) : v)),
     cuit: cuitSchema.optional().or(z.literal('')),
     teamSize: teamSizeSchema.optional(),
     yearFounded: z.coerce

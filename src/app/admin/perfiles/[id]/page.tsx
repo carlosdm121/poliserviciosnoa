@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import {
   adminAccionPerfil,
   adminAnularVoto,
+  adminDestacarPerfilForm,
   adminEditarWhatsapp,
   adminOcultarImagen,
   adminRevisarMatricula,
@@ -155,6 +156,41 @@ export default async function PaginaPerfil({
             {perfil.moderationReason ? (
               <p className="mt-3 text-sm text-muted">Último motivo: {perfil.moderationReason}</p>
             ) : null}
+          </section>
+
+          <section className="tarjeta p-4">
+            <h2 className="font-black uppercase">Destacar perfil (Plan Destacado)</h2>
+            <p className="text-sm text-muted">
+              Suma 30 días al plan Destacado (o desde hoy si no lo es). El perfil aparecerá en el
+              carrusel de portada y primero en búsquedas.
+            </p>
+            <form action={adminDestacarPerfilForm} className="mt-3 space-y-2">
+              <input type="hidden" name="profileId" value={perfil.id} />
+              <input type="hidden" name="ruta" value={ruta} />
+              <div className="flex flex-wrap gap-2">
+                <input
+                  name="dias"
+                  type="number"
+                  min="1"
+                  max="365"
+                  defaultValue="30"
+                  className="campo w-24"
+                  aria-label="Días a sumar"
+                />
+                <span className="self-center text-sm text-muted">días</span>
+              </div>
+              <button className="btn-secundario px-3 py-1 text-sm" type="submit">
+                Destacar +30 días
+              </button>
+            </form>
+            {perfil.destacadoHasta ? (
+              <p className="mt-3 text-sm text-muted">
+                Destacado hasta: {new Date(perfil.destacadoHasta).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' })}
+                {new Date(perfil.destacadoHasta) > new Date() ? ' (vigente)' : ' (vencido)'}
+              </p>
+            ) : (
+              <p className="mt-3 text-sm text-muted">No está destacado actualmente.</p>
+            )}
           </section>
 
           <section className="tarjeta p-4">

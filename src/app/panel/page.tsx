@@ -9,6 +9,7 @@ import { PanelNavbar } from '@/components/panel/PanelNavbar'
 import { PanelPasos } from '@/components/panel/PanelPasos'
 import { CompartirPerfil } from '@/components/panel/CompartirPerfil'
 import { DashboardMetricas } from '@/components/panel/DashboardMetricas'
+import { BotonDespublicar } from '@/components/panel/BotonDespublicar'
 
 export const metadata: Metadata = {
   title: 'Mi panel',
@@ -83,6 +84,7 @@ export default async function PanelPage(): Promise<React.ReactElement> {
                   Tu URL pública: <span className="font-mono">/p/{estado.perfil.slug}</span>
                 </p>
               )}
+              <BotonDespublicar />
             </div>
           )}
 
@@ -98,6 +100,7 @@ export default async function PanelPage(): Promise<React.ReactElement> {
                 maximoEvolucion={metricas.maximoEvolucion}
                 suscripcion={metricas.suscripcion}
                 precioVigente={metricas.precioVigente}
+                destacadoHasta={metricas.destacadoHasta}
               />
             </section>
           )}

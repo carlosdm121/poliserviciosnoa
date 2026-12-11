@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import { explicarTelefonoInvalido, normalizarWhatsapp } from '@/lib/phone'
+import { capitalizarNombre } from '@/lib/nombres'
 
 /**
  * Schemas de contacto.
@@ -53,6 +54,7 @@ export const nombreSchema = z
   .trim()
   .min(2, 'Escribí tu nombre')
   .max(80, 'El nombre es demasiado largo')
+  .transform((valor) => capitalizarNombre(valor))
 
 export const passwordSchema = z
   .string()

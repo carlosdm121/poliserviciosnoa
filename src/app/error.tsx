@@ -3,11 +3,6 @@
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 
-export const metadata = {
-  title: 'Error | PoliserviciosNOA',
-  robots: { index: false, follow: false },
-}
-
 /**
  * 500 con la marca del sitio. No muestra stack traces ni detalles internos:
  * solo un mensaje honesto y una salida al buscador.

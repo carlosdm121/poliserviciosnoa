@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next'
+import Script from 'next/script'
 import { Inter, Manrope } from 'next/font/google'
 
 import { ProveedorSesion } from '@/components/auth/ProveedorSesion'
@@ -7,6 +8,7 @@ import { Header } from '@/components/layout/Header'
 import { ServiceWorkerRegister } from '@/components/legales/ServiceWorkerRegister'
 import { cn } from '@/lib/cn'
 import { NOMBRE_PAGINA } from '@/lib/constantes'
+import { anunciosHabilitados } from '@/lib/anuncios'
 
 import './globals.css'
 
@@ -41,7 +43,7 @@ const manrope = Manrope({
  * no la renderizan.
  */
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXTAUTH_URL ?? 'http://localhost:3000'),
+  metadataBase: new URL('https://poliserviciosnoa.vercel.app'),
   title: {
     default: `${NOMBRE_PAGINA} — Encontrá un profesional en el NOA`,
     template: `%s | ${NOMBRE_PAGINA}`,
@@ -61,9 +63,18 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'es_AR',
     siteName: NOMBRE_PAGINA,
+    images: [
+      {
+        url: '/opengraph-image',
+        width: 1200,
+        height: 630,
+        alt: `${NOMBRE_PAGINA} — Profesionales en el NOA argentino`,
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
+    images: ['/opengraph-image'],
   },
   robots: {
     index: true,
@@ -98,6 +109,14 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black" />
         <meta name="apple-mobile-web-app-title" content="PoliserviciosNOA" />
+        {anunciosHabilitados() && (
+          <Script
+            id="adsense"
+            strategy="afterInteractive"
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${process.env.NEXT_PUBLIC_ADSENSE_CLIENT}`}
+            crossOrigin="anonymous"
+          />
+        )}
       </head>
       <body className={cn('flex min-h-screen flex-col bg-surface')}>
         <ServiceWorkerRegister />
