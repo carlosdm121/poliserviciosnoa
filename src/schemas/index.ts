@@ -31,6 +31,17 @@ export const registroProfesionalSchema = perfilBaseSchema
 export type RegistroProfesionalInput = z.infer<typeof registroProfesionalSchema>
 
 /**
+ * Datos tal como los manda el formulario, antes de parsear.
+ *
+ * Los campos con default todavía son opcionales y `aceptaTerminos` es el
+ * booleano del checkbox: el literal `true` lo impone el schema al validar.
+ */
+export type RegistroProfesionalBorrador = Omit<
+  z.input<typeof registroProfesionalSchema>,
+  'aceptaTerminos'
+> & { aceptaTerminos: boolean }
+
+/**
  * Registro de cliente.
  *
  * No lleva contraseña: el cliente entra con Google o con un enlace mágico.

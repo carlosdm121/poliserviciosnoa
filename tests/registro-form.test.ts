@@ -14,6 +14,10 @@ vi.mock('next-auth/react', () => ({ signIn: vi.fn() }))
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }))
 
+vi.mock('next/image', () => ({
+  default: ({ src, alt }: { src: string; alt: string }) => createElement('img', { src, alt }),
+}))
+
 vi.mock('@/app/actions/registro', () => ({ registrarProfesional: vi.fn() }))
 
 vi.mock('@/app/actions/perfil', () => ({ guardarDatosPerfil: vi.fn() }))
@@ -140,5 +144,53 @@ describe('FormularioPerfil con modo edicion', () => {
 
     expect(html).toContain('Guardar perfil')
     expect(html).toContain('Quién sos')
+  })
+})
+
+function renderAdmin(): string {
+  const mockCiudades: CiudadCatalogo[] = [
+    { id: 'c1', nombre: 'San Miguel de Tucumán', provincia: 'TUCUMAN' },
+  ]
+
+  return renderToStaticMarkup(
+    createElement(FormularioPerfil, {
+      modo: 'admin',
+      grupos,
+      ciudades: mockCiudades,
+      versionTerminos: '2026-11-18',
+      crearEspacioAdmin: vi.fn(),
+    }),
+  )
+}
+
+describe('FormularioPerfil con modo admin', () => {
+  it('reutiliza el alta con el botón y los términos del admin', () => {
+    const html = renderAdmin()
+
+    expect(html).toContain('Tu cuenta')
+    expect(html).toContain('Crear espacio')
+    expect(html).not.toContain('Crear mi cuenta')
+    expect(html).toContain(
+      'El profesional aceptó los términos y condiciones (versión 2026-11-18)',
+    )
+    expect(html).toContain('Queda registrada esta aceptación')
+  })
+
+  it('avisa que el email y el WhatsApp no se verifican por enlace', () => {
+    const html = renderAdmin()
+
+    expect(html).toContain('Queda verificado: no se manda ningún enlace.')
+    expect(html).toContain('Queda verificado por vos: no se manda ningún enlace.')
+    expect(html).toContain('Mínimo 10 caracteres')
+    expect(html).not.toContain('Te mandamos un enlace acá')
+  })
+
+  it('oculta los campos fiscales extendidos, igual que el alta pública', () => {
+    const html = renderAdmin()
+
+    expect(html).not.toContain('Razón social')
+    expect(html).not.toContain('Año de fundación')
+    expect(html).not.toContain('Sitio web')
+    expect(html).not.toContain('Paso 1')
   })
 })

@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation'
 import { authOptions } from '@/lib/auth'
 import { env } from '@/lib/env'
 import { obtenerEstadoPanel, obtenerMetricasPanel } from '@/services/panel'
-import { PanelNavbar } from '@/components/panel/PanelNavbar'
+import { PanelLayout } from '@/components/panel/PanelLayout'
 import { PanelPasos } from '@/components/panel/PanelPasos'
 import { CompartirPerfil } from '@/components/panel/CompartirPerfil'
 import { DashboardMetricas } from '@/components/panel/DashboardMetricas'
@@ -51,61 +51,48 @@ export default async function PanelPage(): Promise<React.ReactElement> {
     : null
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
-      <header className='bg-noa-navy text-noa-ink py-4'>
-        <div className='mx-auto max-w-6xl px-4'>
-          <p className="text-sm font-black uppercase tracking-widest text-noa-mist">Mi panel</p>
-          <h1 className="mt-1 text-title font-black uppercase text-ink">
-            Hola{estado.perfil ? `, ${estado.perfil.nombre}` : ''}
-          </h1>
-          {urlPerfil && <CompartirPerfil url={urlPerfil} />}
-        </div>
-      </header>
+    <PanelLayout
+      titulo={`Hola${estado.perfil ? `, ${estado.perfil.nombre}` : ''}`}
+      descripcion="Así te están encontrando los clientes y qué te falta para publicar."
+    >
+      <div className="space-y-6">
+        {urlPerfil && (
+          <section className="tarjeta p-4 sm:p-6">
+            <p className="text-sm font-bold text-ink">Tu perfil público</p>
+            <CompartirPerfil url={urlPerfil} />
+          </section>
+        )}
 
-      <div className="grid gap-8 lg:grid-cols-[240px_1fr]">
-        <PanelNavbar />
+        {!estado.existePerfil && (
+          <p className="error">Tu cuenta no tiene un perfil asociado. Escribinos y lo revisamos.</p>
+        )}
 
-        <div className="min-w-0">
-          {!estado.existePerfil && (
-            <p className="error">
-              Tu cuenta no tiene un perfil asociado. Escribinos y lo revisamos.
-            </p>
-          )}
+        {estado.existePerfil && estado.pasos.length > 0 && <PanelPasos pasos={estado.pasos} />}
 
-          {estado.existePerfil && estado.pasos.length > 0 && (
-            <PanelPasos pasos={estado.pasos} />
-          )}
+        {estado.existePerfil && estado.pasos.length === 0 && estado.perfil && (
+          <div className="exito space-y-2">
+            <p className="font-bold">Tu perfil está publicado y visible en las búsquedas.</p>
+            <BotonDespublicar />
+          </div>
+        )}
 
-          {estado.existePerfil && estado.pasos.length === 0 && estado.perfil && (
-            <div className="exito">
-              <p className="font-bold">Tu perfil está publicado y visible en las búsquedas.</p>
-              {estado.perfil.slug && (
-                <p className="mt-2">
-                  Tu URL pública: <span className="font-mono">/p/{estado.perfil.slug}</span>
-                </p>
-              )}
-              <BotonDespublicar />
-            </div>
-          )}
-
-          {estado.existePerfil && estado.perfil && metricas && (
-            <section className="mt-8">
-              <h2 className="text-lg font-black uppercase mb-4">Tu resumen</h2>
-              <DashboardMetricas
-                corazones={metricas.corazones}
-                clicsWhatsapp30d={metricas.clicsWhatsapp30d}
-                visitas30d={metricas.visitas30d}
-                visitasTotal={metricas.visitasTotal}
-                evolucion={metricas.evolucion}
-                maximoEvolucion={metricas.maximoEvolucion}
-                suscripcion={metricas.suscripcion}
-                precioVigente={metricas.precioVigente}
-                destacadoHasta={metricas.destacadoHasta}
-              />
-            </section>
-          )}
-        </div>
+        {estado.existePerfil && estado.perfil && metricas && (
+          <section>
+            <h2 className="mb-4 text-xl font-extrabold text-ink">Tu resumen</h2>
+            <DashboardMetricas
+              corazones={metricas.corazones}
+              clicsWhatsapp30d={metricas.clicsWhatsapp30d}
+              visitas30d={metricas.visitas30d}
+              visitasTotal={metricas.visitasTotal}
+              evolucion={metricas.evolucion}
+              maximoEvolucion={metricas.maximoEvolucion}
+              suscripcion={metricas.suscripcion}
+              precioVigente={metricas.precioVigente}
+              destacadoHasta={metricas.destacadoHasta}
+            />
+          </section>
+        )}
       </div>
-    </div>
+    </PanelLayout>
   )
 }

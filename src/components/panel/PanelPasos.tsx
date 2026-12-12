@@ -26,54 +26,57 @@ export function PanelPasos({ pasos }: { pasos: Paso[] }): React.ReactElement {
   const hechos = Math.max(0, total - pasos.length)
 
   return (
-    <section aria-labelledby="titulo-pasos" className="tarjeta p-6">
-      <h2 id="titulo-pasos" className="text-xl font-black uppercase">
+    <section aria-labelledby="titulo-pasos" className="tarjeta p-5 sm:p-6">
+      <h2 id="titulo-pasos" className="text-xl font-extrabold text-ink">
         Para publicar tu perfil
       </h2>
 
-      <p className="mt-2 text-muted">
+      <p className="mt-1 text-sm text-muted">
         {hechos} de {total} listos. {pasos.length === 1 ? 'Te falta 1.' : `Te faltan ${pasos.length}.`}
       </p>
 
       {/* Barra de avance. La longitud refleja los requisitos reales, no una
-          animación motivated: si el perfil tiene 5 requisitos y le faltan 2,
-          la barra tiene que mostrar exactamente eso. */}
+          animación: si el perfil tiene 5 requisitos y le faltan 2, la barra
+          tiene que mostrar exactamente eso. */}
       <div
         role="progressbar"
         aria-valuenow={hechos}
         aria-valuemin={0}
         aria-valuemax={total}
         aria-label="Progreso para publicar el perfil"
-        className="mt-4 h-4 border-[3px] border-ink"
+        className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-line-card"
       >
-        <div className="h-full bg-ink" style={{ width: `${(hechos / total) * 100}%` }} />
+        <div
+          className="h-full rounded-full bg-noa-blue transition-[width] duration-300"
+          style={{ width: `${(hechos / total) * 100}%` }}
+        />
       </div>
 
-      <ol className="mt-6 space-y-3">
+      <ol className="mt-5 space-y-3">
         {pasos.map((paso, indice) => (
-          <li key={paso.motivo} className="border-l-[3px] border-ink pl-4">
+          <li key={paso.motivo} className="rounded-2xl border border-line-card p-4">
             <div className="flex items-start gap-3">
-              {/* Número en un cuadro: el listado se lee de un vistazo sin
+              {/* Número en un círculo: el listado se lee de un vistazo sin
                   tener que interpretar viñetas. */}
               <span
                 aria-hidden="true"
-                className="flex h-8 w-8 shrink-0 items-center justify-center border-[3px] border-ink font-black"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-noa-blue/10 text-sm font-bold text-noa-blue"
               >
                 {indice + 1}
               </span>
 
               <div className="min-w-0 flex-1">
-                <p className="leading-snug">{paso.texto}</p>
+                <p className="leading-snug text-ink">{paso.texto}</p>
 
                 {paso.resoluble ? (
                   <Link
                     href={paso.href}
-                    className="mt-2 inline-flex min-h-[44px] items-center font-bold underline"
+                    className="mt-1 inline-flex min-h-[44px] items-center text-sm font-semibold text-noa-blue underline underline-offset-2"
                   >
                     Resolver →
                   </Link>
                 ) : (
-                  <p className="mt-2 text-sm font-bold text-muted">
+                  <p className="mt-1 text-sm text-muted">
                     Lo revisamos nosotros. No tenés que hacer nada.
                   </p>
                 )}

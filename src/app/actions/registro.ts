@@ -13,7 +13,7 @@ import { logger } from '@/lib/logger'
 import { hashearPassword } from '@/lib/password'
 import { estaBloqueado } from '@/services/bloqueo'
 import { esEmailDesechable, registrarAltaDesdeIp, registrarRiesgo } from '@/services/riesgo'
-import { registroProfesionalSchema, type RegistroProfesionalInput } from '@/schemas'
+import { registroProfesionalSchema, type RegistroProfesionalBorrador } from '@/schemas'
 import { ErrorValidacionPerfil, guardarPerfilEnTx } from '@/services/perfil'
 import { err, ERROR_CODES, ok, type Resultado } from '@/types/resultado'
 
@@ -36,7 +36,7 @@ const ALTAS_POR_IP_Y_HORA = 5
  * los datos. Ver `services/publicacion.ts`.
  */
 export async function registrarProfesional(
-  data: RegistroProfesionalInput,
+  data: RegistroProfesionalBorrador,
 ): Promise<Resultado<{ email: string }>> {
   // La IP se lee acá y no viene del formulario: si la mandara el cliente,
   // cualquiera la falsea y la señal de altas múltiples no sirve para nada.

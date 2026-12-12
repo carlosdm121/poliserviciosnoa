@@ -3,7 +3,7 @@ import { getServerSession } from 'next-auth'
 
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-import { PanelNavbar } from '@/components/panel/PanelNavbar'
+import { PanelLayout } from '@/components/panel/PanelLayout'
 import { Galeria } from '@/components/galeria/Galeria'
 import { listarImagenes } from '@/services/galeria'
 
@@ -54,20 +54,11 @@ export default async function PaginaGaleria(): Promise<React.ReactElement> {
   const imagenes = await listarImagenes(perfil.id)
 
   return (
-    <div className='mx-auto max-w-6xl px-4 py-8'>
-      <header className='bg-noa-navy text-noa-ink py-4 border-b-0'>
-        <div className='mx-auto max-w-6xl px-4'>
-          <h1 className='text-2xl font-extrabold text-white'>Mis fotos</h1>
-        </div>
-      </header>
-
-      <div className='grid gap-8 lg:grid-cols-[240px_1fr]'>
-        <PanelNavbar />
-
-        <div className='min-w-0'>
-          <Galeria imagenesIniciales={imagenes} />
-        </div>
-      </div>
-    </div>
+    <PanelLayout
+      titulo="Mis fotos"
+      descripcion="Subí fotos de trabajos que hayas hecho vos. La primera es la que se ve en las búsquedas."
+    >
+      <Galeria imagenesIniciales={imagenes} />
+    </PanelLayout>
   )
 }

@@ -7,7 +7,7 @@ import { authOptions } from '@/lib/auth'
 import { formatArs } from '@/lib/dinero'
 import { prisma } from '@/lib/prisma'
 import { CancelarSuscripcion } from '@/components/panel/CancelarSuscripcion'
-import { PanelNavbar } from '@/components/panel/PanelNavbar'
+import { PanelLayout } from '@/components/panel/PanelLayout'
 import { listarPagos, obtenerSuscripcion } from '@/services/suscripcion'
 
 export const metadata: Metadata = {
@@ -62,39 +62,31 @@ export default async function PaginaSuscripcion(): Promise<React.ReactElement> {
   const puedeCancelar = activa && !suscripcion?.cancelAtPeriodEnd
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
-      <header className="border-b-[3px] border-noa-blue pb-6">
-        <h1 className="text-title font-black uppercase">Mi plan</h1>
-        <p className="mt-2 max-w-prose text-lg leading-relaxed">
-          Publicar tu servicio es gratis. No hay suscripción, no hay comisiones y
-          no tenés que pagar nada para aparecer en las búsquedas.
-        </p>
-      </header>
+    <PanelLayout
+      titulo="Mi plan"
+      descripcion="Publicar tu servicio es gratis. No hay suscripción, no hay comisiones y no tenés que pagar nada para aparecer en las búsquedas."
+    >
+      <div className="space-y-6">
+        {!suscripcion && (
+          <div className="tarjeta p-6">
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted">Tu plan</p>
+            <p className="mt-1 text-2xl font-extrabold text-ink">Gratis</p>
+            <p className="mt-2 max-w-prose text-muted">
+              No hay nada que pagar ni renovar. Si querés cambiar tus datos o
+              tus fotos, podés hacerlo desde el panel cuando quieras.
+            </p>
+            <Link
+              href="/panel"
+              className="mt-4 inline-flex min-h-[44px] items-center font-semibold text-noa-blue underline underline-offset-2"
+            >
+              Volver al panel →
+            </Link>
+          </div>
+        )}
 
-      <div className="grid gap-8 lg:grid-cols-[240px_1fr]">
-        <PanelNavbar mostradorDatosFiscales={false} />
-
-        <div className="min-w-0 space-y-6">
-          {!suscripcion && (
-            <div className="tarjeta p-6">
-              <p className="text-sm font-bold uppercase text-muted">Tu plan</p>
-              <p className="mt-1 text-title font-black uppercase">Gratis</p>
-              <p className="mt-2 max-w-prose text-muted">
-                No hay nada que pagar ni renovar. Si querés cambiar tus datos o
-                tus fotos, podés hacerlo desde el panel cuando quieras.
-              </p>
-              <Link
-                href="/panel"
-                className="mt-4 inline-flex min-h-[48px] items-center font-bold underline"
-              >
-                Volver al panel →
-              </Link>
-            </div>
-          )}
-
-          {suscripcion && (
-            <div className="tarjeta p-6">
-              <h2 className="text-xl font-black uppercase">Tu suscripción anterior</h2>
+        {suscripcion && (
+          <div className="tarjeta p-6">
+            <h2 className="text-xl font-extrabold text-ink">Tu suscripción anterior</h2>
 
               <dl className="mt-4 space-y-2">
                 <div className="flex flex-wrap justify-between gap-4">
@@ -142,9 +134,9 @@ export default async function PaginaSuscripcion(): Promise<React.ReactElement> {
 
           {pagos.length > 0 && (
             <div className="tarjeta p-6">
-              <h2 className="text-xl font-black uppercase">Tus pagos</h2>
+              <h2 className="text-xl font-extrabold text-ink">Tus pagos</h2>
 
-              <ul className="mt-4 divide-y-[3px] divide-ink">
+              <ul className="mt-4 divide-y divide-line-card">
                 {pagos.map((pago) => (
                   <li
                     key={pago.id}
@@ -164,8 +156,7 @@ export default async function PaginaSuscripcion(): Promise<React.ReactElement> {
               </ul>
             </div>
           )}
-        </div>
       </div>
-    </div>
+    </PanelLayout>
   )
 }

@@ -1,12 +1,12 @@
-import type { Province } from '@prisma/client'
 import type { Metadata } from 'next'
 
+import { adminCrearEspacioCompleto } from '@/app/actions/admin/crear-perfil'
 import { FormularioAcreditarPago } from '@/components/admin/FormularioAcreditarPago'
-import { FormularioCrearEspacio } from '@/components/admin/FormularioCrearEspacio'
+import { FormularioPerfil } from '@/components/perfil/FormularioPerfil'
 import { exigirAccesoPagina } from '@/lib/admin-auth'
-import { PROVINCIAS } from '@/lib/constantes'
 import { formatArs } from '@/lib/dinero'
 import { prisma } from '@/lib/prisma'
+import { VERSION_TERMINOS } from '@/lib/suscripcion'
 import { obtenerCatalogoPerfil } from '@/services/catalogo'
 
 export const metadata: Metadata = {
@@ -52,16 +52,6 @@ export default async function PaginaCrearEspacio(): Promise<React.ReactElement> 
     },
   })
 
-  const ciudades = catalogo.ciudades.map((ciudad) => ({
-    id: ciudad.id,
-    nombre: ciudad.nombre,
-    provincia: PROVINCIAS[ciudad.provincia as Province]?.nombre ?? ciudad.provincia,
-  }))
-
-  const rubros = catalogo.grupos.flatMap((grupo) =>
-    grupo.rubros.map((rubro) => ({ id: rubro.id, nombre: rubro.nombre })),
-  )
-
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
       <header className="border-b-[3px] border-ink pb-6">
@@ -72,7 +62,13 @@ export default async function PaginaCrearEspacio(): Promise<React.ReactElement> 
         </p>
       </header>
 
-      <FormularioCrearEspacio ciudades={ciudades} rubros={rubros} />
+      <FormularioPerfil
+        modo="admin"
+        grupos={catalogo.grupos}
+        ciudades={catalogo.ciudades}
+        versionTerminos={VERSION_TERMINOS}
+        crearEspacioAdmin={adminCrearEspacioCompleto}
+      />
 
       <section className="mt-10 border-t-[3px] border-ink pt-6">
         <h2 className="text-xl font-black uppercase tracking-tight">Espacios recientes</h2>

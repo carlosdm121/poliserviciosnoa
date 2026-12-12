@@ -6,7 +6,7 @@ import { authOptions } from '@/lib/auth'
 import { WHATSAPP_PUBLICO, enlaceComprobantePago } from '@/lib/constantes'
 import { formatArs } from '@/lib/dinero'
 import { prisma } from '@/lib/prisma'
-import { PanelNavbar } from '@/components/panel/PanelNavbar'
+import { PanelLayout } from '@/components/panel/PanelLayout'
 import { obtenerSuscripcion } from '@/services/suscripcion'
 
 export const metadata: Metadata = {
@@ -43,15 +43,8 @@ export default async function PaginaResultado(): Promise<React.ReactElement> {
   const activa = suscripcion?.status === SubscriptionStatus.ACTIVE
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
-      <header className="border-b-[3px] border-noa-blue pb-6">
-        <h1 className="text-title font-extrabold text-ink">Casi listo</h1>
-      </header>
-
-      <div className="grid gap-8 lg:grid-cols-[240px_1fr]">
-        <PanelNavbar />
-
-        <div className="min-w-0 space-y-6">
+    <PanelLayout titulo="Casi listo" descripcion="Estamos confirmando el pago con Mercado Pago.">
+      <div className="space-y-6">
           <div className="tarjeta p-6">
             {activa ? (
               <>
@@ -113,8 +106,7 @@ export default async function PaginaResultado(): Promise<React.ReactElement> {
               Enviar comprobante por WhatsApp
             </a>
           </div>
-        </div>
       </div>
-    </div>
+    </PanelLayout>
   )
 }

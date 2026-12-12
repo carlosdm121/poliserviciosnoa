@@ -6,6 +6,7 @@ import { headers } from 'next/headers'
 import { authOptions } from '@/lib/auth'
 import { logger } from '@/lib/logger'
 import { prisma } from '@/lib/prisma'
+import { numeroPlataforma } from '@/lib/whatsapp'
 import { whatsappSchema } from '@/schemas/contacto'
 import { err, ERROR_CODES, ok, type Resultado } from '@/types/resultado'
 import { solicitarCodigo } from '@/services/verificacion-whatsapp'
@@ -23,6 +24,11 @@ export type RespuestaEnlaceWhatsApp = {
   expiraEnIso: string
   /** Si además salió por WhatsApp (plantilla de Meta configurada). */
   enlaceEnviado: boolean
+  /**
+   * Chat con la plataforma y el pedido ya escrito, para cuando la plantilla
+   * no salió. El webhook contesta con el enlace al número que lo pidió.
+   */
+  whatsappUrl: string | null
 }
 
 /**
@@ -66,12 +72,17 @@ export async function pedirEnlaceWhatsApp(
     return err(resultado.error, resultado.code)
   }
 
+  const plataforma = numeroPlataforma()
+
   return ok({
     // Relativa a propósito: se toca desde esta misma pantalla, en el mismo
     // origen, y así funciona igual en local y en producción.
     enlace: `/verificar-whatsapp?token=${encodeURIComponent(resultado.data.token)}`,
     expiraEnIso: resultado.data.expiraEnIso,
     enlaceEnviado: resultado.data.enlaceEnviado,
+    whatsappUrl: plataforma
+      ? `https://wa.me/${plataforma}?text=${encodeURIComponent(`VERIFICAR ${resultado.data.token}`)}`
+      : null,
   })
 }
 

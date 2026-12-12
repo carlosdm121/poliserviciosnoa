@@ -1,6 +1,5 @@
 'use client'
 
-import { formatArs } from '@/lib/dinero'
 import { cn } from '@/lib/cn'
 
 type DiaEvolucion = {
@@ -35,63 +34,56 @@ export function GraficoSemanal({
     return nombre ?? 'dom'
   }
 
+  // Mínimo visible del 4%: una barra de altura cero parece un error de carga.
   const alturaBarra = (valor: number): string => {
     if (maximo === 0) return '0%'
     return `${Math.max((valor / maximo) * 100, 4)}%`
   }
 
   return (
-    <section className="tarjeta p-6">
-      <h2 className="text-lg font-black uppercase mb-4">Evolución semanal</h2>
-      <p className="text-sm text-muted mb-6">
-        Visitas y clics a WhatsApp de los últimos 7 días.
-      </p>
+    <section className="tarjeta p-5 sm:p-6">
+      <h2 className="text-xl font-extrabold text-ink">Evolución semanal</h2>
+      <p className="mt-1 text-sm text-muted">Visitas y clics a WhatsApp de los últimos 7 días.</p>
 
-      <div
-        role="img"
-        aria-label="Evolución semanal de visitas y clics"
-        className="flex items-end gap-2 h-40"
-      >
-        {evolucion.map((dia) => {
-          const total = dia.visitas + dia.clics
-          const altura = alturaBarra(total)
+      <div role="img" aria-label="Evolución semanal de visitas y clics" className="mt-5">
+        <div className="flex h-40 items-end gap-2 sm:gap-3">
+          {evolucion.map((dia) => {
+            const total = dia.visitas + dia.clics
 
-          return (
-            <div
-              key={dia.fecha}
-              className={cn(
-                'flex flex-col items-center gap-1 w-full',
-                total === 0 ? 'opacity-40' : '',
-              )}
-            >
-              <div
-                className={cn(
-                  'w-full border-t-[3px] border-ink bg-ink transition-all duration-300',
-                  total > 0 ? 'hover:bg-ink hover:opacity-80' : '',
-                )}
-                style={{ height: altura }}
-                title={`${dia.visitas} visitas · ${dia.clics} clics`}
-              />
-              <span className="text-[10px] font-bold uppercase leading-none">
+            return (
+              <div key={dia.fecha} className="flex h-full w-full flex-col justify-end">
+                <div
+                  className={cn(
+                    'w-full rounded-t-lg bg-noa-blue transition-all duration-300',
+                    total === 0 && 'opacity-30',
+                  )}
+                  style={{ height: alturaBarra(total) }}
+                  title={`${dia.visitas} visitas · ${dia.clics} clics`}
+                />
+              </div>
+            )
+          })}
+        </div>
+
+        <div className="mt-2 flex gap-2 sm:gap-3">
+          {evolucion.map((dia) => (
+            <div key={dia.fecha} className="w-full text-center">
+              <span className="block text-[10px] font-semibold uppercase text-muted">
                 {diaSemana(dia.fecha)}
               </span>
-              <span className="text-[10px] text-muted leading-none">
-                {total}
-              </span>
+              <span className="block text-[10px] text-muted">{dia.visitas + dia.clics}</span>
             </div>
-          )
-        })}
+          ))}
+        </div>
       </div>
 
-      <div className="mt-4 flex justify-between text-xs text-muted">
+      <div className="mt-3 flex justify-between text-xs text-muted">
         <span>Más viejo</span>
         <span>Más nuevo</span>
       </div>
 
       {maximo === 0 && (
-        <p className="mt-4 text-sm text-muted text-center">
-          Sin actividad registrada todavía.
-        </p>
+        <p className="mt-4 text-center text-sm text-muted">Sin actividad registrada todavía.</p>
       )}
     </section>
   )

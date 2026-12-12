@@ -8,7 +8,7 @@ import { authOptions } from '@/lib/auth'
 import { PoliticaRetencion, politicasRetencion } from '@/lib/retention'
 import { privacidadSolicitarSupresion } from '@/app/actions/privacidad'
 import { prisma } from '@/lib/prisma'
-import { PanelNavbar } from '@/components/panel/PanelNavbar'
+import { PanelLayout } from '@/components/panel/PanelLayout'
 
 export const metadata: Metadata = {
   title: 'Tus datos',
@@ -41,19 +41,12 @@ export default async function PaginaDatos({
   })
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
-      <header className='bg-noa-navy text-noa-ink py-4'>
-        <div className='mx-auto max-w-5xl px-4'>
-          <h1 className='text-2xl font-extrabold text-ink'>Tus datos</h1>
-          <p className='mt-2 max-w-prose text-lg leading-relaxed'>Acá podés descargar una copia de tus datos personales y pedir la supresión de tu cuenta, como establece la Ley 25.326 de protección de datos personales.</p>
-        </div>
-      </header>
-
-      <div className="grid gap-8 lg:grid-cols-[240px_1fr]">
-        <PanelNavbar />
-
-        <div className="min-w-0">
-          <section className="tarjeta p-5">
+    <PanelLayout
+      titulo="Tus datos"
+      descripcion="Acá podés descargar una copia de tus datos personales y pedir la supresión de tu cuenta, como establece la Ley 25.326 de protección de datos personales."
+    >
+      <div className="max-w-3xl">
+        <section className="tarjeta p-5">
             <h2 className="text-xl font-extrabold text-ink mb-4">Descargar mis datos</h2>
             <p className="mb-4 text-muted">
               Te generamos un JSON con tu perfil, fotos (URLs), número de
@@ -107,8 +100,7 @@ export default async function PaginaDatos({
               ))}
             </ul>
           </section>
-        </div>
       </div>
-    </div>
+    </PanelLayout>
   )
 }

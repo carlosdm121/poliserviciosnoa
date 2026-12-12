@@ -4,11 +4,10 @@ import { redirect } from 'next/navigation'
 
 import { ButtonLink } from '@/components/ui/Button'
 import { FormularioBaja } from '@/components/baja/FormularioBaja'
-import { PanelNavbar } from '@/components/panel/PanelNavbar'
+import { PanelLayout } from '@/components/panel/PanelLayout'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { estadoDeBaja } from '@/services/cancelaciones'
-import { Card } from '@/components/ui/Card'
 
 export const metadata: Metadata = {
   title: 'Dar de baja',
@@ -53,18 +52,11 @@ export default async function PaginaBaja(): Promise<React.ReactElement> {
   const estado = await estadoDeBaja(perfil.id)
 
   return (
-    <div className="mx-auto max-w-[760px] px-4 py-8">
-      <nav className="bg-[linear-gradient(180deg,#050B1A,#0A1F4D)] py-3 mb-8">
-        <div className="mx-auto max-w-6xl px-4">
-          <h1 className="text-2xl font-extrabold text-white">Dar de baja</h1>
-        </div>
-      </nav>
-
-      <Card className="p-6 sm:p-8">
-        <div className="mt-8 grid gap-8 lg:grid-cols-[240px_1fr]">
-          <PanelNavbar />
-
-          <div className="min-w-0 space-y-6">
+    <PanelLayout
+      titulo="Dar de baja"
+      descripcion="La baja de la suscripción no despublica tu perfil: sigue visible y gratis."
+    >
+      <div className="mx-auto max-w-[760px] space-y-6">
             {!estado.ok && (
               <div className="tarjeta p-6">
                 <p className="error" role="alert">
@@ -130,9 +122,7 @@ export default async function PaginaBaja(): Promise<React.ReactElement> {
                 Ver si me corresponde
               </ButtonLink>
             </div>
-          </div>
-        </div>
-      </Card>
-    </div>
+      </div>
+    </PanelLayout>
   )
 }

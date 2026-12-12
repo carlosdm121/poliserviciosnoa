@@ -1,6 +1,6 @@
 'use server'
 
-import { z } from 'zod'
+import { Prisma } from '@prisma/client'
 
 import { exigirSuperAdmin } from '@/lib/admin-auth'
 import { generarSlugPerfil } from '@/lib/constantes'
@@ -9,64 +9,42 @@ import { hashValor } from '@/lib/hash'
 import { logger } from '@/lib/logger'
 import { hashearPassword } from '@/lib/password'
 import { prisma } from '@/lib/prisma'
-import { emailSchema, nombreSchema, passwordSchema, whatsappSchema } from '@/schemas/contacto'
+import { registroProfesionalSchema, type RegistroProfesionalBorrador } from '@/schemas'
+import { estaBloqueado } from '@/services/bloqueo'
+import { ErrorValidacionPerfil, guardarPerfilEnTx } from '@/services/perfil'
+import { sincronizarPublicacion } from '@/services/publicacion'
 import { err, ERROR_CODES, ok, type Resultado } from '@/types/resultado'
 
-/** Datos que el admin necesita para crear un espacio (perfil) para un profesional. */
-export type DatosCrearEspacio = {
-  nombre: string
-  email: string
-  /** WhatsApp en cualquier formato: se normaliza a E.164. */
-  whatsapp: string
-  /** Contraseña elegida por el admin, para pasarle al profesional. */
-  password: string
-  tipo: 'PERSON' | 'COMPANY'
-  ciudadId: string
-  rubroPrincipalId: string
-  rubroSecundarioId?: string
-}
-
-export type EspacioCreado = {
+/**
+ * Datos que el admin recibe al crear un espacio.
+ *
+ * La clave va en claro porque se muestra una sola vez para pasársela al
+ * profesional. No se guarda en ningún lado: en la base queda el hash.
+ */
+export type EspacioCreadoAdmin = {
   profileId: string
   slug: string
   email: string
   whatsapp: string
-  /** Clave en claro: se muestra una sola vez al admin. */
   password: string
+  nombre: string
 }
 
-/** Estado que consume el formulario del panel. */
-export type EstadoCreacionEspacio =
-  | ({ ok: true; nombre: string } & EspacioCreado)
-  | { ok: false; error: string }
-
-const datosSchema = z.object({
-  nombre: nombreSchema,
-  email: emailSchema,
-  whatsapp: whatsappSchema,
-  password: passwordSchema,
-  tipo: z.enum(['PERSON', 'COMPANY']),
-  ciudadId: z.string().trim().min(1, 'Elegí la ciudad.'),
-  rubroPrincipalId: z.string().trim().min(1, 'Elegí el rubro principal.'),
-  rubroSecundarioId: z.string().trim().min(1).optional(),
-})
-
 /**
- * Crea un espacio (perfil) para un profesional desde el panel de administración.
+ * Alta completa de un espacio desde el panel de administración.
  *
- * El admin carga los datos y la contraseña que le va a pasar a la persona. La
- * cuenta nace con email y WhatsApp verificados: el admin ya confirmó el
- * contacto, así que no se manda ningún enlace de verificación.
- *
- * Publicar es gratis: no se crea ninguna suscripción.
+ * Usa el mismo schema que el registro público: todos los campos, las mismas
+ * reglas y el checkbox de términos. La diferencia es que el admin ya confirmó
+ * email y WhatsApp, así que la cuenta nace verificada y aprobada, y que las
+ * fotos se suben después con `SubidorFotosAdmin`.
  */
-export async function adminCrearEspacio(
-  datos: DatosCrearEspacio,
-): Promise<Resultado<EspacioCreado>> {
+export async function adminCrearEspacioCompleto(
+  datos: RegistroProfesionalBorrador,
+): Promise<Resultado<EspacioCreadoAdmin>> {
   const admin = await exigirSuperAdmin()
   if (!admin.ok) return admin
 
-  const parseado = datosSchema.safeParse(datos)
+  const parseado = registroProfesionalSchema.safeParse(datos)
 
   if (!parseado.success) {
     return err(
@@ -75,134 +53,126 @@ export async function adminCrearEspacio(
     )
   }
 
-  const { nombre, email, whatsapp, password, tipo, ciudadId, rubroPrincipalId, rubroSecundarioId } =
-    parseado.data
+  const { email, password, whatsapp, aceptaTerminos, ...perfil } = parseado.data
+  const { name } = perfil
 
-  const slug = generarSlugPerfil(nombre)
-  // Se hashea antes de abrir la transacción: bcrypt tarda ~250 ms y no hay
-  // razón para mantener una conexión de base tomada mientras calcula.
+  if (!aceptaTerminos) {
+    return err('Para crear la cuenta hay que aceptar los términos.', ERROR_CODES.VALIDACION)
+  }
+
+  const [emailBloqueado, whatsappBloqueado] = await Promise.all([
+    estaBloqueado('EMAIL', email),
+    estaBloqueado('WHATSAPP_HASH', whatsapp),
+  ])
+
+  if (emailBloqueado || whatsappBloqueado) {
+    logger.warn('admin: alta con identificador bloqueado', { email, whatsapp })
+
+    return err(
+      'No pudimos crear el espacio con esos datos. Escribinos y lo revisamos.',
+      ERROR_CODES.SIN_PERMISOS,
+    )
+  }
+
+  const slug = generarSlugPerfil(name)
+  // Fuera de la transacción: bcrypt tarda ~300 ms y no hay razón para tener
+  // una conexión de base tomada mientras calcula.
   const passwordHash = await hashearPassword(password)
-  const whatsappHash = hashValor(whatsapp)
 
   try {
-    const profileId = await prisma.$transaction(async (tx) => {
-      const existente = await tx.user.findUnique({ where: { email }, select: { id: true } })
-      if (existente) throw new Error('ESE_EMAIL_YA_EXISTE')
-
-      const whatsappExistente = await tx.profile.findUnique({
-        where: { whatsappHash },
-        select: { id: true },
-      })
-      if (whatsappExistente) throw new Error('ESE_WHATSAPP_YA_EXISTE')
-
-      const slugExistente = await tx.profile.findUnique({
-        where: { slug },
-        select: { id: true },
-      })
-      if (slugExistente) throw new Error('ESE_SLUG_YA_EXISTE')
-
-      const usuario = await tx.user.create({
-        data: {
-          email,
-          name: nombre,
-          role: 'PROFESSIONAL',
-          emailVerified: new Date(),
-          passwordHash,
-        },
-        select: { id: true },
-      })
-
-      const perfil = await tx.profile.create({
-        data: {
-          userId: usuario.id,
-          type: tipo,
-          name: nombre,
-          slug,
-          baseCityId: ciudadId,
-          description: '',
-          whatsappE164: encryptField(whatsapp),
-          whatsappHash,
-          whatsappVerifiedAt: new Date(),
-          whatsappVerifiedBy: admin.data.email,
-          moderationStatus: 'APPROVED',
-          moderationReviewedAt: new Date(),
-          moderationReviewedBy: admin.data.email,
-        },
-        select: { id: true },
-      })
-
-      await tx.profileCategory.create({
-        data: {
-          profileId: perfil.id,
-          categoryId: rubroPrincipalId,
-          isPrimary: true,
-        },
-      })
-
-      if (rubroSecundarioId) {
-        await tx.profileCategory.create({
+    const profileId = await prisma.$transaction(
+      async (tx) => {
+        const usuario = await tx.user.create({
           data: {
-            profileId: perfil.id,
-            categoryId: rubroSecundarioId,
-            isPrimary: false,
+            email,
+            name,
+            role: 'PROFESSIONAL',
+            // El admin ya confirmó el contacto: no se manda enlace.
+            emailVerified: new Date(),
+            passwordHash,
           },
+          select: { id: true },
         })
-      }
 
-      return perfil.id
-    })
+        const creado = await tx.profile.create({
+          data: {
+            userId: usuario.id,
+            type: perfil.type,
+            name,
+            slug,
+            whatsappE164: encryptField(whatsapp),
+            whatsappHash: hashValor(whatsapp),
+            whatsappVerifiedAt: new Date(),
+            whatsappVerifiedBy: admin.data.email,
+            moderationStatus: 'APPROVED',
+            moderationReviewedAt: new Date(),
+            moderationReviewedBy: admin.data.email,
+          },
+          select: { id: true },
+        })
 
-    logger.info('admin: espacio creado', {
+        // Rubros, empresa, ubicación y matrícula con las validaciones de
+        // relaciones existentes. Si falla, se revierte todo el alta.
+        const resultadoPerfil = await guardarPerfilEnTx(tx, creado.id, perfil)
+
+        if (!resultadoPerfil.ok) {
+          throw new ErrorValidacionPerfil(resultadoPerfil.error)
+        }
+
+        return creado.id
+      },
+      { timeout: 15000, maxWait: 5000 },
+    )
+
+    // Con descripción y sin fotos queda oculto con motivo SIN_IMAGENES; cada
+    // foto que suba el admin lo vuelve a sincronizar.
+    await sincronizarPublicacion(profileId)
+
+    logger.info('admin: espacio completo creado', {
       admin: admin.data.email,
       profileId,
       slug,
       email,
     })
 
-    return ok({ profileId, slug, email, whatsapp, password })
+    return ok({ profileId, slug, email, whatsapp, password, nombre: name })
   } catch (error: unknown) {
-    if (error instanceof Error && error.message === 'ESE_EMAIL_YA_EXISTE') {
-      return err('Ese email ya está registrado en otro espacio.', ERROR_CODES.DUPLICADO)
-    }
-    if (error instanceof Error && error.message === 'ESE_WHATSAPP_YA_EXISTE') {
-      return err('Ese WhatsApp ya está registrado en otro espacio.', ERROR_CODES.DUPLICADO)
-    }
-    if (error instanceof Error && error.message === 'ESE_SLUG_YA_EXISTE') {
-      return err('Ya existe un espacio con ese nombre. Probá de nuevo.', ERROR_CODES.DUPLICADO)
+    if (error instanceof ErrorValidacionPerfil) {
+      return err(error.message, ERROR_CODES.VALIDACION)
     }
 
-    logger.error('admin: error al crear espacio', { nombre, email, error })
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+      const objetivo = error.meta?.target
+      const campos = Array.isArray(objetivo) ? objetivo.map(String) : []
+
+      if (campos.includes('email')) {
+        return err('Ese email ya está registrado en otro espacio.', ERROR_CODES.DUPLICADO)
+      }
+
+      if (campos.includes('whatsappE164') || campos.includes('whatsappHash')) {
+        return err(
+          'Ese WhatsApp ya está registrado en otro espacio. Cada número puede tener un solo perfil.',
+          ERROR_CODES.DUPLICADO,
+        )
+      }
+
+      if (campos.includes('cuitHash')) {
+        return err(
+          'Ese CUIT ya está en otro perfil. Cada empresa puede tener un solo perfil.',
+          ERROR_CODES.DUPLICADO,
+        )
+      }
+
+      if (campos.includes('slug')) {
+        return err('Ese nombre ya está en uso. Probá de nuevo.', ERROR_CODES.DUPLICADO)
+      }
+    }
+
+    logger.error('admin: error al crear espacio completo', {
+      email,
+      codigo: (error as { code?: string }).code,
+      error,
+    })
     return err('No pudimos crear el espacio. Probá de nuevo.', ERROR_CODES.DESCONOCIDO)
-  }
-}
-
-/**
- * Versión de formulario (FormData) que usa el panel.
- *
- * Devuelve el estado en vez de redirigir para poder mostrar una sola vez la
- * clave elegida; ponerla en la URL la dejaría en el historial y en los logs.
- */
-export async function adminCrearEspacioAction(
-  datosForm: FormData,
-): Promise<EstadoCreacionEspacio> {
-  const resultado = await adminCrearEspacio({
-    nombre: String(datosForm.get('nombre') ?? ''),
-    email: String(datosForm.get('email') ?? ''),
-    whatsapp: String(datosForm.get('whatsapp') ?? ''),
-    password: String(datosForm.get('password') ?? ''),
-    tipo: datosForm.get('tipo') === 'COMPANY' ? 'COMPANY' : 'PERSON',
-    ciudadId: String(datosForm.get('ciudadId') ?? ''),
-    rubroPrincipalId: String(datosForm.get('rubroPrincipalId') ?? ''),
-    rubroSecundarioId: String(datosForm.get('rubroSecundarioId') ?? '') || undefined,
-  })
-
-  if (!resultado.ok) {
-    return { ok: false, error: resultado.error }
-  }
-
-  return {
-    ok: true,
-    nombre: String(datosForm.get('nombre') ?? '').trim(),
-    ...resultado.data,
   }
 }

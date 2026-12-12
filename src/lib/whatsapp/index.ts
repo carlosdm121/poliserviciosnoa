@@ -23,8 +23,11 @@ let proveedorActivo: WhatsAppProvider | null = null
 export function getWhatsAppProvider(): WhatsAppProvider {
   if (proveedorActivo) return proveedorActivo
 
+  // En producción con token real se envía de verdad. En desarrollo y tests
+  // siempre mock: un `.env` con credenciales de otra máquina no debe mandar
+  // mensajes a números reales.
   const credencialesReales =
-    process.env.NODE_ENV !== 'production' &&
+    process.env.NODE_ENV === 'production' &&
     env.whatsapp.accessToken.startsWith('EAA')
 
   proveedorActivo = credencialesReales ? new WhatsAppCloudProvider() : mockProvider

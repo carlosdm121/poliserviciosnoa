@@ -270,22 +270,14 @@ export function Galeria({ imagenesIniciales }: Props): React.ReactElement {
 
   return (
     <div className='space-y-6'>
-      <header className='border-b-[3px] border-ink pb-6'>
-        <h1 className='text-title font-black uppercase'>Mis fotos</h1>
-        <p className='mt-2 max-w-prose text-lg leading-relaxed'>
-          Subí hasta {LIMITE_IMAGENES} fotos de trabajos que hayas hecho vos. La primera es la
-          que se ve en las búsquedas, así que poné la mejor.
-        </p>
-      </header>
-
       {/*
         Aviso de contenido. No es decoración: las fotos de trabajos son la vía
         más común de reclamo y de expulsión del portal, y un profesional que sube
         la foto de una obra con la marca del cliente al frente termina con la
         foto ocultada.
       */}
-      <div className='tarjeta border-l-4 border-l-[12px] p-4'>
-        <p className='font-bold uppercase'>Antes de subir</p>
+      <div className='tarjeta border-l-4 border-l-noa-cyan p-4 sm:p-5'>
+        <p className='text-sm font-bold uppercase tracking-wide text-ink'>Antes de subir</p>
         <ul className='mt-2 list-inside list-disc space-y-1'>
           <li>No subas fotos con el teléfono, documentos o datos de otras personas.</li>
           <li>No subas contenido que no sea tuyo.</li>

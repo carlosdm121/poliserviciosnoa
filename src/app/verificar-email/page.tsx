@@ -3,9 +3,9 @@ import Link from 'next/link'
 import { getServerSession } from 'next-auth'
 import { CheckCircle2 } from 'lucide-react'
 
+import { AbrirCorreo } from '@/components/correo/AbrirCorreo'
 import { ButtonLink } from '@/components/ui/Button'
 import { authOptions } from '@/lib/auth'
-import { urlAbrirCorreo } from '@/lib/correo'
 import {
   verificarEmailConToken,
   type EstadoVerificacion,
@@ -94,14 +94,9 @@ export default async function PaginaVerificarEmail({
 
         {estado === 'PENDIENTE' &&
           (sesion?.user?.email ? (
-            <a
-              href={urlAbrirCorreo(sesion.user.email)}
-              target="_blank"
-              rel="noreferrer noopener"
-              className="btn-primario inline-flex items-center"
-            >
+            <AbrirCorreo email={sesion.user.email} className="btn-primario inline-flex items-center">
               Abrir mi correo
-            </a>
+            </AbrirCorreo>
           ) : (
             <ButtonLink href="/reenviar-verificacion" variante="primary" className="inline-flex items-center">
               Pedir un enlace

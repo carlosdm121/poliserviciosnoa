@@ -72,6 +72,15 @@ const MENSAJES = {
  */
 const ES_NO_FUI_YO = /\bNO\s+(FUI|SOY)\s+YO\b/
 
+/**
+ * Pedido del enlace desde el chat: "VERIFICAR <token>".
+ *
+ * Es el camino de respaldo cuando Meta no tiene aprobada la plantilla. El
+ * token es el mismo bearer del enlace; el espacio de 32 bytes base64url hace
+ * que no se confunda con el código de 6 caracteres.
+ */
+const PEDIDO_ENLACE = /^VERIFICAR\s+([A-Za-z0-9_-]{20,})\s*$/i
+
 export type EstadoVerificacion = {
   status: WhatsAppVerification['status']
   /** Cuándo vence el código, o `null` si ya no hay código vigente. */
@@ -219,7 +228,9 @@ export async function solicitarCodigo(
 
   if (proveedor.enviarPlantillaEnlace) {
     const envio = await proveedor.enviarPlantillaEnlace(e164, tokenEnlace)
-    enlaceEnviado = envio.ok
+    // El mock no entrega nada: si se reportara como enviado, la pantalla
+    // escondería el respaldo y el enlace no llegaría nunca.
+    enlaceEnviado = envio.ok && proveedor.nombre !== 'mock'
 
     if (!envio.ok) {
       logger.warn('whatsapp: no se pudo enviar el enlace de verificación', {
@@ -421,7 +432,9 @@ export async function procesarMensajeEntrante(
   texto: string,
   messageId: string,
 ): Promise<
-  Resultado<{ accion: 'verificado' | 'ignorado' | 'bloqueado' | 'duplicado' | 'liberado' }>
+  Resultado<{
+    accion: 'verificado' | 'ignorado' | 'bloqueado' | 'duplicado' | 'liberado' | 'enlace_enviado'
+  }>
 > {
   // Idempotencia antes de nada. Meta reintenta el webhook si no recibe 200, y
   // sin esta guarda un reintento verifica dos veces y manda dos mensajes.
@@ -437,6 +450,12 @@ export async function procesarMensajeEntrante(
   // "mensaje sin código" y se descartaría.
   if (ES_NO_FUI_YO.test(texto.toUpperCase())) {
     return procesarNoFuiYo(remitente, messageId)
+  }
+
+  const pedido = PEDIDO_ENLACE.exec(texto.trim())
+
+  if (pedido?.[1]) {
+    return procesarPedidoEnlace(remitente, pedido[1], messageId)
   }
 
   const codigo = extraerCodigo(texto)
@@ -488,6 +507,53 @@ export async function procesarMensajeEntrante(
   await avisarSuplantacion(remitente)
 
   return ok({ accion: 'verificado' })
+}
+
+/**
+ * Responde con el enlace cuando el profesional escribe "VERIFICAR <token>".
+ *
+ * Existe para cuando la plantilla de Meta todavía no está aprobada: la
+ * pantalla abre el chat con el mensaje ya escrito y el webhook contesta. El
+ * enlace solo sale al número dueño de la verificación pendiente, así el token
+ * no se puede usar para verificar un número ajeno.
+ */
+async function procesarPedidoEnlace(
+  remitente: string,
+  token: string,
+  messageId: string,
+): Promise<Resultado<{ accion: 'enlace_enviado' | 'ignorado' }>> {
+  const verificacion = await prisma.whatsAppVerification.findFirst({
+    where: { codeHash: hashValor(token), status: 'PENDING' },
+  })
+
+  if (!verificacion || !mismoTelefono(remitente, verificacion.phoneE164)) {
+    await registrarEvento(messageId, 'enlace_desconocido')
+    await responder(remitente, MENSAJES.noEncontrado)
+
+    return ok({ accion: 'ignorado' })
+  }
+
+  if (verificacion.expiresAt.getTime() <= Date.now()) {
+    await prisma.whatsAppVerification.update({
+      where: { id: verificacion.id },
+      data: { status: 'EXPIRED' },
+    })
+    await registrarEvento(messageId, 'enlace_vencido')
+    await responder(remitente, MENSAJES.noEncontrado)
+
+    return ok({ accion: 'ignorado' })
+  }
+
+  // Absoluta: el enlace se abre desde WhatsApp, no desde el panel.
+  const enlace = `${env.NEXTAUTH_URL.replace(/\/+$/, '')}/verificar-whatsapp?t=${encodeURIComponent(token)}`
+
+  await registrarEvento(messageId, 'enlace_enviado')
+  await responder(
+    remitente,
+    `Este es tu enlace para verificar el número en ${NOMBRE_PAGINA}: ${enlace}`,
+  )
+
+  return ok({ accion: 'enlace_enviado' })
 }
 
 /**

@@ -136,6 +136,24 @@ export function VerificarWhatsApp({ numeroActual }: { numeroActual: string }): R
               También te lo mandamos por WhatsApp. Esta pantalla se actualiza sola.
             </p>
           )}
+
+          {!enlace.enlaceEnviado && enlace.whatsappUrl && (
+            <div className="mt-6 rounded-2xl border border-line-card bg-surface p-4 sm:p-5">
+              <p className="font-bold text-ink">¿No te llegó?</p>
+              <p className="mt-1 max-w-prose text-sm leading-relaxed text-muted">
+                Abrí el chat con nosotros y mandá el mensaje que ya viene escrito. Te respondemos
+                con tu enlace al mismo número que estás verificando.
+              </p>
+              <a
+                href={enlace.whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-whatsapp mt-4 inline-flex"
+              >
+                Recibir el enlace por WhatsApp
+              </a>
+            </div>
+          )}
         </div>
       )}
     </div>

@@ -7,6 +7,8 @@ import Link from 'next/link'
 
 import { guardarDatosPerfil } from '@/app/actions/perfil'
 import { registrarProfesional } from '@/app/actions/registro'
+import type { EspacioCreadoAdmin } from '@/app/actions/admin/crear-perfil'
+import { SubidorFotosAdmin } from '@/components/admin/SubidorFotosAdmin'
 import { Button } from '@/components/ui/Button'
 import { Input, Select, Textarea } from '@/components/ui/Input'
 import { SelectorRubro } from '@/components/catalogo/SelectorRubro'
@@ -18,12 +20,15 @@ import { normalizarWhatsapp } from '@/lib/phone'
 import { revisarDescripcion } from '@/lib/texto-perfil'
 import { LIMITES_PERFIL } from '@/schemas/perfil'
 import { VERSION_TERMINOS } from '@/lib/suscripcion'
-import { urlAbrirCorreo } from '@/lib/correo'
+import { AbrirCorreo } from '@/components/correo/AbrirCorreo'
+import type { RegistroProfesionalBorrador } from '@/schemas'
+import type { Resultado } from '@/types/resultado'
 
 /**
- * Dos modos: edicion (perfil existente) y alta (nuevo registro).
- * En modo alta: sección "Tu cuenta" arriba, campos fiscales ocultos,
- * y envío via registrarProfesional + signIn.
+ * Tres modos: edicion (perfil existente), alta (registro público) y admin
+ * (alta completa desde el panel, con las mismas reglas que el registro).
+ * En modo alta y admin: sección "Tu cuenta" arriba, campos fiscales ocultos,
+ * y envío via registrarProfesional o la acción administrativa.
  */
 export function FormularioPerfil({
   modo = 'edicion',
@@ -31,14 +36,19 @@ export function FormularioPerfil({
   grupos,
   ciudades,
   versionTerminos,
+  crearEspacioAdmin,
 }: {
-  modo?: 'edicion' | 'alta'
+  modo?: 'edicion' | 'alta' | 'admin'
   datos?: EditarPerfil
   grupos: GrupoCatalogo[]
   ciudades: CiudadCatalogo[]
   versionTerminos?: string
+  crearEspacioAdmin?: (
+    datos: RegistroProfesionalBorrador,
+  ) => Promise<Resultado<EspacioCreadoAdmin>>
 }) {
-  const esAlta = modo === 'alta'
+  const esAlta = modo === 'alta' || modo === 'admin'
+  const esAdmin = modo === 'admin'
 
   // Perfil vacío para modo alta
   const perfilVacio: Omit<EditarPerfil, 'id'> = {
@@ -100,6 +110,9 @@ export function FormularioPerfil({
   const [telefono, setTelefono] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [guardado, setGuardado] = useState(false)
+  // Alta administrativa: guarda el resultado para mostrar las credenciales una
+  // sola vez y subir las fotos del espacio recién creado.
+  const [espacioCreado, setEspacioCreado] = useState<EspacioCreadoAdmin | null>(null)
   // Email del alta: el bloque de éxito lo usa para ofrecer "Abrir mi correo"
   // cuando el login automático falló y hay que entrar desde /login.
   const [emailAlta, setEmailAlta] = useState('')
@@ -256,8 +269,8 @@ export function FormularioPerfil({
           // tradeName, teamSize, yearFounded, website: omitted -> schema defaults
         },
         ubicacion: {
-          province: provincia || undefined,
-          baseCityId: ciudad || undefined,
+          province: provincia,
+          baseCityId: ciudad,
           // coversWholeProvince, otherProvinces, cityIds: omitted -> schema defaults
         },
         catalogo: {
@@ -273,7 +286,24 @@ export function FormularioPerfil({
       }
 
       arrancar(async () => {
-        const resultado = await registrarProfesional(payload as any)
+        if (esAdmin) {
+          if (!crearEspacioAdmin) {
+            setError('El alta desde el panel no está disponible. Recargá la página.')
+            return
+          }
+
+          const resultado = await crearEspacioAdmin(payload)
+
+          if (!resultado.ok) {
+            setError(resultado.error)
+            return
+          }
+
+          setEspacioCreado(resultado.data)
+          return
+        }
+
+        const resultado = await registrarProfesional(payload)
 
         if (resultado.ok) {
           // El alta ya quedó creado: si el login automático falla, la cuenta
@@ -352,6 +382,10 @@ export function FormularioPerfil({
     })
   }
 
+  if (esAdmin && espacioCreado) {
+    return <ExitoEspacioAdmin espacio={espacioCreado} />
+  }
+
   return (
     <form onSubmit={enviar} className="space-y-10">
       {/* ---------------------------------------------------------------- */}
@@ -415,7 +449,11 @@ export function FormularioPerfil({
               type="email"
               autoComplete="email"
               required
-              ayuda="Te mandamos un enlace acá para confirmar que el email es tuyo."
+              ayuda={
+                esAdmin
+                  ? 'El profesional entra con este email. Queda verificado: no se manda ningún enlace.'
+                  : 'Te mandamos un enlace acá para confirmar que el email es tuyo.'
+              }
             />
 
             <Input
@@ -430,7 +468,9 @@ export function FormularioPerfil({
               ayuda={
                 telefono && normalizarWhatsapp(telefono)
                   ? `Así lo van a ver tus clientes: +${normalizarWhatsapp(telefono)}`
-                  : 'Con el número con el que atendés, sin 0 ni 15.'
+                  : esAdmin
+                    ? 'Queda verificado por vos: no se manda ningún enlace.'
+                    : 'Con el número con el que atendés, sin 0 ni 15.'
               }
             />
 
@@ -440,7 +480,12 @@ export function FormularioPerfil({
               type="password"
               autoComplete="new-password"
               required
-              placeholder="Mínimo 8 caracteres"
+              placeholder="Mínimo 10 caracteres"
+              ayuda={
+                esAdmin
+                  ? 'Mínimo 10 caracteres. Se la mostramos una sola vez para que se la pases.'
+                  : undefined
+              }
             />
           </div>
         </section>
@@ -888,7 +933,7 @@ export function FormularioPerfil({
       {esAlta && (
         <>
           <p className="text-sm text-muted">
-            Al crear la cuenta aceptás nuestros{' '}
+            {esAdmin ? 'Al crear el espacio, el profesional acepta los ' : 'Al crear la cuenta aceptás nuestros '}
             <Link href="/terminos" className="font-bold underline">
               términos y condiciones
             </Link>{' '}
@@ -901,8 +946,15 @@ export function FormularioPerfil({
 
           <label className="flex cursor-pointer items-center gap-3 font-bold">
             <input type="checkbox" name="aceptaTerminos" value="on" />
-            Acepto los términos y condiciones (versión {versionTerminos || '?'})
+            {esAdmin ? 'El profesional aceptó los términos y condiciones' : 'Acepto los términos y condiciones'}{' '}
+            (versión {versionTerminos || '?'})
           </label>
+
+          {esAdmin && (
+            <p className="text-sm text-muted">
+              Queda registrada esta aceptación, igual que en el registro público.
+            </p>
+          )}
         </>
       )}
 
@@ -921,14 +973,9 @@ export function FormularioPerfil({
           </p>
           {esAlta && (
             <div className="flex flex-wrap gap-3">
-              <a
-                href={urlAbrirCorreo(emailAlta)}
-                target="_blank"
-                rel="noreferrer noopener"
-                className="btn-secundario"
-              >
+              <AbrirCorreo email={emailAlta} className="btn-secundario">
                 Abrir mi correo
-              </a>
+              </AbrirCorreo>
             </div>
           )}
         </div>
@@ -938,11 +985,134 @@ export function FormularioPerfil({
         variante="primary"
         type="submit"
         cargando={pendiente}
-        textoCargando={esAlta ? 'Creando cuenta…' : 'Guardando…'}
+        textoCargando={esAdmin ? 'Creando espacio…' : esAlta ? 'Creando cuenta…' : 'Guardando…'}
         className="w-full"
       >
-        {esAlta ? 'Crear mi cuenta' : 'Guardar perfil'}
+        {esAdmin ? 'Crear espacio' : esAlta ? 'Crear mi cuenta' : 'Guardar perfil'}
       </Button>
     </form>
+  )
+}
+
+/**
+ * Confirmación del alta administrativa.
+ *
+ * Las credenciales se muestran una sola vez: en la base queda el hash, así que
+ * si el admin cierra la pantalla sin copiarlas hay que generar una clave nueva.
+ * Debajo están las fotos, que es lo único que falta para que el perfil se
+ * publique solo.
+ */
+function ExitoEspacioAdmin({ espacio }: { espacio: EspacioCreadoAdmin }): React.ReactElement {
+  const [copiado, setCopiado] = useState(false)
+
+  function mensaje(): string {
+    const origen = window.location.origin
+
+    return `Hola ${espacio.nombre}, tu espacio en PoliserviciosNOA ya está creado.
+
+Tu espacio: ${origen}/${espacio.slug}
+Para editarlo entrá a ${origen}/login con:
+Email: ${espacio.email}
+WhatsApp: ${espacio.whatsapp}
+Clave: ${espacio.password}
+
+Tu email y tu WhatsApp ya quedaron verificados. Subí una foto y completá la descripción para que aparezca en las búsquedas.`
+  }
+
+  async function copiar(): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(mensaje())
+      setCopiado(true)
+      setTimeout(() => setCopiado(false), 2500)
+    } catch {
+      setCopiado(false)
+    }
+  }
+
+  function enviarPorWhatsApp(): void {
+    window.open(
+      `https://wa.me/${espacio.whatsapp}?text=${encodeURIComponent(mensaje())}`,
+      '_blank',
+      'noopener,noreferrer',
+    )
+  }
+
+  return (
+    <div className="space-y-8">
+      <section className="tarjeta p-6 sm:p-8">
+        <span className="etiqueta border-green-200 bg-green-50 text-green-700">
+          Espacio creado
+        </span>
+        <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-ink">
+          Listo para entregar
+        </h2>
+        <p className="mt-2 max-w-prose text-sm text-muted">
+          El email y el WhatsApp ya quedaron verificados. Pasale estos datos al profesional:
+          la contraseña no se vuelve a mostrar.
+        </p>
+
+        <dl className="mt-6 grid gap-4 rounded-2xl border border-line-card bg-surface p-4 text-sm sm:grid-cols-2">
+          <div>
+            <dt className="text-xs font-semibold uppercase tracking-wide text-muted">Email</dt>
+            <dd className="mt-1 break-all font-mono text-ink">{espacio.email}</dd>
+          </div>
+          <div>
+            <dt className="text-xs font-semibold uppercase tracking-wide text-muted">WhatsApp</dt>
+            <dd className="mt-1 font-mono text-ink">+{espacio.whatsapp}</dd>
+          </div>
+          <div>
+            <dt className="text-xs font-semibold uppercase tracking-wide text-muted">
+              Contraseña
+            </dt>
+            <dd className="mt-1 font-mono text-lg font-bold text-ink">{espacio.password}</dd>
+          </div>
+          <div>
+            <dt className="text-xs font-semibold uppercase tracking-wide text-muted">
+              Dirección del espacio
+            </dt>
+            <dd className="mt-1">
+              <Link
+                href={`/${espacio.slug}`}
+                target="_blank"
+                rel="noreferrer"
+                className="font-semibold text-noa-blue underline underline-offset-2"
+              >
+                /{espacio.slug}
+              </Link>
+            </dd>
+          </div>
+        </dl>
+
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Button type="button" variante="primary" onClick={copiar}>
+            {copiado ? 'Copiado' : 'Copiar datos de acceso'}
+          </Button>
+          <Button type="button" variante="whatsapp" onClick={enviarPorWhatsApp}>
+            Enviar por WhatsApp
+          </Button>
+          <Link href="/admin/espacios" className="btn-secundario">
+            Volver a espacios
+          </Link>
+        </div>
+
+        <p className="mt-4 text-sm text-muted">
+          Para editar el espacio, el profesional entra en{' '}
+          <Link href="/login" className="font-semibold underline underline-offset-2">
+            /login
+          </Link>{' '}
+          y va a <strong>Mi perfil</strong>.
+        </p>
+      </section>
+
+      <section className="tarjeta p-6 sm:p-8">
+        <h2 className="text-xl font-extrabold tracking-tight text-ink">Fotos del espacio</h2>
+        <p className="mt-1 text-sm text-muted">
+          Con una foto y la descripción ya cargada, el perfil se publica solo.
+        </p>
+        <div className="mt-5">
+          <SubidorFotosAdmin profileId={espacio.profileId} />
+        </div>
+      </section>
+    </div>
   )
 }
