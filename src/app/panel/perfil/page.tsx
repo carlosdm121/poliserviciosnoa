@@ -4,6 +4,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { PanelLayout } from '@/components/panel/PanelLayout'
+import { SubidorAvatar } from '@/components/panel/SubidorAvatar'
 import { FormularioPerfil } from '@/components/perfil/FormularioPerfil'
 import { obtenerCatalogoPerfil } from '@/services/catalogo'
 import { obtenerPerfilParaEditar } from '@/services/perfil'
@@ -45,7 +46,10 @@ export default async function PaginaPerfil(): Promise<React.ReactElement> {
       descripcion="Esto es lo que ven los clientes cuando te buscan. Con más detalle, te eligen más."
     >
       {perfil ? (
-        <FormularioPerfil datos={perfil} grupos={catalogo.grupos} ciudades={catalogo.ciudades} />
+        <div className="space-y-6">
+          <SubidorAvatar avatarUrlInicial={perfil.avatarUrl} nombre={perfil.name} />
+          <FormularioPerfil datos={perfil} grupos={catalogo.grupos} ciudades={catalogo.ciudades} />
+        </div>
       ) : (
         <div className="tarjeta p-8">
           <p className="error">No encontramos tu perfil. Escribinos y lo revisamos.</p>

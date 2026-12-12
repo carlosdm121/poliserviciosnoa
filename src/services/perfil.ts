@@ -29,6 +29,7 @@ export async function obtenerPerfilParaEditar(userId: string): Promise<EditarPer
       id: true,
       type: true,
       name: true,
+      avatarUrl: true,
       description: true,
       companyName: true,
       tradeName: true,
@@ -58,6 +59,7 @@ export async function obtenerPerfilParaEditar(userId: string): Promise<EditarPer
     id: perfil.id,
     type: perfil.type,
     name: perfil.name,
+    avatarUrl: perfil.avatarUrl,
     description: perfil.description ?? '',
     company: {
       companyName: perfil.companyName ?? '',
@@ -85,6 +87,7 @@ export type EditarPerfil = {
   id: string
   type: 'PERSON' | 'COMPANY'
   name: string
+  avatarUrl: string | null
   description: string
   company: {
     companyName: string

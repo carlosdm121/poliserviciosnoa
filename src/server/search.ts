@@ -23,6 +23,7 @@ export type PerfilResultadoBusqueda = {
   name: string
   tradeName: string | null
   logoUrl: string | null
+  avatarUrl: string | null
   teamSize: TeamSize | null
   shortBio: string | null
   licenseNumber: string | null
@@ -312,6 +313,7 @@ export async function searchProfiles(
         name: p.name,
         tradeName: p.tradeName,
         logoUrl: p.logoUrl,
+        avatarUrl: p.avatarUrl,
         teamSize: p.teamSize,
         shortBio: p.shortBio,
         licenseNumber: p.licenseNumber,

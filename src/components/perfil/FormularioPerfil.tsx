@@ -54,6 +54,7 @@ export function FormularioPerfil({
   const perfilVacio: Omit<EditarPerfil, 'id'> = {
     type: 'PERSON',
     name: '',
+    avatarUrl: null,
     description: '',
     facebookUrl: '',
     instagramUrl: '',

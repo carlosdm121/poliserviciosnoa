@@ -65,6 +65,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       cantidadResenas: Number(p.cantidad_resenas ?? 0),
       promedioResenas: Number(p.promedio_resenas ?? 0),
       logoUrl: p.logoUrl,
+      avatarUrl: p.avatarUrl,
       companyVerified: p.companyVerifiedAt !== null,
       whatsappVerified: p.whatsappVerifiedAt !== null,
       heartsCount: p.heartsCount

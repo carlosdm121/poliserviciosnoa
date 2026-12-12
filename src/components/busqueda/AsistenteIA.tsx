@@ -27,6 +27,7 @@ type AsistenteItem = {
   cantidadResenas: number
   promedioResenas: number
   logoUrl: string | null
+  avatarUrl: string | null
   companyVerified: boolean
   whatsappVerified: boolean
   heartsCount: number
@@ -222,11 +223,11 @@ export function AsistenteIA(): React.ReactElement {
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        {item.logoUrl && (
+                        {(item.avatarUrl || item.logoUrl) && (
                           <img
-                            src={item.logoUrl}
+                            src={item.avatarUrl ?? item.logoUrl ?? ''}
                             alt=""
-                            className="w-10 h-10 rounded-lg object-cover"
+                            className="w-10 h-10 rounded-full object-cover"
                           />
                         )}
                         <div className="flex-1 min-w-0">

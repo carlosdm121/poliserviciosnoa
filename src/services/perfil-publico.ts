@@ -30,6 +30,7 @@ export async function obtenerPerfilPublico(slug: string) {
       name: true,
       tradeName: true,
       logoUrl: true,
+      avatarUrl: true,
       teamSize: true,
       licenseNumber: true,
       companyVerifiedAt: true,

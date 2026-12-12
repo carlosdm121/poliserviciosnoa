@@ -13,6 +13,7 @@ import { Badge } from '@/components/ui/Badge'
 import { clasesBoton } from '@/components/ui/Button'
 import { BackButton } from '@/components/ui/BackButton'
 import { Card } from '@/components/ui/Card'
+import { CheckWhatsApp } from '@/components/ui/CheckWhatsApp'
 import { authOptions } from '@/lib/auth'
 
 import { EQUIPOS, PROVINCIAS } from '@/lib/constantes'
@@ -71,6 +72,8 @@ export default async function PerfilPublicoPage({
 
   const esEmpresa = perfil.type === 'COMPANY'
   const nombre = nombreMostrado(perfil)
+  const inicial = nombre.trim().charAt(0).toUpperCase() || '?'
+  const avatarMostrado = perfil.avatarUrl ?? (esEmpresa ? perfil.logoUrl : null)
   const rubro = rubroPrincipal(perfil)
   const matricula = etiquetaMatricula(perfil)
   const provinciaBase = perfil.baseCity ? PROVINCIAS[perfil.baseCity.province as keyof typeof PROVINCIAS] : null
@@ -111,11 +114,6 @@ export default async function PerfilPublicoPage({
         <div className="rounded-card border border-line-card bg-[linear-gradient(180deg,#050B1A,#0A1F4D)] p-4 md:p-6">
           <div>
             <div className="flex flex-wrap gap-2">
-              {perfil.whatsappVerifiedAt && (
-                <Badge tono="azul" className="border-[#EAF2FF] bg-[#EAF2FF] text-[#0B63E5]">
-                  Comprobamos que este número de WhatsApp existe.
-                </Badge>
-              )}
               {esEmpresa && perfil.companyVerifiedAt && (
                 <Badge tono="azul">Comprobamos los datos de esta empresa.</Badge>
               )}
@@ -123,19 +121,31 @@ export default async function PerfilPublicoPage({
             </div>
 
             <div className="mt-4 flex items-start gap-4">
-              {esEmpresa && perfil.logoUrl && (
-                <Image
-                  src={perfil.logoUrl}
-                  alt={`Logo de ${nombre}`}
-                  width={96}
-                  height={96}
-                  className="h-20 w-20 shrink-0 rounded-2xl border border-line-card bg-white object-contain p-1 sm:h-24 sm:w-24"
-                />
-              )}
+              <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-white/90 bg-[#0B63E5] sm:h-24 sm:w-24">
+                {avatarMostrado ? (
+                  <Image
+                    src={avatarMostrado}
+                    alt={`Foto de perfil de ${nombre}`}
+                    width={96}
+                    height={96}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <span
+                    aria-hidden="true"
+                    className="font-display text-3xl font-extrabold text-white sm:text-4xl"
+                  >
+                    {inicial}
+                  </span>
+                )}
+              </div>
 
               <div className="min-w-0">
                 <h1 className="text-balance break-words font-display text-[clamp(2.25rem,8vw,4.25rem)] font-extrabold leading-[0.95] tracking-tight text-white">
                   {nombre}
+                  {perfil.whatsappVerifiedAt && (
+                    <CheckWhatsApp className="ml-2 inline-flex h-6 w-6 align-middle sm:h-7 sm:w-7" />
+                  )}
                 </h1>
 
                 {esEmpresa && perfil.teamSize && (
