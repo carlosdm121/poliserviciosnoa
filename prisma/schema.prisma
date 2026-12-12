@@ -481,6 +481,9 @@ model Profile {
   cuit        String?
   cuitHash    String?   @unique
   logoUrl     String?
+  // Foto de perfil dedicada, redonda en la interfaz. Independiente de la
+  // galería: no cuenta para LIMITE_IMAGENES ni para publicar.
+  avatarUrl   String?
   teamSize    TeamSize?
   yearFounded Int?
   website     String?
