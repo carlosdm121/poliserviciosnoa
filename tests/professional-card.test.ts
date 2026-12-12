@@ -55,6 +55,7 @@ function persona(overrides: Partial<ProfessionalCardData> = {}): ProfessionalCar
     name: 'Ana Pérez',
     tradeName: null,
     logoUrl: null,
+    avatarUrl: null,
     teamSize: null,
     shortBio: 'Instalaciones eléctricas y reparaciones en el día.',
     licenseNumber: null,
@@ -112,7 +113,8 @@ describe('ProfessionalCard', () => {
     expect(html).toContain('San Miguel de Tucumán')
     expect(html).toContain('Tucumán')
     expect(html).toContain('Atiende en: Yerba Buena, Tafí Viejo (+2)')
-    expect(html).toContain('Comprobamos que este número de WhatsApp existe.')
+    expect(html).toContain('aria-label="WhatsApp verificado"')
+    expect(html).not.toContain('Comprobamos que este número de WhatsApp existe.')
     expect(html).not.toContain('Comprobamos los datos de esta empresa.')
     expect(html).not.toContain('El profesional informó su matrícula.')
     expect(html).not.toContain('Identidad verificada')
@@ -127,6 +129,7 @@ describe('ProfessionalCard', () => {
   it('no afirma "WhatsApp verificado" de un perfil que no lo verificó', () => {
     const html = render(persona({ whatsappVerified: false }))
 
+    expect(html).not.toContain('aria-label="WhatsApp verificado"')
     expect(html).not.toContain('Comprobamos que este número de WhatsApp existe.')
     expect(html).toContain('Ana Pérez')
   })
@@ -140,10 +143,36 @@ describe('ProfessionalCard', () => {
     expect(html).toContain('Electricista')
     expect(html).toContain('Comprobamos los datos de esta empresa.')
     expect(html).toContain('El profesional informó su matrícula.')
-    expect(html).toContain('Comprobamos que este número de WhatsApp existe.')
+    expect(html).toContain('aria-label="WhatsApp verificado"')
     expect(html).not.toContain('Atiende en:')
     expect(html).not.toContain('Identidad verificada')
-    expect(html).toContain('alt="Logo de Clima Norte"')
+    expect(html).toContain('alt="Foto de perfil de Clima Norte"')
+  })
+
+  it('muestra el avatar dedicado cuando el perfil tiene uno', () => {
+    const html = render(
+      persona({
+        avatarUrl: 'https://res.cloudinary.com/demo/image/upload/avatar-ana.jpg',
+      }),
+    )
+
+    expect(html).toContain('alt="Foto de perfil de Ana Pérez"')
+    expect(html).toContain('avatar-ana.jpg')
+    expect(html).toContain('rounded-full')
+    expect(html).toContain('aria-label="WhatsApp verificado"')
+  })
+
+  it('usa la inicial cuando no hay avatar ni logo', () => {
+    const html = render(persona())
+
+    expect(html).toContain('>A</span>')
+  })
+
+  it('no repite la inicial cuando no hay foto grande ni avatar', () => {
+    const html = render(persona({ image: null, avatarUrl: null, logoUrl: null }))
+
+    expect(html).toContain('font-display text-6xl')
+    expect(html).not.toContain('h-[72px]')
   })
 
   it('no repite la ciudad base en la cobertura', () => {

@@ -1,11 +1,12 @@
 import type { Province, ProfileType, TeamSize } from '@prisma/client'
-import { Check, MapPin } from 'lucide-react'
+import { MapPin } from 'lucide-react'
 import Image from 'next/image'
 
 import { BotonCorazon } from '@/components/votos/BotonCorazon'
 import { Badge } from '@/components/ui/Badge'
 import { ButtonLink, clasesBoton } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { CheckWhatsApp } from '@/components/ui/CheckWhatsApp'
 import { EQUIPOS, PROVINCIAS } from '@/lib/constantes'
 import type { MotivoNoVotable } from '@/services/votos'
 
@@ -16,6 +17,7 @@ export type ProfessionalCardData = {
   name: string
   tradeName: string | null
   logoUrl: string | null
+  avatarUrl: string | null
   teamSize: TeamSize | null
   shortBio: string | null
   licenseNumber: string | null
@@ -80,6 +82,10 @@ export function ProfessionalCard({ profile, logueado, voto }: Props): React.Reac
   )
   const matricula = profile.licenseNumber?.trim()
   const inicial = nombre.trim().charAt(0).toUpperCase() || '?'
+  const avatarMostrado = profile.avatarUrl ?? (esEmpresa ? profile.logoUrl : null)
+  // Sin foto grande y sin avatar, la banda azul ya muestra la inicial.
+  const mostrarAvatar = Boolean(avatarMostrado) || Boolean(profile.image)
+  const tieneBadges = (esEmpresa && profile.companyVerified) || Boolean(matricula)
   const estadoVoto: VotoCard = voto ?? {
     votado: false,
     puedeVotar: false,
@@ -102,57 +108,74 @@ export function ProfessionalCard({ profile, logueado, voto }: Props): React.Reac
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             className="object-contain"
           />
+          {mostrarAvatar && (
+            <div className="absolute -bottom-8 left-4 h-[72px] w-[72px] overflow-hidden rounded-full border-4 border-paper bg-[#0B63E5]">
+              {avatarMostrado ? (
+                <Image
+                  src={avatarMostrado}
+                  alt={`Foto de perfil de ${nombre}`}
+                  fill
+                  sizes="72px"
+                  className="object-cover"
+                />
+              ) : (
+                <span
+                  aria-hidden="true"
+                  className="flex h-full w-full items-center justify-center font-display text-2xl font-extrabold text-white"
+                >
+                  {inicial}
+                </span>
+              )}
+            </div>
+          )}
         </div>
       ) : (
         <div
-          aria-hidden="true"
-          className="flex h-52 w-full items-center justify-center bg-[#0B63E5] text-white"
+          className="relative flex h-52 w-full items-center justify-center bg-[#0B63E5] text-white"
         >
-          <span className="font-display text-6xl font-extrabold uppercase">
+          <span aria-hidden="true" className="font-display text-6xl font-extrabold uppercase">
             {inicial}
           </span>
+          {avatarMostrado && (
+            <div className="absolute -bottom-8 left-4 h-[72px] w-[72px] overflow-hidden rounded-full border-4 border-paper bg-[#EAF2FF]">
+              <Image
+                src={avatarMostrado}
+                alt={`Foto de perfil de ${nombre}`}
+                fill
+                sizes="72px"
+                className="object-cover"
+              />
+            </div>
+          )}
         </div>
       )}
 
-      <div className="flex flex-1 flex-col gap-3 p-4 sm:p-5">
-        <div className="flex flex-wrap items-center gap-2">
-          {profile.whatsappVerified && (
-            <Badge tono="azul">
-              <Check className="check-icon" aria-hidden="true" />
-              Comprobamos que este número de WhatsApp existe.
-            </Badge>
-          )}
-          {esEmpresa && profile.companyVerified && (
-            <Badge tono="azul">Comprobamos los datos de esta empresa.</Badge>
-          )}
-          {matricula && <Badge tono="azul">El profesional informó su matrícula.</Badge>}
-        </div>
-
-        <div className="flex items-start gap-3">
-          {esEmpresa && profile.logoUrl && (
-            <Image
-              src={profile.logoUrl}
-              alt={`Logo de ${nombre}`}
-              width={48}
-              height={48}
-              className="h-12 w-12 shrink-0 rounded-xl border border-line bg-paper object-contain p-1"
-            />
-          )}
-
-          <div className="min-w-0">
-            <h3
-              id={`perfil-${profile.slug}-titulo`}
-              className="text-balance font-display text-xl font-extrabold capitalize leading-tight tracking-tight sm:text-2xl"
-            >
-              {nombre}
-            </h3>
-
-            {esEmpresa && profile.teamSize && (
-              <p className="mt-1 text-xs font-medium text-muted">
-                {EQUIPOS[profile.teamSize]}
-              </p>
+      <div className="flex flex-1 flex-col gap-3 px-4 pb-4 pt-10 sm:px-5 sm:pb-5 sm:pt-10">
+        {tieneBadges && (
+          <div className="flex flex-wrap items-center gap-2">
+            {esEmpresa && profile.companyVerified && (
+              <Badge tono="azul">Comprobamos los datos de esta empresa.</Badge>
             )}
+            {matricula && <Badge tono="azul">El profesional informó su matrícula.</Badge>}
           </div>
+        )}
+
+        <div className="min-w-0">
+          <h3
+            id={`perfil-${profile.slug}-titulo`}
+            className="text-balance font-display text-xl font-extrabold capitalize leading-tight tracking-tight sm:text-2xl"
+          >
+            {nombre}
+            {profile.whatsappVerified && (
+              <CheckWhatsApp className="ml-1.5 align-middle" />
+            )}
+          </h3>
+
+          {esEmpresa && profile.teamSize && (
+            <p className="mt-1 text-xs font-medium text-muted">
+              {EQUIPOS[profile.teamSize]}
+            </p>
+          )}
         </div>
 
         <div className="flex flex-wrap gap-2">

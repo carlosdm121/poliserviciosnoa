@@ -13,6 +13,7 @@ const persona: ProfessionalCardData = {
   name: 'Ana Pérez',
   tradeName: null,
   logoUrl: null,
+  avatarUrl: null,
   teamSize: null,
   shortBio:
     'Instalaciones eléctricas, tableros y reparaciones urgentes en el día. Trabajo con materiales de primera marca y garantía escrita.',
@@ -40,6 +41,7 @@ const empresa: ProfessionalCardData = {
   name: 'Clima Norte',
   tradeName: 'Clima Norte',
   logoUrl: 'https://res.cloudinary.com/demo/image/upload/sample.jpg',
+  avatarUrl: null,
   teamSize: TeamSize.T6_20,
   shortBio:
     'Instalación y mantenimiento de aire acondicionado para hogares y comercios. Presupuesto sin cargo en el Gran Tucumán.',
