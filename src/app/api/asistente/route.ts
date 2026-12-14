@@ -1,46 +1,70 @@
 import { NextRequest, NextResponse } from 'next/server'
 
 import { logger } from '@/lib/logger'
-import { inferirRubroDesdeTexto, obtenerNombreRubro } from '@/lib/catalogo'
+import { obtenerNombreRubro, sugerirRubros } from '@/lib/catalogo'
+import {
+  LARGO_MAXIMO_MENSAJE,
+  extraerParametros,
+  leerContexto,
+  leerMensaje,
+} from '@/lib/asistente'
+import { ipHasheada } from '@/lib/peticion'
+import { rateLimit } from '@/lib/ratelimit'
 import { obtenerRecomendados } from '@/services/resenas'
-import { PROVINCIAS, PROVINCIAS_LISTA } from '@/lib/constantes'
 
 export const dynamic = 'force-dynamic'
 
 /**
  * POST /api/asistente
- * Body: { mensaje: string }
+ * Body: { mensaje: string, contexto?: { rubro?: string, provincia?: string } }
  *
  * Clasifica el mensaje en un rubro del catálogo real y devuelve recomendaciones
- * usando ranking bayesiano. La provincia es opcional: si no se menciona, se
- * busca en todas.
+ * usando ranking bayesiano. El contexto conserva el rubro y la provincia de los
+ * mensajes anteriores; el mensaje actual siempre gana.
  */
 export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
-    const body = await request.json()
-    const mensaje = body.mensaje?.trim()
+    // El límite va antes de tocar la base: es un endpoint público.
+    const ipHash = await ipHasheada()
+    const resultadoLimite = await rateLimit(`asistente:ip:${ipHash}`, 30, 60)
 
-    if (!mensaje) {
+    if (resultadoLimite.limitado) {
       return NextResponse.json(
-        { error: 'Mensaje vacío' },
-        { status: 400 }
+        { error: 'Demasiadas consultas. Probá en un minuto.' },
+        { status: 429 },
       )
     }
 
-    const params = extraerParametros(mensaje)
+    // JSON roto es un error del cliente, no del servidor: cae en el 400.
+    const body = await request.json().catch(() => null)
+    const mensaje = leerMensaje(body?.mensaje)
+
+    if (!mensaje) {
+      return NextResponse.json(
+        {
+          error: `El mensaje tiene que tener entre 1 y ${LARGO_MAXIMO_MENSAJE} caracteres.`,
+        },
+        { status: 400 },
+      )
+    }
+
+    const params = extraerParametros(mensaje, leerContexto(body?.contexto))
 
     if (!params.rubro) {
       return NextResponse.json({
         tipo: 'pregunta',
-        respuesta: 'Entendido. ¿Qué servicio necesitás? Por ejemplo: plomero, electricista, masajista.',
-        necesita: { rubro: true }
+        respuesta:
+          'Contame qué está pasando o qué servicio necesitás. Por ejemplo: pérdida de agua, no hay luz, limpieza.',
+        necesita: { rubro: true },
+        parametros: params,
+        sugerencias: sugerirRubros(mensaje),
       })
     }
 
     const recomendados = await obtenerRecomendados({
       rubro: params.rubro,
       provincia: params.provincia,
-      limite: params.limite ?? 5
+      limite: params.limite ?? 5,
     })
 
     const nombreRubro = obtenerNombreRubro(params.rubro) ?? params.rubro
@@ -50,7 +74,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         tipo: 'sin_resultados',
         respuesta: params.provincia
           ? `No encontré profesionales de ${nombreRubro} en ${params.provincia}. Probá con otro rubro o provincia.`
-          : `No encontré profesionales de ${nombreRubro}. Probá con otro rubro.`
+          : `No encontré profesionales de ${nombreRubro}. Probá con otro rubro.`,
+        parametros: params,
       })
     }
 
@@ -68,54 +93,20 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       avatarUrl: p.avatarUrl,
       companyVerified: p.companyVerifiedAt !== null,
       whatsappVerified: p.whatsappVerifiedAt !== null,
-      heartsCount: p.heartsCount
+      heartsCount: p.heartsCount,
     }))
 
     return NextResponse.json({
       tipo: 'recomendaciones',
       respuesta: `Encontré ${items.length} profesional${items.length > 1 ? 'es' : ''} para vos:`,
       items,
-      parametros: params
+      parametros: params,
     })
-
   } catch (error) {
     logger.error('Error en asistente', { error })
     return NextResponse.json(
       { error: 'Error interno del asistente' },
-      { status: 500 }
+      { status: 500 },
     )
   }
-}
-
-/**
- * Extrae rubro, provincia y límite de un mensaje en lenguaje natural.
- *
- * El rubro sale del catálogo real (`prisma/data/categories.ts`), no de una
- * lista hardcodeada: así "masajista", "gasista" o cualquier nombre de rubro
- * nuevo funcionan sin tocar este archivo.
- */
-function extraerParametros(mensaje: string): {
-  rubro?: string
-  provincia?: string
-  limite?: number
-} {
-  const msg = mensaje.toLowerCase()
-
-  let provincia: string | undefined
-  for (const prov of PROVINCIAS_LISTA) {
-    const datos = PROVINCIAS[prov]
-    if (msg.includes(datos.nombre.toLowerCase()) || msg.includes(datos.slug)) {
-      provincia = prov
-      break
-    }
-    if (msg.includes(datos.capital.toLowerCase())) {
-      provincia = prov
-      break
-    }
-  }
-
-  const limiteMatch = msg.match(/(?:top|primeros?|mejores?)\s+(\d+)|(\d+)\s+profesionales?/)
-  const limite = limiteMatch ? parseInt(limiteMatch[1] ?? limiteMatch[2] ?? '5', 10) : undefined
-
-  return { rubro: inferirRubroDesdeTexto(mensaje), provincia, limite }
 }
