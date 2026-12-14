@@ -30,6 +30,7 @@ import { SectionTitle } from '@/components/ui/SectionTitle'
 import { prisma } from '@/lib/prisma'
 import { NOMBRE_PAGINA, PROVINCIAS, PROVINCIAS_LISTA } from '@/lib/constantes'
 import { searchProfiles } from '@/server/search'
+import { AsistenteIA } from '@/components/busqueda/AsistenteIA'
 
 /**
  * Metadatos de la home. Los hereda del layout, pero se declaran acá para
@@ -222,6 +223,11 @@ export default async function HomePage(): Promise<React.ReactElement> {
           </>
         }
       />
+
+      {/* Asistente de búsqueda: guía por problema, después del hero. */}
+      <section aria-label="Asistente IA" className="mx-auto max-w-6xl px-4 py-8">
+        <AsistenteIA />
+      </section>
 
       {/* ------------------------------------------------------------------
        * Destacados (plan pago) — después del hero
