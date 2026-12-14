@@ -7,6 +7,12 @@ import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Card } from '@/components/ui/Card'
 import { cn } from '@/lib/cn'
+import type { ContextoAsistente } from '@/lib/asistente'
+
+type SugerenciaRubro = {
+  slug: string
+  nombre: string
+}
 
 type Mensaje = {
   id: string
@@ -14,6 +20,7 @@ type Mensaje = {
   contenido: string
   items?: AsistenteItem[]
   parametros?: AsistenteParams
+  sugerencias?: SugerenciaRubro[]
 }
 
 type AsistenteItem = {
@@ -46,15 +53,16 @@ type AsistenteResponse = {
   items?: AsistenteItem[]
   parametros?: AsistenteParams
   necesita?: { rubro: boolean; provincia: boolean }
+  sugerencias?: SugerenciaRubro[]
   error?: string
 }
 
 const EJEMPLOS = [
-  'Necesito plomero en Tafí del Valle',
-  'Electricista urgente en Salta capital',
-  'Gasista matriculado para calefón',
-  'Pintor para exterior en Yerba Buena',
-  'Cerrajero cerca de San Miguel de Tucumán'
+  'Tengo una pérdida de agua',
+  'No me anda el aire',
+  'Se rompió una cerradura',
+  'Necesito limpieza',
+  'Busco electricista urgente'
 ]
 
 export function AsistenteIA(): React.ReactElement {
@@ -64,23 +72,22 @@ export function AsistenteIA(): React.ReactElement {
   const [mostrarEjemplos, setMostrarEjemplos] = useState(true)
   const scrollRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const contextoRef = useRef<ContextoAsistente>({})
 
   // Auto-scroll al último mensaje
   useEffect(() => {
     scrollRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [mensajes])
 
-  const enviarMensaje = async (e: FormEvent) => {
-    e.preventDefault()
-    if (!input.trim() || cargando) return
+  const enviarTexto = async (texto: string) => {
+    const mensaje = texto.trim()
+    if (!mensaje || cargando) return
 
-    const mensajeUsuario: Mensaje = {
+    setMensajes(prev => [...prev, {
       id: crypto.randomUUID(),
       rol: 'usuario',
-      contenido: input.trim()
-    }
-
-    setMensajes(prev => [...prev, mensajeUsuario])
+      contenido: mensaje
+    }])
     setInput('')
     setCargando(true)
     setMostrarEjemplos(false)
@@ -89,20 +96,33 @@ export function AsistenteIA(): React.ReactElement {
       const res = await fetch('/api/asistente', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mensaje: input.trim() })
+        body: JSON.stringify({ mensaje, contexto: contextoRef.current })
       })
 
       const data: AsistenteResponse = await res.json()
 
-      const mensajeAsistente: Mensaje = {
+      if (!res.ok) {
+        setMensajes(prev => [...prev, {
+          id: crypto.randomUUID(),
+          rol: 'asistente',
+          contenido: data.error ?? 'Ups, hubo un error. Probá de nuevo en un momento.'
+        }])
+        return
+      }
+
+      contextoRef.current = {
+        rubro: data.parametros?.rubro,
+        provincia: data.parametros?.provincia
+      }
+
+      setMensajes(prev => [...prev, {
         id: crypto.randomUUID(),
         rol: 'asistente',
         contenido: data.respuesta,
         items: data.items,
-        parametros: data.parametros
-      }
-
-      setMensajes(prev => [...prev, mensajeAsistente])
+        parametros: data.parametros,
+        sugerencias: data.sugerencias
+      }])
     } catch {
       setMensajes(prev => [...prev, {
         id: crypto.randomUUID(),
@@ -114,6 +134,11 @@ export function AsistenteIA(): React.ReactElement {
     }
   }
 
+  const enviarMensaje = (e: FormEvent) => {
+    e.preventDefault()
+    void enviarTexto(input)
+  }
+
   const usarEjemplo = (ejemplo: string) => {
     setInput(ejemplo)
     inputRef.current?.focus()
@@ -122,6 +147,7 @@ export function AsistenteIA(): React.ReactElement {
   const limpiarChat = () => {
     setMensajes([])
     setMostrarEjemplos(true)
+    contextoRef.current = {}
   }
 
   return (
@@ -134,7 +160,7 @@ export function AsistenteIA(): React.ReactElement {
           </div>
           <div>
             <h3 className="font-extrabold text-ink">Asistente IA</h3>
-            <p className="text-xs text-muted">Ranking bayesiano • Reseñas reales</p>
+            <p className="text-xs text-muted">Contame qué necesitás y te oriento</p>
           </div>
         </div>
         {mensajes.length > 0 && (
@@ -174,7 +200,7 @@ export function AsistenteIA(): React.ReactElement {
           {mensajes.length === 0 && !mostrarEjemplos && (
             <div className="text-center text-muted py-8">
               <MessageSquare className="h-12 w-12 mx-auto mb-2 opacity-30" />
-              <p>Escribí qué necesitás y te recomiendo profesionales</p>
+              <p>Contame qué problema tenés o qué servicio buscás</p>
             </div>
           )}
 
@@ -253,6 +279,22 @@ export function AsistenteIA(): React.ReactElement {
                     ))}
                   </div>
                 )}
+
+                {msg.sugerencias && msg.sugerencias.length > 0 && (
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {msg.sugerencias.map((sugerencia) => (
+                      <button
+                        key={sugerencia.slug}
+                        type="button"
+                        onClick={() => void enviarTexto(sugerencia.nombre)}
+                        disabled={cargando}
+                        className="rounded-full border border-noa-blue/30 px-3 py-1 text-xs font-semibold text-noa-blue transition-colors hover:bg-noa-blue/10 disabled:opacity-50"
+                      >
+                        {sugerencia.nombre}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           ))}
@@ -281,7 +323,8 @@ export function AsistenteIA(): React.ReactElement {
               type="search"
               label="Tu mensaje"
               labelOculto
-              placeholder="Ej: plomero en Tafí del Valle"
+              placeholder="Ej: tengo una pérdida de agua"
+              maxLength={500}
               value={input}
               onChange={(e) => setInput(e.target.value)}
               disabled={cargando}
