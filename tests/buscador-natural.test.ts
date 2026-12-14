@@ -29,6 +29,16 @@ describe('inferirRubroDesdeTexto', () => {
     expect(inferirRubroDesdeTexto('necesito un gasista')).toBe('gas-matriculado')
   })
 
+  it('reconoce problemas frecuentes', () => {
+    expect(inferirRubroDesdeTexto('Tengo una pérdida de agua en la cocina')).toBe('plomeria')
+    expect(inferirRubroDesdeTexto('Se inunda el baño')).toBe('plomeria')
+    expect(inferirRubroDesdeTexto('No hay luz en casa')).toBe('electricidad')
+    expect(inferirRubroDesdeTexto('Huele a gas en la cocina')).toBe('gas-matriculado')
+    expect(inferirRubroDesdeTexto('Se rompió la cerradura')).toBe('cerrajeria')
+    expect(inferirRubroDesdeTexto('Tengo una pérdida de gas')).toBe('gas-matriculado')
+    expect(inferirRubroDesdeTexto('Hay una fuga de gas en la cocina')).toBe('gas-matriculado')
+  })
+
   it('devuelve undefined si no reconoce ningún rubro', () => {
     expect(inferirRubroDesdeTexto('hola, buenas tardes')).toBeUndefined()
   })

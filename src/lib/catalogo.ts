@@ -67,28 +67,28 @@ export async function obtenerRubrosConPerfiles(
  * y los valores son slugs reales del catálogo.
  */
 const SINONIMOS_RUBRO: Record<string, readonly string[]> = {
-  plomeria: ['plomero', 'canilla', 'cano', 'desague', 'destapacion', 'filtracion', 'inodoro', 'termotanque'],
-  electricidad: ['electricista', 'enchufe', 'cortocircuito', 'tablero', 'luminaria', 'cable', 'luz'],
+  plomeria: ['plomero', 'canilla', 'cano', 'desague', 'destapacion', 'filtracion', 'inodoro', 'termotanque', 'perdida', 'fuga', 'inundacion', 'inunda', 'bano', 'ducha'],
+  electricidad: ['electricista', 'enchufe', 'cortocircuito', 'tablero', 'luminaria', 'cable', 'luz', 'apagon', 'tension'],
   'gas-matriculado': ['gasista', 'gas', 'calefon', 'estufa', 'caldera', 'hornalla', 'anafe'],
-  albanileria: ['albanil', 'ladrillo', 'revoque', 'contrapiso', 'mamposteria'],
-  pintura: ['pintor', 'pintura', 'pintar'],
+  albanileria: ['albanil', 'ladrillo', 'revoque', 'contrapiso', 'mamposteria', 'pared', 'grieta', 'raja'],
+  pintura: ['pintor', 'pintura', 'pintar', 'barniz', 'laca'],
   carpinteria: ['carpintero', 'placard', 'madera', 'mueble'],
   herreria: ['herrero', 'reja', 'porton', 'soldar', 'soldadura'],
-  cerrajeria: ['cerrajero', 'cerradura', 'llave', 'candado'],
+  cerrajeria: ['cerrajero', 'cerradura', 'llave', 'candado', 'cerrojo'],
   'aire-acondicionado': ['aire', 'refrigeracion', 'heladera', 'freezer', 'split'],
   'pisos-ceramicos': ['piso', 'ceramico', 'ceramica', 'porcelanato'],
   'durlock-yeseria': ['durlock', 'yeso', 'yesero', 'yeseria'],
   'techistas-impermeabilizacion': ['techo', 'gotera', 'impermeabilizacion', 'tejado'],
   vidrieria: ['vidrio', 'vidriero', 'cristal', 'espejo', 'ventana'],
-  'jardineria-poda': ['jardinero', 'jardin', 'cesped', 'poda', 'arbol', 'planta'],
+  'jardineria-poda': ['jardinero', 'jardin', 'cesped', 'poda', 'arbol', 'planta', 'pasto', 'maleza'],
   'cuidado-del-hogar': ['empleada', 'domestica'],
   pileteros: ['piletero', 'piscina', 'pileta', 'clorador'],
   'control-plagas': ['plaga', 'fumigacion', 'fumigador', 'cucaracha', 'rata', 'termita'],
-  limpieza: ['limpieza', 'limpiar', 'aseo', 'limpiador', 'limpiadora'],
+  limpieza: ['limpieza', 'limpiar', 'aseo', 'limpiador', 'limpiadora', 'mugre', 'sucio', 'suciedad'],
   tapiceria: ['tapicero', 'tapizado', 'sillon'],
   'alarmas-camaras': ['alarma', 'camara', 'seguridad', 'monitoreo'],
   'fletes-mudanzas': ['flete', 'mudanza', 'camion', 'transporte'],
-  'mecanica-automotor': ['mecanico', 'mecanica', 'auto', 'automotor', 'taller'],
+  'mecanica-automotor': ['mecanico', 'mecanica', 'auto', 'automotor', 'taller', 'coche', 'vehiculo'],
   'mecanica-motos': ['moto', 'motocicleta'],
   gomeria: ['gomeria', 'gomero', 'neumatico', 'cubierta'],
   'chapa-pintura': ['chapa', 'abolladura'],
@@ -222,6 +222,12 @@ export function inferirRubroDesdeTexto(texto: string): string | undefined {
     }
   }
   if (mejor) return mejor.slug
+
+  // "Pérdida de gas" es trabajo de gasista, no de plomería: la palabra del
+  // problema aparece antes que "gas" y el orden no puede decidir una urgencia.
+  if (buscadas.has('gas') && (buscadas.has('perdida') || buscadas.has('fuga'))) {
+    return 'gas-matriculado'
+  }
 
   for (const palabra of palabras) {
     const slug = POR_SINONIMO.get(palabra)
