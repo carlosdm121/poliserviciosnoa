@@ -3,16 +3,19 @@
  *
  * Regla de oro: solo se cachea contenido público e inmutable.
  * - `/_next/static/*`: caché primero (esos archivos llevan hash y no cambian).
- * - Imágenes de Cloudinary: caché primero.
  * - Navegaciones públicas: red primero; si no hay red, lo último cacheado.
  * - Panel, admin, login, registro y API: NUNCA pasan por el service worker.
  *   Son datos privados, cambian en cada request y cachearlos rompe la
  *   navegación entre rebuilds.
+ *
+ * Las imágenes de Cloudinary no se interceptan. El navegador ya las cachea
+ * 30 días por su `Cache-Control`, y el `fetch` del worker está sujeto a la CSP
+ * del sitio (`connect-src` sin Cloudinary): interceptarlas las rompía en el
+ * panel con un 503 de "Sin conexión".
  */
 
-const VERSION = 'v2'
+const VERSION = 'v3'
 const CACHE_ESTATICOS = 'poliservicios-estaticos-' + VERSION
-const CACHE_IMAGENES = 'poliservicios-imagenes-' + VERSION
 
 /** Rutas que nunca se interceptan ni se cachean. */
 function esPrivada(url) {
@@ -41,10 +44,6 @@ function esEstatico(url) {
   )
 }
 
-function esImagen(url) {
-  return url.indexOf('res.cloudinary.com') !== -1
-}
-
 function respuestaSinConexion() {
   return new Response('Sin conexión. Revisá tu internet y probá de nuevo.', {
     status: 503,
@@ -62,7 +61,7 @@ self.addEventListener('activate', function (event) {
       return Promise.all(
         nombres
           .filter(function (nombre) {
-            return nombre !== CACHE_ESTATICOS && nombre !== CACHE_IMAGENES
+            return nombre !== CACHE_ESTATICOS
           })
           .map(function (nombre) {
             return caches.delete(nombre)
@@ -121,27 +120,5 @@ self.addEventListener('fetch', function (event) {
     return
   }
 
-  if (esImagen(request.url)) {
-    event.respondWith(
-      caches.open(CACHE_IMAGENES).then(function (cache) {
-        return cache.match(request).then(function (respuesta) {
-          if (respuesta) return respuesta
-
-          return fetch(request).then(function (respuestaRed) {
-            if (respuestaRed.ok) {
-              const copia = respuestaRed.clone()
-              cache.put(request, copia).catch(function () {
-                // Sin caché para esta imagen: se vuelve a pedir la próxima vez.
-              })
-            }
-
-            return respuestaRed
-          })
-        })
-      }).catch(respuestaSinConexion),
-    )
-    return
-  }
-
-  // Cualquier otro GET (RSC, datos) sigue su curso normal por la red.
+  // Cualquier otro GET (imágenes, RSC, datos) sigue su curso normal por la red.
 })
