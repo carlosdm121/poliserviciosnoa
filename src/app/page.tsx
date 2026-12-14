@@ -41,14 +41,14 @@ export async function generateMetadata(): Promise<Metadata> {
     'Contactá directo por WhatsApp.'
 
   return {
-    title: `${NOMBRE_PAGINA} — Encontrá un profesional en el NOA`,
+    title: `${NOMBRE_PAGINA} — Encontrá un profesional en toda la Argentina`,
     description: descripcion,
     alternates: { canonical: '/' },
     openGraph: {
       type: 'website',
       locale: 'es_AR',
       siteName: NOMBRE_PAGINA,
-      title: `${NOMBRE_PAGINA} — Encontrá un profesional en el NOA`,
+      title: `${NOMBRE_PAGINA} — Encontrá un profesional en toda la Argentina`,
       description: descripcion,
       url: '/',
       images: [
@@ -56,13 +56,13 @@ export async function generateMetadata(): Promise<Metadata> {
           url: '/opengraph-image',
           width: 1200,
           height: 630,
-          alt: `${NOMBRE_PAGINA} — Profesionales en el NOA argentino`,
+          alt: `${NOMBRE_PAGINA} — Profesionales en toda la Argentina`,
         },
       ],
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${NOMBRE_PAGINA} — Encontrá un profesional en el NOA`,
+      title: `${NOMBRE_PAGINA} — Encontrá un profesional en toda la Argentina`,
       description: descripcion,
       images: ['/opengraph-image'],
     },
@@ -262,7 +262,7 @@ export default async function HomePage(): Promise<React.ReactElement> {
 
       {/* Identidad regional: siempre visible. */}
       <p className="mx-auto max-w-6xl px-4 py-2 text-xs font-bold tracking-[0.18em] text-noa-cyan text-center">
-        Hecha en Tucumán para todo el NOA.
+        Hecha en Tucumán para toda la Argentina.
       </p>
 
       {/* ------------------------------------------------------------------

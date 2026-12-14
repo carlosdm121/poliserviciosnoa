@@ -5,7 +5,7 @@ import type { Metadata } from 'next'
 export const metadata: Metadata = {
   title: 'Términos y condiciones',
   description:
-    'Términos y condiciones de uso de PoliserviciosNOA: plataforma de intermediación entre clientes y profesionales del NOA argentino.',
+    'Términos y condiciones de uso de PoliserviciosNOA: plataforma de intermediación entre clientes y profesionales de toda la Argentina.',
 }
 export const dynamic = 'force-dynamic'
 

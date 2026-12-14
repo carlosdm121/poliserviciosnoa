@@ -32,7 +32,7 @@ export async function generateMetadata({
   return {
     title: `Búsqueda${suffix}`,
     description: q
-      ? `Resultados de búsqueda para "${q}" en el NOA argentino.`
+      ? `Resultados de búsqueda para "${q}" en toda la Argentina.`
       : 'Buscá profesionales por rubro, provincia y ciudad.',
     alternates: { canonical: '/buscar' },
     ...(tieneFiltros ? { robots: { index: false, follow: true } } : {}),

@@ -45,7 +45,7 @@ const manrope = Manrope({
 export const metadata: Metadata = {
   metadataBase: new URL('https://poliserviciosnoa.vercel.app'),
   title: {
-    default: `${NOMBRE_PAGINA} — Encontrá un profesional en el NOA`,
+    default: `${NOMBRE_PAGINA} — Encontrá un profesional en toda la Argentina`,
     template: `%s | ${NOMBRE_PAGINA}`,
   },
   description:
@@ -57,7 +57,7 @@ export const metadata: Metadata = {
     'plomero Tucumán',
     'electricista Salta',
     'servicios Jujuy',
-    'oficios NOA',
+    'oficios Argentina',
   ],
   openGraph: {
     type: 'website',
@@ -68,7 +68,7 @@ export const metadata: Metadata = {
         url: '/opengraph-image',
         width: 1200,
         height: 630,
-        alt: `${NOMBRE_PAGINA} — Profesionales en el NOA argentino`,
+        alt: `${NOMBRE_PAGINA} — Profesionales en toda la Argentina`,
       },
     ],
   },
