@@ -16,6 +16,7 @@ import {
   reactivarPerfil,
   resolverEmpresa,
   suspenderDesdePanel,
+  verificarEmailManual,
   verificarWhatsappManual,
 } from '@/services/admin'
 import {
@@ -193,6 +194,21 @@ export async function adminVerificarWhatsapp(datos: FormData): Promise<void> {
 
   refrescarPanel()
   volver(datos, resultado.ok, resultado.ok ? 'Número verificado a mano.' : resultado.error)
+}
+
+/** Marca el email como verificado a mano. */
+export async function adminVerificarEmail(datos: FormData): Promise<void> {
+  const admin = await exigirAdmin()
+  if (!admin.ok) return volver(datos, false, admin.error)
+
+  const resultado = await verificarEmailManual({
+    profileId: texto(datos, 'profileId'),
+    motivo: texto(datos, 'motivo'),
+    actor: admin.data,
+  })
+
+  refrescarPanel()
+  volver(datos, resultado.ok, resultado.ok ? 'Email verificado a mano.' : resultado.error)
 }
 
 /** Cambia el número de WhatsApp de un perfil desde el panel. */

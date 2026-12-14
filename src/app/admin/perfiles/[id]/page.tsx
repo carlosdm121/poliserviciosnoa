@@ -9,6 +9,7 @@ import {
   adminRevisarMatricula,
   adminResolverEmpresa,
   adminResolverRiesgoForm,
+  adminVerificarEmail,
   adminVerificarWhatsapp,
 } from '@/app/actions/admin'
 import { Aviso } from '@/components/admin/Aviso'
@@ -67,7 +68,15 @@ export default async function PaginaPerfil({
         <dl className="tarjeta space-y-2 p-4 text-sm">
           <div>
             <dt className="font-bold uppercase">Email</dt>
-            <dd>{perfil.user.email}</dd>
+            <dd>
+              {perfil.user.email}{' '}
+              <span className="etiqueta">
+                {perfil.user.emailVerified ? 'Verificado' : 'Sin verificar'}
+              </span>
+            </dd>
+            {perfil.user.emailVerified ? (
+              <dd className="text-muted">Verificado el {fechaHora(perfil.user.emailVerified)}</dd>
+            ) : null}
           </div>
           <div>
             <dt className="font-bold uppercase">WhatsApp</dt>
@@ -203,6 +212,28 @@ export default async function PaginaPerfil({
                 Marcar verificado
               </button>
             </form>
+          </section>
+
+          <section className="tarjeta p-4">
+            <h2 className="font-black uppercase">Verificar email a mano</h2>
+            <p className="text-sm text-muted">
+              Para quien no puede abrir el enlace de verificación. Sin el email verificado, el
+              perfil no se publica. Queda registrado quién lo hizo.
+            </p>
+            {perfil.user.emailVerified ? (
+              <p className="mt-3 text-sm text-muted">
+                Este email ya está verificado desde el {fechaHora(perfil.user.emailVerified)}.
+              </p>
+            ) : (
+              <form action={adminVerificarEmail} className="mt-3 space-y-2">
+                <input type="hidden" name="profileId" value={perfil.id} />
+                <input type="hidden" name="ruta" value={ruta} />
+                <input name="motivo" className="campo" placeholder="Cómo se confirmó" required />
+                <button className="btn-secundario px-3 py-1 text-sm" type="submit">
+                  Marcar verificado
+                </button>
+              </form>
+            )}
           </section>
 
           <section className="tarjeta p-4">

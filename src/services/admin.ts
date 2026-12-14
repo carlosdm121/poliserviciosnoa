@@ -181,7 +181,7 @@ export async function perfilDetalleAdmin(profileId: string) {
       companyRejectionReason: true,
       createdAt: true,
       destacadoHasta: true,
-      user: { select: { id: true, email: true, createdAt: true } },
+      user: { select: { id: true, email: true, emailVerified: true, createdAt: true } },
       baseCity: { select: { name: true, province: true } },
       coverage: { select: { city: { select: { name: true, province: true } } } },
       categories: {
@@ -422,6 +422,65 @@ export async function verificarWhatsappManual(params: {
   await sincronizarPublicacion(perfil.id)
 
   logger.info('admin: whatsapp verificado a mano', {
+    profileId: perfil.id,
+    actor: params.actor.email,
+  })
+
+  return ok(null)
+}
+
+/**
+ * Marca el email de la cuenta como verificado a mano.
+ *
+ * Es la salida cuando el profesional no puede abrir el enlace de verificación
+ * (cayó en spam, cargó un correo al que no tiene acceso). Sin esto su perfil
+ * no se publica (`EMAIL_SIN_VERIFICAR`), así que también se resincroniza la
+ * publicación. El motivo y quién lo hizo quedan en auditoría.
+ */
+export async function verificarEmailManual(params: {
+  profileId: string
+  motivo: string
+  actor: ActorAuditoria
+}): Promise<Resultado<null>> {
+  const motivo = params.motivo.trim()
+
+  if (motivo.length < 5) {
+    return err('Escribí por qué verificás el email a mano.', ERROR_CODES.VALIDACION)
+  }
+
+  const perfil = await prisma.profile.findUnique({
+    where: { id: params.profileId },
+    select: {
+      id: true,
+      userId: true,
+      user: { select: { email: true, emailVerified: true } },
+    },
+  })
+
+  if (!perfil) return err('No encontramos ese perfil.', ERROR_CODES.NO_ENCONTRADO)
+
+  await prisma.$transaction(async (tx) => {
+    await tx.user.update({
+      where: { id: perfil.userId },
+      data: { emailVerified: new Date() },
+    })
+
+    await registrarAuditoria(
+      {
+        actor: params.actor,
+        accion: 'perfil.email_manual',
+        entidad: 'User',
+        entidadId: perfil.userId,
+        antes: { verificado: perfil.user.emailVerified !== null },
+        despues: { verificado: true, motivo },
+      },
+      tx,
+    )
+  })
+
+  await sincronizarPublicacion(perfil.id)
+
+  logger.info('admin: email verificado a mano', {
     profileId: perfil.id,
     actor: params.actor.email,
   })
