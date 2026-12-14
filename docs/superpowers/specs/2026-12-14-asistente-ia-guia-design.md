@@ -77,6 +77,12 @@ actual devuelve el primer sinónimo que aparece en la frase y una palabra
 demasiado amplia desvía rubros que ya funcionan. `luz` ya existe en el
 diccionario actual y se mantiene.
 
+**Excepción de seguridad.** `perdida` y `fuga` se agregan a plomería, pero una
+frase que también menciona `gas` se clasifica como `gas-matriculado`. Sin esta
+regla, "pérdida de gas" caería en plomería porque la palabra del problema
+aparece antes que "gas". No es el recuadro de urgencias: solo asegura que el
+rubro correcto gane.
+
 ### Contexto
 
 Archivo nuevo: `src/lib/asistente.ts`. Contiene funciones puras, sin base de
@@ -95,6 +101,7 @@ export type ParametrosAsistente = {
 }
 
 export function leerContexto(valor: unknown): ContextoAsistente
+export function leerMensaje(valor: unknown): string | undefined
 export function extraerParametros(
   mensaje: string,
   contexto?: ContextoAsistente,
@@ -103,6 +110,9 @@ export function extraerParametros(
 
 `leerContexto` descarta cualquier valor que no sea un slug del catálogo o una
 provincia válida. Acepta `unknown` porque el dato viene del cliente.
+
+`leerMensaje` recorta el texto y lo acepta solo si es un string de 1 a 500
+caracteres. La ruta usa el mismo límite para devolver `400`.
 
 `extraerParametros` mueve la lógica que hoy vive en la ruta y agrega el
 contexto como respaldo:
@@ -288,6 +298,8 @@ it('reconoce problemas frecuentes', () => {
   expect(inferirRubroDesdeTexto('No hay luz en casa')).toBe('electricidad')
   expect(inferirRubroDesdeTexto('Huele a gas en la cocina')).toBe('gas-matriculado')
   expect(inferirRubroDesdeTexto('Se rompió la cerradura')).toBe('cerrajeria')
+  expect(inferirRubroDesdeTexto('Tengo una pérdida de gas')).toBe('gas-matriculado')
+  expect(inferirRubroDesdeTexto('Hay una fuga de gas en la cocina')).toBe('gas-matriculado')
 })
 ```
 
@@ -303,8 +315,10 @@ Pruebas de las funciones puras:
   `electricidad`.
 - `leerContexto({ rubro: 'inventado', provincia: 'MARTE' })` devuelve `{}`.
 - `leerContexto({ rubro: 'plomeria', provincia: 'SALTA' })` conserva ambos.
-- `sugerirRubros('Necesito ayuda con algo de mi casa')` devuelve al menos un
-  rubro con `slug` y `nombre`.
+- `leerMensaje('a'.repeat(501))` devuelve `undefined`; 500 caracteres se
+  aceptan.
+- `sugerirRubros('Necesito ayuda con algo de mi casa')` devuelve los cuatro
+  rubros comunes; `sugerirRubros('Busco una niñera')` devuelve `nineras`.
 
 ## 6. Fuera de alcance
 
@@ -322,10 +336,11 @@ Pruebas de las funciones puras:
 
 1. "Tengo una pérdida de agua en la cocina" devuelve recomendaciones de
    Plomería, no la pregunta genérica.
-2. "Busco un plomero" y después "en Salta" mantiene el rubro y filtra por Salta.
-3. "Necesito ayuda con algo de mi casa" muestra hasta 4 rubros sugeridos
+2. "Tengo una pérdida de gas" devuelve Gasista matriculado, no Plomería.
+3. "Busco un plomero" y después "en Salta" mantiene el rubro y filtra por Salta.
+4. "Necesito ayuda con algo de mi casa" muestra hasta 4 rubros sugeridos
    clickeables.
-4. Un mensaje de 501 caracteres devuelve `400` y el chat muestra el error.
-5. La consulta 31 en un minuto devuelve `429` y el chat muestra el error.
-6. El asistente aparece en la home después del hero.
-7. `npm run typecheck`, `npm test` y `npm run lint` pasan.
+5. Un mensaje de 501 caracteres devuelve `400` y el chat muestra el error.
+6. La consulta 31 en un minuto devuelve `429` y el chat muestra el error.
+7. El asistente aparece en la home después del hero.
+8. `npm run typecheck`, `npm test` y `npm run lint` pasan.
