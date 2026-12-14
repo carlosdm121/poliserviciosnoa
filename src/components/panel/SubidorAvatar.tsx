@@ -1,7 +1,6 @@
 'use client'
 
 import Image from 'next/image'
-import { useRouter } from 'next/navigation'
 import { useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/Button'
@@ -18,9 +17,13 @@ type Props = {
  * Usa la misma compresión y los mismos límites que la galería, pero sube por
  * su propia ruta: el avatar no ocupa un lugar de las 20 fotos ni publica el
  * perfil por sí solo.
+ *
+ * No recarga la página al terminar: la vista se actualiza con la respuesta del
+ * POST. Recargarla volvía a pedir catálogo y perfil solo para cambiar la foto,
+ * y cualquier falla de la base dejaba la pantalla de error sobre un guardado
+ * que ya estaba bien.
  */
 export function SubidorAvatar({ avatarUrlInicial, nombre }: Props): React.ReactElement {
-  const router = useRouter()
   const inputRef = useRef<HTMLInputElement>(null)
 
   const [avatarUrl, setAvatarUrl] = useState(avatarUrlInicial)
@@ -106,7 +109,6 @@ export function SubidorAvatar({ avatarUrlInicial, nombre }: Props): React.ReactE
         }
 
         setAvatarUrl(url)
-        router.refresh()
       } catch {
         setError('La respuesta no trajo la foto. Probá de nuevo.')
       }
@@ -141,7 +143,6 @@ export function SubidorAvatar({ avatarUrlInicial, nombre }: Props): React.ReactE
       }
 
       setAvatarUrl(null)
-      router.refresh()
     } catch {
       setError('Se cortó la conexión. Probá de nuevo.')
     } finally {
