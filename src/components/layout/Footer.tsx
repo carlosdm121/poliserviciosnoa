@@ -1,7 +1,5 @@
 import Link from 'next/link'
 
-import { PROVINCIAS, PROVINCIAS_LISTA } from '@/lib/constantes'
-
 /**
  * Pie de página.
  * 
@@ -15,7 +13,7 @@ export function Footer(): React.ReactElement {
   const nombrePagina = 'PoliserviciosNOA'
 
   return (
-    <footer className="bg-noa-navy text-noa-ink">
+    <footer className="bg-noa-navy text-noa-silver">
       <div className="mx-auto max-w-6xl px-4 py-14">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
@@ -29,16 +27,16 @@ export function Footer(): React.ReactElement {
           <div>
             <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-noa-mist">Provincias</h2>
             <ul className="mt-4 space-y-1">
-              {PROVINCIAS_LISTA.map((provincia) => (
-                <li key={provincia}>
-                  <Link
-                    href={`/${PROVINCIAS[provincia].slug}`}
-                    className="inline-flex min-h-[36px] items-center text-sm text-noa-mist/80 transition-colors hover:text-noa-cyan"
-                  >
-                    {PROVINCIAS[provincia].nombre}
-                  </Link>
-                </li>
-              ))}
+              <li>
+                {/* Las 24 provincias viven en la home: un listado completo acá
+                    alargaba el pie de todas las páginas. */}
+                <Link
+                  href="/#titulo-provincias"
+                  className="inline-flex min-h-[36px] items-center text-sm text-noa-mist/80 transition-colors hover:text-noa-cyan"
+                >
+                  Buscá por provincia
+                </Link>
+              </li>
             </ul>
           </div>
 
@@ -126,7 +124,7 @@ export function Footer(): React.ReactElement {
             </ul>
           </div>
 
-          <div className="border-t border-noa-navy/10 px-4 py-6">
+          <div className="border-t border-noa-mist/20 py-6 md:col-span-full">
             <div className="mx-auto max-w-6xl space-y-3 text-xs text-noa-mist">
               <p>© {anio} {nombrePagina}. Hecho en Tucumán, Argentina.</p>
               <p>
