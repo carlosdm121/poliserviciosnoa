@@ -26,6 +26,7 @@ import {
   reasignarLocalidad,
 } from '@/services/admin-catalogo'
 import { guardarConfiguracion } from '@/services/admin-config'
+import { restablecerPasswordUsuario, type PasswordRestablecida } from '@/services/admin-password'
 import { resolverQueja, resolverReporte } from '@/services/admin-moderacion'
 import { registrarAuditoria } from '@/services/auditoria'
 import {
@@ -85,7 +86,6 @@ function volver(datos: FormData, correcto: boolean, mensaje: string): never {
 function refrescarPanel(): void {
   revalidatePath('/admin')
   revalidatePath('/admin/perfiles')
-  revalidatePath('/admin/aprobaciones')
   revalidatePath('/admin/empresas')
   revalidatePath('/admin/matriculas')
   revalidatePath('/admin/riesgos')
@@ -161,6 +161,23 @@ export async function adminAccionPerfil(datos: FormData): Promise<void> {
 
   refrescarPanel()
   volver(datos, resultado.ok, resultado.ok ? 'Listo.' : resultado.error)
+}
+
+/**
+ * Genera una contraseña temporal y la devuelve para que el administrador se la
+ * pase por WhatsApp. No redirige: el componente cliente muestra la clave una
+ * sola vez.
+ */
+export async function adminRestablecerPassword(
+  datos: FormData,
+): Promise<Resultado<PasswordRestablecida>> {
+  const admin = await exigirSuperAdmin()
+  if (!admin.ok) return admin
+
+  return restablecerPasswordUsuario({
+    email: texto(datos, 'email'),
+    actor: admin.data,
+  })
 }
 
 /** Marca el número como verificado a mano. */
@@ -481,7 +498,6 @@ export async function adminGuardarConfiguracion(datos: FormData): Promise<void> 
 
   const resultado = await guardarConfiguracion(
     {
-      aprobacionManual: marcado(datos, 'aprobacionManual'),
       minPerfiles: numero(datos, 'minPerfiles'),
       diasGracia: numero(datos, 'diasGracia'),
       dominios: texto(datos, 'dominios')

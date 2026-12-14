@@ -14,9 +14,8 @@ function uno(valor: string | string[] | undefined): string {
 /**
  * Configuración del sitio.
  *
- * Cada campo tiene consecuencia inmediata y visible. La aprobación manual
- * resincroniza todos los perfiles, así que el texto lo dice antes de guardar:
- * nadie debería descubrir por sorpresa que apagó el sitio.
+ * Cada campo tiene consecuencia inmediata y visible. Los textos lo dicen antes
+ * de guardar, para que nadie descubra por sorpresa el efecto de un cambio.
  */
 export default async function PaginaConfiguracion({
   searchParams,
@@ -40,26 +39,6 @@ export default async function PaginaConfiguracion({
 
       <form action={adminGuardarConfiguracion} className="mt-6 space-y-6">
         <input type="hidden" name="ruta" value="/admin/configuracion" />
-
-        <fieldset className="tarjeta p-4">
-          <legend className="px-2 font-extrabold text-ink uppercase">Aprobación de altas</legend>
-          <label className="mt-2 flex items-start gap-3">
-            <input
-              name="aprobacionManual"
-              type="checkbox"
-              defaultChecked={config.aprobacionManual}
-              className="mt-1 h-5 w-5 accent-black"
-            />
-            <span>
-              <span className="font-bold">Revisar cada alta antes de publicarla</span>
-              <span className="block text-sm text-muted">
-                Al activarlo, todos los perfiles pasan a revisión y el sitio se queda sin nuevos
-                profesionales hasta que alguien los apruebe. Al desactivarlo, se publican todos los
-                que estén aprobados.
-              </span>
-            </span>
-          </label>
-        </fieldset>
 
         <fieldset className="tarjeta p-4">
           <legend className="px-2 font-extrabold text-ink uppercase">Rubros</legend>

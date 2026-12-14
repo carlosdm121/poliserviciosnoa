@@ -139,9 +139,6 @@ export default async function PaginaPerfil({
                 placeholder="Motivo (obligatorio al rechazar o suspender)"
               />
               <div className="flex flex-wrap gap-2">
-                <button name="accion" value="aprobar" className="btn-primario px-3 py-1 text-sm">
-                  Aprobar y publicar
-                </button>
                 <button name="accion" value="rechazar" className="btn-secundario px-3 py-1 text-sm">
                   Rechazar
                 </button>

@@ -246,35 +246,6 @@ export async function perfilDetalleAdmin(profileId: string) {
   return { ...perfil, whatsappE164: decryptField(perfil.whatsappE164) }
 }
 
-/** Cola de altas esperando aprobación. */
-export async function listarAprobaciones(paginaPedida?: number) {
-  const where: Prisma.ProfileWhereInput = { moderationStatus: 'PENDING_REVIEW' }
-
-  const total = await prisma.profile.count({ where })
-  const pagina = calcularPagina(total, normalizarPagina(paginaPedida), POR_PAGINA)
-
-  const filas = await prisma.profile.findMany({
-    where,
-    orderBy: { createdAt: 'asc' },
-    skip: (pagina.pagina - 1) * pagina.porPagina,
-    take: pagina.porPagina,
-    select: {
-      id: true,
-      name: true,
-      slug: true,
-      type: true,
-      companyName: true,
-      whatsappE164: true,
-      whatsappVerifiedAt: true,
-      createdAt: true,
-      user: { select: { email: true } },
-      baseCity: { select: { name: true, province: true } },
-    },
-  })
-
-  return { filas, pagina }
-}
-
 /** Constancias de inscripción cargadas y todavía sin resolver. */
 export async function listarEmpresasPendientes(paginaPedida?: number) {
   const where: Prisma.ProfileWhereInput = {
@@ -344,7 +315,6 @@ export async function listarMatriculas(paginaPedida?: number) {
 
 /** Contadores del resumen. Una consulta por bandeja, en paralelo. */
 export async function contarBandejas(): Promise<{
-  aprobaciones: number
   empresas: number
   matriculas: number
   riesgos: number
@@ -354,7 +324,6 @@ export async function contarBandejas(): Promise<{
   tickets: number
 }> {
   const [
-    aprobaciones,
     empresas,
     matriculas,
     riesgos,
@@ -373,7 +342,7 @@ export async function contarBandejas(): Promise<{
     prisma.supportTicket.count({ where: { estado: { in: ['ABIERTO', 'EN_CURSO'] } } }),
   ])
 
-  return { aprobaciones, empresas, matriculas, riesgos, reportes, reclamos, bloqueos, tickets }
+  return { empresas, matriculas, riesgos, reportes, reclamos, bloqueos, tickets }
 }
 
 /** Reactiva un perfil suspendido o rechazado. Pasa por la regla de moderación. */

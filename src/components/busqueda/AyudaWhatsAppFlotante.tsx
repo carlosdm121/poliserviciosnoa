@@ -1,16 +1,17 @@
 'use client'
 
+import { WHATSAPP_PORTAL_NUMERO } from '@/lib/constantes'
+
 /**
  * Botón flotante WhatsApp: "¿Te ayudamos a armar tu perfil?"
  * Solo en /publica-tu-servicio y /registro
  */
 export function AyudaWhatsAppFlotante(): React.ReactElement {
-  const telefono = '5493813845345'
   const mensaje = encodeURIComponent('Hola, necesito ayuda para armar mi perfil en PoliserviciosNOA.')
 
   return (
     <a
-      href={`https://wa.me/${telefono}?text=${mensaje}`}
+      href={`https://wa.me/${WHATSAPP_PORTAL_NUMERO}?text=${mensaje}`}
       target="_blank"
       rel="noopener noreferrer"
       className="fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-full bg-green-500 px-4 py-3 shadow-lg hover:bg-green-600 transition-colors animate-bounce-in"

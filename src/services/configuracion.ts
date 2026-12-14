@@ -1,7 +1,6 @@
 import { normalizarDominios } from '@/lib/admin'
 import { env } from '@/lib/env'
 import { prisma } from '@/lib/prisma'
-import { BANDERA_APROBACION_MANUAL, exigeAprobacionManual } from '@/services/ajustes'
 
 /**
  * Lectura de la configuración del sitio.
@@ -12,7 +11,6 @@ import { BANDERA_APROBACION_MANUAL, exigeAprobacionManual } from '@/services/aju
  */
 
 export const CLAVES_CONFIG = {
-  aprobacionManual: BANDERA_APROBACION_MANUAL,
   minPerfiles: 'minProfilesToOpenCategory',
   diasGracia: 'paymentGraceDays',
   dominios: 'disposableEmailDomains',
@@ -22,7 +20,6 @@ export const MIN_PERFILES_POR_DEFECTO = 3
 export const DIAS_GRACIA_POR_DEFECTO = env.payment.graceDays
 
 export type ConfiguracionAdmin = {
-  aprobacionManual: boolean
   minPerfiles: number
   diasGracia: number
   dominios: string[]
@@ -37,9 +34,6 @@ export async function obtenerConfiguracion(): Promise<ConfiguracionAdmin> {
   const valores = new Map(filas.map((fila) => [fila.key, fila.value]))
 
   return {
-    aprobacionManual:
-      valores.get(CLAVES_CONFIG.aprobacionManual) === true ||
-      valores.get(CLAVES_CONFIG.aprobacionManual) === 'true',
     minPerfiles: enteroEnRango(
       valores.get(CLAVES_CONFIG.minPerfiles),
       0,
@@ -83,8 +77,6 @@ export async function dominiosDesechablesExtra(): Promise<string[]> {
     return []
   }
 }
-
-export { exigeAprobacionManual }
 
 function enteroEnRango(
   valor: unknown,

@@ -47,7 +47,6 @@ describe('permisos del panel', () => {
     const permitidas = [
       'inicio',
       'perfiles',
-      'aprobaciones',
       'riesgos',
       'empresas',
       'matriculas',
@@ -161,6 +160,10 @@ describe('acciones del panel', () => {
     ]) {
       expect(cuerpoDe(nombre)).toContain('exigirSuperAdmin(')
     }
+  })
+
+  it('el restablecimiento de contraseña exige ADMIN', () => {
+    expect(cuerpoDe('adminRestablecerPassword')).toContain('exigirSuperAdmin(')
   })
 })
 

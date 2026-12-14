@@ -2,7 +2,6 @@ import { Prisma, PrismaClient } from '@prisma/client'
 
 import { GRUPOS } from './data/categories'
 import { CIUDADES } from './data/cities'
-import { BANDERA_APROBACION_MANUAL } from '@/services/ajustes'
 
 /**
  * Carga idempotente del catálogo.
@@ -173,28 +172,6 @@ async function main(): Promise<void> {
       // cambiar la variable de entorno y correr el seed, no editar la base.
       amount: new Prisma.Decimal(monto),
       currency: moneda,
-    },
-  })
-
-  /**
-   * Aprobación manual activa para el lanzamiento.
-   *
-   * Arrancar con `requireManualApproval` prendido significa que cada perfil
-   * nuevo nace en `PENDING_REVIEW` y no aparece hasta que un administrador lo
-   * apruebe desde el panel. Es el colchón para los primeros perfiles, antes
-   * de que el volumen justifique dejarlo apagado. Se apaga desde el panel o
-   * desde Prisma Studio una vez que la operación está rodando.
-   */
-  await prisma.siteSetting.upsert({
-    where: { key: BANDERA_APROBACION_MANUAL },
-    create: {
-      key: BANDERA_APROBACION_MANUAL,
-      value: true,
-      updatedBy: 'seed',
-    },
-    update: {
-      value: true,
-      updatedBy: 'seed',
     },
   })
 

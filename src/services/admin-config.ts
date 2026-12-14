@@ -8,7 +8,6 @@ import {
   type ConfiguracionAdmin,
   obtenerConfiguracion,
 } from '@/services/configuracion'
-import { setExigeAprobacionManual } from '@/services/moderacion'
 import { err, ERROR_CODES, ok, type Resultado } from '@/types/resultado'
 
 /**
@@ -46,16 +45,9 @@ export async function guardarConfiguracion(
 
   const anterior = await obtenerConfiguracion()
   const antes: Prisma.InputJsonValue = {
-    aprobacionManual: anterior.aprobacionManual,
     minPerfiles: anterior.minPerfiles,
     diasGracia: anterior.diasGracia,
     dominios: anterior.dominios,
-  }
-
-  if (anterior.aprobacionManual !== entrada.aprobacionManual) {
-    const cambio = await setExigeAprobacionManual(entrada.aprobacionManual, actor.email)
-
-    if (!cambio.ok) return cambio
   }
 
   const valores: { key: string; value: Prisma.InputJsonValue }[] = [
@@ -80,7 +72,6 @@ export async function guardarConfiguracion(
         entidad: 'SiteSetting',
         antes,
         despues: {
-          aprobacionManual: entrada.aprobacionManual,
           minPerfiles,
           diasGracia,
           dominios,

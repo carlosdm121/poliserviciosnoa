@@ -45,6 +45,12 @@ vi.mock('@/lib/logger', () => ({
     error: mocks.loggerError,
   },
 }))
+vi.mock('@/lib/verificacion-email', () => ({
+  crearTokenVerificacion: vi.fn(async () => 'token-verificacion'),
+}))
+vi.mock('@/lib/email', () => ({
+  enviarEmailVerificacion: vi.fn(async () => ({ ok: true })),
+}))
 vi.mock('@/services/bloqueo', () => ({ estaBloqueado: mocks.estaBloqueado }))
 vi.mock('@/services/riesgo', () => ({
   esEmailDesechable: vi.fn(async () => false),
@@ -171,6 +177,24 @@ describe('registrarProfesional — mensajes por colisión unique', () => {
 })
 
 describe('registrarProfesional — transacción', () => {
+  it('crea el perfil ya aprobado, sin dejarlo esperando revisión', async () => {
+    mocks.transaction.mockImplementation(async (fn: (tx: unknown) => Promise<unknown>) =>
+      fn({
+        user: { create: mocks.userCreate.mockResolvedValue({ id: 'u1' }) },
+        profile: { create: mocks.profileCreate.mockResolvedValue({ id: 'p1' }) },
+      }),
+    )
+
+    const r = await registrarProfesional(entrada)
+
+    if (!r.ok) throw new Error(r.error)
+    expect(mocks.profileCreate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ moderationStatus: 'APPROVED' }),
+      }),
+    )
+  })
+
   it('hashea la contraseña antes de abrir la transacción y le pasa timeout generoso', async () => {
     transaccionQueFallar(p2002(['email']))
 

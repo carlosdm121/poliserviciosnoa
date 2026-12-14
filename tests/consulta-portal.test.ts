@@ -29,12 +29,12 @@ describe('enlaceConsultaPortal', () => {
 
   it('apunta al WhatsApp del portal con el mensaje codificado', () => {
     expect(enlaceConsultaPortal()).toBe(
-      'https://wa.me/5493813845345?text=' +
+      'https://wa.me/5493812137880?text=' +
         encodeURIComponent(
           'Hola, quiero ingresar a PoliserviciosNOA, necesito mas informacion de la pagina',
         ),
     )
-    expect(WHATSAPP_PORTAL_NUMERO).toBe('5493813845345')
+    expect(WHATSAPP_PORTAL_NUMERO).toBe('5493812137880')
   })
 
   it('el mensaje de contacto a profesionales sigue siendo el de contratación', () => {

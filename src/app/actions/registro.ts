@@ -141,7 +141,7 @@ export async function registrarProfesional(
           whatsappE164: encryptField(whatsapp),
           whatsappHash: hashValor(whatsapp),
           type: perfil.type,
-          moderationStatus: 'PENDING_REVIEW',
+          moderationStatus: 'APPROVED',
         },
       })
 

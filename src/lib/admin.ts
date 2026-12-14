@@ -16,7 +16,6 @@ export type SeccionAdmin =
   | 'inicio'
   | 'perfiles'
   | 'espacios'
-  | 'aprobaciones'
   | 'riesgos'
   | 'empresas'
   | 'matriculas'
@@ -54,14 +53,6 @@ export const SECCIONES_ADMIN: readonly Seccion[] = [
     href: '/admin',
     label: 'Resumen',
     descripcion: 'Lo que espera una decisión hoy.',
-    soloAdmin: false,
-    grupo: 'operacion',
-  },
-  {
-    key: 'aprobaciones',
-    href: '/admin/aprobaciones',
-    label: 'Aprobaciones',
-    descripcion: 'Altas esperando revisión manual.',
     soloAdmin: false,
     grupo: 'operacion',
   },

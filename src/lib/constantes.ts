@@ -105,7 +105,7 @@ export function enlaceWhatsApp(numero: string): string {
  *
  * Se usa para el aviso de pago: el comprobante se manda ahí, sin excepción.
  */
-export const WHATSAPP_PUBLICO = '+54 9 381 384 5345'
+export const WHATSAPP_PUBLICO = '+54 9 381 213-7880'
 
 /** Enlace para enviar el comprobante de pago, con el mensaje ya escrito. */
 export function enlaceComprobantePago(): string {
@@ -134,7 +134,7 @@ export function rutaPorRol(rol: string | null | undefined): string {
  * no duplicado en cada pantalla, para que un cambio de número no deje la mitad
  * de los botones apuntando al viejo.
  */
-export const WHATSAPP_PORTAL_NUMERO = '5493813845345'
+export const WHATSAPP_PORTAL_NUMERO = '5493812137880'
 
 /**
  * Mensaje del botón "Comunicate" del header.
@@ -149,4 +149,19 @@ export const MENSAJE_CONSULTA_PORTAL =
 /** Enlace del botón "Comunicate": chat directo con el WhatsApp del portal. */
 export function enlaceConsultaPortal(): string {
   return `https://wa.me/${WHATSAPP_PORTAL_NUMERO}?text=${encodeURIComponent(MENSAJE_CONSULTA_PORTAL)}`
+}
+
+/**
+ * Mensaje de quien olvidó su contraseña.
+ *
+ * La recuperación es manual a propósito: la persona escribe al WhatsApp del
+ * portal y el administrador le genera una clave nueva desde el panel. Pedirle
+ * el email en el mensaje ahorra el ida y vuelta para identificarla.
+ */
+export const MENSAJE_RECUPERACION_PASSWORD =
+  'Hola, olvidé mi contraseña de PoliserviciosNOA. Mi email de la cuenta es: '
+
+/** Enlace del login para pedir el reseteo de contraseña por WhatsApp. */
+export function enlaceRecuperacionPassword(): string {
+  return `https://wa.me/${WHATSAPP_PORTAL_NUMERO}?text=${encodeURIComponent(MENSAJE_RECUPERACION_PASSWORD)}`
 }

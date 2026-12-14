@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { adminAccionPerfil } from '@/app/actions/admin'
 import { Aviso } from '@/components/admin/Aviso'
 import { Paginacion } from '@/components/admin/Paginacion'
+import { ResetearPassword } from '@/components/admin/ResetearPassword'
 import { fechaCorta } from '@/lib/admin'
 import { exigirAccesoPagina } from '@/lib/admin-auth'
 import { PROVINCIAS, PROVINCIAS_LISTA } from '@/lib/constantes'
@@ -47,7 +48,7 @@ export default async function PaginaPerfiles({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
-  await exigirAccesoPagina('perfiles')
+  const actor = await exigirAccesoPagina('perfiles')
   const sp = await searchParams
 
   const q = uno(sp.q)
@@ -84,6 +85,12 @@ export default async function PaginaPerfiles({
       <div className="mt-4 space-y-3">
         <Aviso ok={uno(sp.ok)} error={uno(sp.error)} />
       </div>
+
+      {actor.role === 'ADMIN' && (
+        <div className="mt-4">
+          <ResetearPassword />
+        </div>
+      )}
 
       <form method="get" className="mt-6 grid gap-3 border-[3px] border-ink p-4 sm:grid-cols-2 lg:grid-cols-4">
         <label className="sm:col-span-2 lg:col-span-1">

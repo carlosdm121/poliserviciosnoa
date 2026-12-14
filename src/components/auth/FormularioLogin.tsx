@@ -7,7 +7,7 @@ import Link from 'next/link'
 
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
-import { rutaPorRol } from '@/lib/constantes'
+import { rutaPorRol, enlaceRecuperacionPassword } from '@/lib/constantes'
 
 /** El panel de destino depende del rol: `/panel` es solo para profesionales. */
 async function destinoPorRol(): Promise<string> {
@@ -107,6 +107,18 @@ export function FormularioLogin(): React.ReactElement {
       </Button>
 
       <div className="space-y-2 border-t border-line pt-6 text-sm">
+        <p>
+          ¿Olvidaste tu contraseña?{' '}
+          <a
+            href={enlaceRecuperacionPassword()}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-bold underline"
+          >
+            Escribinos por WhatsApp
+          </a>{' '}
+          y te damos una nueva.
+        </p>
         <p>
           ¿Problemas para entrar?{' '}
           <Link href="/soporte" className="font-bold underline">

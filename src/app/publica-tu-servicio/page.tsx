@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { ButtonLink } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { SectionTitle } from '@/components/ui/SectionTitle'
-import { NOMBRE_PAGINA } from '@/lib/constantes'
+import { NOMBRE_PAGINA, WHATSAPP_PORTAL_NUMERO } from '@/lib/constantes'
 import { obtenerCatalogoPerfil } from '@/services/catalogo'
 import { obtenerRubrosTop } from '@/services/catalogo'
 import { promoFundadorVigente, diasPromoFundador, formatearFinPromo, PRECIOS } from '@/lib/precios'
@@ -436,7 +436,7 @@ export default async function PaginaPublicaTuServicio(): Promise<React.ReactElem
             </ul>
 
             <a
-              href={`https://wa.me/5493813845345?text=${encodeURIComponent(`Hola, quiero el plan Destacado. Mi perfil: ${typeof window !== 'undefined' ? window.location.origin : ''}/panel/perfil`)}`}
+              href={`https://wa.me/${WHATSAPP_PORTAL_NUMERO}?text=${encodeURIComponent(`Hola, quiero el plan Destacado. Mi perfil: ${typeof window !== 'undefined' ? window.location.origin : ''}/panel/perfil`)}`}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-8 block min-h-[48px] w-full rounded-full bg-green-500 text-white font-bold inline-flex items-center justify-center gap-2 transition-colors hover:bg-green-600"

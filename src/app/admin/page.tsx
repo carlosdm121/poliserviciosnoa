@@ -19,7 +19,6 @@ export default async function PaginaAdmin() {
   const bandejas = await contarBandejas()
 
   const pendientes = [
-    { label: 'Altas por aprobar', valor: bandejas.aprobaciones, href: '/admin/aprobaciones' },
     { label: 'Constancias de empresa', valor: bandejas.empresas, href: '/admin/empresas' },
     { label: 'Matrículas por revisar', valor: bandejas.matriculas, href: '/admin/matriculas' },
     { label: 'Señales de riesgo', valor: bandejas.riesgos, href: '/admin/riesgos' },
