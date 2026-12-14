@@ -106,6 +106,7 @@ const SINONIMOS_RUBRO: Record<string, readonly string[]> = {
   traducciones: ['traductor', 'traduccion', 'idioma', 'ingles', 'portugues'],
   'peluqueria-barberia': ['peluquero', 'peluqueria', 'barbero', 'barberia', 'corte'],
   'manicura-estetica': ['manicura', 'manicuria', 'unas', 'pedicura', 'estetica'],
+  tatuajes: ['tatuador', 'tatuadora', 'tatuaje', 'tinta'],
   masajistas: ['masajista', 'masaje', 'masoterapia'],
   'cuidado-adultos-mayores': ['geriatrico', 'anciano', 'cuidador', 'abuelo'],
   nineras: ['ninera', 'nino'],

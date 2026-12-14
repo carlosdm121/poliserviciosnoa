@@ -36,7 +36,7 @@ export type Grupo = {
 }
 
 /**
- * 57 rubros en 8 grupos.
+ * 61 rubros en 8 grupos.
  *
  * Los nombres son los que busca la gente: "plomeria", no "instalaciones
  * hidráulicas". Un rubro con nombre técnico no lo encuentra nadie.
@@ -508,6 +508,18 @@ export const GRUPOS: Grupo[] = [
           { name: 'Depilación', slug: 'depilacion' },
           { name: 'Estética facial', slug: 'estetica-facial' },
           { name: 'Masajes reductores', slug: 'masajes-reductores' },
+        ],
+      },
+      {
+        name: 'Tatuajes',
+        slug: 'tatuajes',
+        icon: 'PenTool',
+        subcategories: [
+          { name: 'Diseño de tatuajes', slug: 'diseno-tatuajes' },
+          { name: 'Tatuajes personalizados', slug: 'tatuajes-personalizados' },
+          { name: 'Tatuajes realistas', slug: 'tatuajes-realistas' },
+          { name: 'Cover up y retoques', slug: 'cover-up-retoques' },
+          { name: 'Piercing', slug: 'piercing' },
         ],
       },
       {
