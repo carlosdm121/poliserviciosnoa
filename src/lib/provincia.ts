@@ -5,26 +5,30 @@
  * entre visitas y poder usarla en Server Components.
  */
 
+import { PROVINCIAS_DATOS } from './provincias-datos'
+
 const PROVINCIA_KEY = 'provincia_elegida'
 const COOKIE_MAX_AGE = 365 * 24 * 60 * 60 // 1 año en segundos
 
-type ProvinceSlug = 'tucuman' | 'salta' | 'santiago-del-estero' | 'catamarca' | 'jujuy'
+/** Slugs válidos, en el orden en que se muestran. */
+const PROVINCIAS_VALIDAS: readonly string[] = Object.values(PROVINCIAS_DATOS).map(
+  (provincia) => provincia.slug,
+)
 
-const PROVINCIAS_VALIDAS: readonly ProvinceSlug[] = [
-  'tucuman',
-  'salta',
-  'santiago-del-estero',
-  'catamarca',
-  'jujuy',
-]
-
-function esProvinciaValida(slug: string): slug is ProvinceSlug {
-  return PROVINCIAS_VALIDAS.includes(slug as ProvinceSlug)
+/**
+ * `true` si el slug corresponde a una provincia.
+ *
+ * El middleware lo usa para no reescribir `/santa-cruz`, `/san-juan`,
+ * `/san-luis` ni `/entre-rios` a `/p/...`: esos slugs también parecen slugs de
+ * perfil, pero son provincias.
+ */
+export function esSlugProvincia(slug: string): boolean {
+  return PROVINCIAS_VALIDAS.includes(slug)
 }
 
 /** Guarda la provincia en localStorage (cliente) y cookie (servidor). */
 export function guardarProvincia(slug: string): void {
-  if (!esProvinciaValida(slug)) return
+  if (!esSlugProvincia(slug)) return
 
   // localStorage (cliente)
   if (typeof window !== 'undefined') {
@@ -42,12 +46,12 @@ export function guardarProvincia(slug: string): void {
 }
 
 /** Lee la provincia de localStorage (solo cliente). */
-export function leerProvincia(): ProvinceSlug | null {
+export function leerProvincia(): string | null {
   if (typeof window === 'undefined') return null
 
   try {
     const slug = localStorage.getItem(PROVINCIA_KEY)
-    return slug && esProvinciaValida(slug) ? slug : null
+    return slug && esSlugProvincia(slug) ? slug : null
   } catch {
     return null
   }
@@ -62,7 +66,7 @@ export function obtenerProvinciaInicial(cookies?: { get: (name: string) => { val
   // 1. Cookie (server-side)
   if (cookies) {
     const cookie = cookies.get('provincia_elegida')
-    if (cookie?.value && ['tucuman', 'salta', 'santiago-del-estero', 'catamarca', 'jujuy'].includes(cookie.value)) {
+    if (cookie?.value && esSlugProvincia(cookie.value)) {
       return cookie.value
     }
   }
@@ -78,10 +82,6 @@ export function obtenerProvinciaInicial(cookies?: { get: (name: string) => { val
 }
 
 /** Lista de provincias para selects/UI. */
-export const PROVINCIAS_UI = [
-  { slug: 'tucuman', nombre: 'Tucumán' },
-  { slug: 'salta', nombre: 'Salta' },
-  { slug: 'santiago-del-estero', nombre: 'Santiago del Estero' },
-  { slug: 'catamarca', nombre: 'Catamarca' },
-  { slug: 'jujuy', nombre: 'Jujuy' },
-] as const
+export const PROVINCIAS_UI = Object.values(PROVINCIAS_DATOS).map(
+  ({ slug, nombre }) => ({ slug, nombre }),
+)

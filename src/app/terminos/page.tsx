@@ -15,7 +15,7 @@ const SECCIONES = [
   {
     titulo: '1. Qué es PoliserviciosNOA',
     parrafos: [
-      'PoliserviciosNOA es una plataforma de intermediación. Conecta a clientes que buscan un servicio con profesionales que lo ofrecen en Tucumán, Salta, Santiago del Estero, Catamarca y Jujuy.',
+      'PoliserviciosNOA es una plataforma de intermediación. Conecta a clientes que buscan un servicio con profesionales que lo ofrecen en todo el territorio de la República Argentina.',
       'La plataforma no presta servicios, no es parte del contrato entre el cliente y el profesional, y no garantiza el trabajo de ninguno de los dos. El contrato de servicio se celebra directamente entre vos y el profesional que elijas.',
     ],
   },

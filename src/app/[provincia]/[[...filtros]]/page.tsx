@@ -7,9 +7,9 @@ import { MetadataRoute } from 'next'
 import { ResultadosBusqueda } from '@/components/busqueda/ResultadosBusqueda'
 import { AsistenteIA } from '@/components/busqueda/AsistenteIA'
 import { textoIntroRubroProvincia, construirJsonLdBreadcrumbList } from '@/lib/perfil-publico'
-import { PROVINCIAS, provinceDesdeSlug } from '@/lib/constantes'
+import { PROVINCIAS, PROVINCIAS_LISTA, provinceDesdeSlug } from '@/lib/constantes'
 import { contarPerfilesPublicos, searchProfiles } from '@/server/search'
-import { obtenerNombreRubro, obtenerRubrosConSlug } from '@/lib/catalogo'
+import { obtenerNombreRubro } from '@/lib/catalogo'
 import { BackButton } from '@/components/ui/BackButton'
 
 // Force dynamic rendering because the database view ProfileConPuntaje 
@@ -25,8 +25,9 @@ export const dynamic = 'force-dynamic'
  * 
  * Next no permite `[rubro]` y `[ciudad]` como segmentos hermanos, así que
  * el segundo y el tercer nivel viven en un catch-all. Los slugs de ciudad
- * son únicos dentro del país, por eso con dos segmentos el primero es la
- * ciudad y el segundo el rubro, igual que en la URL.
+ * son únicos dentro de cada provincia y la provincia ya viene en el primer
+ * segmento, así que con dos segmentos el primero es la ciudad y el segundo
+ * el rubro, igual que en la URL.
  */
 interface PageProps {
   params: Promise<{ provincia: string; filtros?: string[] }>
@@ -98,23 +99,15 @@ function breadcrumbs(nav: Nav): { name: string; url: string }[] {
 }
 
 /**
- * generateStaticParams para pre-renderizar combinaciones provincia + rubro.
- * Genera 5 provincias × 57 rubros = 285 páginas.
- * Las páginas de ciudad (+ rubro) quedan dinámicas (demasiadas combinaciones).
+ * Pre-renderiza solo las 24 landings de provincia.
+ *
+ * Las combinaciones con rubro y ciudad son demasiadas para el build: la
+ * primera visita las renderiza on demand.
  */
-export async function generateStaticParams(): Promise<{ provincia: string; filtros: string[] }[]> {
-  const rubros = obtenerRubrosConSlug()
-  const provincias = Object.values(PROVINCIAS).map((p) => p.slug)
-  
-  const params: { provincia: string; filtros: string[] }[] = []
-  
-  for (const provSlug of provincias) {
-    for (const rubro of rubros) {
-      params.push({ provincia: provSlug, filtros: [rubro.slug] })
-    }
-  }
-  
-  return params
+export async function generateStaticParams(): Promise<{ provincia: string }[]> {
+  return PROVINCIAS_LISTA.map((provincia) => ({
+    provincia: PROVINCIAS[provincia].slug,
+  }))
 }
 
 export const revalidate = 3600

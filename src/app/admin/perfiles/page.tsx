@@ -1,4 +1,4 @@
-import { ModerationStatus, ProfileType, Province, SubscriptionStatus } from '@prisma/client'
+import { ModerationStatus, ProfileType, SubscriptionStatus } from '@prisma/client'
 import Link from 'next/link'
 
 import { adminAccionPerfil } from '@/app/actions/admin'
@@ -6,6 +6,7 @@ import { Aviso } from '@/components/admin/Aviso'
 import { Paginacion } from '@/components/admin/Paginacion'
 import { fechaCorta } from '@/lib/admin'
 import { exigirAccesoPagina } from '@/lib/admin-auth'
+import { PROVINCIAS, PROVINCIAS_LISTA } from '@/lib/constantes'
 import { listarPerfilesAdmin } from '@/services/admin'
 
 export const metadata = { title: 'Perfiles', robots: { index: false, follow: false } }
@@ -21,14 +22,6 @@ const MODERACION: Record<ModerationStatus, string> = {
   APPROVED: 'Aprobado',
   REJECTED: 'Rechazado',
   SUSPENDED: 'Suspendido',
-}
-
-const PROVINCIAS: Record<Province, string> = {
-  TUCUMAN: 'Tucumán',
-  SALTA: 'Salta',
-  SANTIAGO_DEL_ESTERO: 'Santiago del Estero',
-  CATAMARCA: 'Catamarca',
-  JUJUY: 'Jujuy',
 }
 
 const SUSCRIPCION: Record<SubscriptionStatus, string> = {
@@ -59,7 +52,7 @@ export default async function PaginaPerfiles({
 
   const q = uno(sp.q)
   const tipo = unoDe(Object.values(ProfileType), uno(sp.tipo))
-  const provincia = unoDe(Object.values(Province), uno(sp.provincia))
+  const provincia = unoDe(PROVINCIAS_LISTA, uno(sp.provincia))
   const moderacion = unoDe(Object.values(ModerationStatus), uno(sp.moderacion))
   const suscripcion = unoDe(SUSCRIPCIONES, uno(sp.suscripcion))
   const whatsapp = unoDe(['SI', 'NO'] as const, uno(sp.whatsapp))
@@ -114,9 +107,9 @@ export default async function PaginaPerfiles({
           <span className="mb-1 block text-sm font-bold uppercase">Provincia</span>
           <select name="provincia" defaultValue={provincia} className="campo">
             <option value="">Todas</option>
-            {Object.entries(PROVINCIAS).map(([valor, label]) => (
-              <option key={valor} value={valor}>
-                {label}
+            {PROVINCIAS_LISTA.map((provincia) => (
+              <option key={provincia} value={provincia}>
+                {PROVINCIAS[provincia].nombre}
               </option>
             ))}
           </select>
@@ -208,7 +201,7 @@ export default async function PaginaPerfiles({
                   <td className="p-2">
                     {fila.ciudad ?? '-'}
                     <span className="block text-muted">
-                      {fila.provincia ? PROVINCIAS[fila.provincia] : '-'}
+                      {fila.provincia ? PROVINCIAS[fila.provincia].nombre : '-'}
                     </span>
                   </td>
                   <td className="p-2">

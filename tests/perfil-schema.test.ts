@@ -168,7 +168,7 @@ describe('perfilSchema', () => {
   })
 
   it('no acepta una provincia que no existe', () => {
-    expect(perfilSchema.safeParse(con({ ubicacion: { ...VALIDO.ubicacion, province: 'MISIONES' } })).success).toBe(false)
+    expect(perfilSchema.safeParse(con({ ubicacion: { ...VALIDO.ubicacion, province: 'NO_EXISTE' } })).success).toBe(false)
   })
 })
 

@@ -113,22 +113,25 @@ export function construirDonde(filtros: FiltrosBusqueda): Prisma.ProfileWhereInp
     donde.AND = [...andArr, filtroTexto]
   }
 
-  if (filtros.ciudad) {
+  // El slug de ciudad solo es único dentro de una provincia. Sin provincia el
+  // filtro traería homónimas de otras jurisdicciones (Santa Rosa, por ejemplo,
+  // está en Corrientes y en La Pampa), así que se ignora.
+  if (filtros.ciudad && filtros.provincia) {
     const ciudadWhere: Prisma.ProfileWhereInput = {
       OR: [
         { baseCity: { slug: { equals: filtros.ciudad } } },
         {
           coverage: {
-            some: { city: { slug: { equals: filtros.ciudad } } },
+            some: {
+              city: {
+                slug: { equals: filtros.ciudad },
+                province: { equals: filtros.provincia },
+              },
+            },
           },
         },
+        { coversWholeProvince: true },
       ],
-    }
-    if (filtros.provincia) {
-      ciudadWhere.OR!.push({
-        coversWholeProvince: true,
-        baseCity: { province: { equals: filtros.provincia } },
-      })
     }
     const base = donde.AND as Prisma.ProfileWhereInput[] | undefined
     donde.AND = [...(base ?? []), ciudadWhere]
@@ -192,15 +195,17 @@ export async function searchProfiles(
   if (provincia) {
     filtrosSql.push(Prisma.sql`AND base.province::text = ${provincia}`)
   }
-  if (ciudad) {
+  if (ciudad && provincia) {
     filtrosSql.push(Prisma.sql`AND (
       base.slug = ${ciudad}
       OR EXISTS (
         SELECT 1 FROM "ProfileCoverage" pcov
         JOIN "City" c ON pcov."cityId" = c.id
-        WHERE pcov."profileId" = p.id AND c.slug = ${ciudad}
+        WHERE pcov."profileId" = p.id
+          AND c.slug = ${ciudad}
+          AND c.province::text = ${provincia}
       )
-      ${provincia ? Prisma.sql`OR p."coversWholeProvince" = true` : Prisma.empty}
+      OR p."coversWholeProvince" = true
     )`)
   }
   if (tipo) {

@@ -27,7 +27,7 @@ describe('SLUG_PERFIL', () => {
     }
   })
 
-  it('rechaza provincias', () => {
+  it('rechaza las provincias que no parecen slugs de perfil', () => {
     for (const provincia of ['tucuman', 'salta', 'santiago-del-estero', 'catamarca', 'jujuy']) {
       expect(SLUG_PERFIL.test(provincia)).toBe(false)
     }

@@ -104,28 +104,47 @@ async function main(): Promise<void> {
   console.log('')
 
   let totalCiudades = 0
-  for (const [indice, ciudad] of CIUDADES.entries()) {
-    await prisma.city.upsert({
-      where: {
-        province_slug: {
-          province: ciudad.province,
-          slug: ciudad.slug,
-        },
-      },
-      update: {
-        name: ciudad.name,
-        sortOrder: indice,
-      },
-      create: {
+  // 800+ localidades: un upsert por fila contra Supabase tarda una eternidad.
+  // Se insertan las que faltan de una sola vez y solo se actualiza lo que
+  // cambió (nombre u orden), que en régimen normal es nada.
+  const existentes = await prisma.city.findMany({
+    select: { id: true, province: true, slug: true, name: true, sortOrder: true },
+  })
+  const porClave = new Map(
+    existentes.map((ciudad) => [`${ciudad.province}/${ciudad.slug}`, ciudad]),
+  )
+
+  const nuevas = CIUDADES.flatMap((ciudad, indice) => {
+    if (porClave.has(`${ciudad.province}/${ciudad.slug}`)) return []
+
+    return [
+      {
         province: ciudad.province,
         name: ciudad.name,
         slug: ciudad.slug,
         sortOrder: indice,
         isActive: true,
       },
+    ]
+  })
+
+  if (nuevas.length > 0) {
+    await prisma.city.createMany({ data: nuevas, skipDuplicates: true })
+  }
+
+  for (const [indice, ciudad] of CIUDADES.entries()) {
+    const actual = porClave.get(`${ciudad.province}/${ciudad.slug}`)
+    if (!actual) continue
+    if (actual.name === ciudad.name && actual.sortOrder === indice) continue
+
+    await prisma.city.update({
+      where: { id: actual.id },
+      data: { name: ciudad.name, sortOrder: indice },
     })
     totalCiudades++
   }
+
+  totalCiudades += nuevas.length
 
   /**
    * Plan inicial.

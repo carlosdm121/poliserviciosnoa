@@ -1,46 +1,19 @@
 import { Province, ProfileType, TeamSize, UserRole } from '@prisma/client'
 
-/** Etiquetas legibles de las provincias, para URLs y textos de la interfaz. */
-export const PROVINCIAS = {
-  [Province.TUCUMAN]: {
-    nombre: 'Tucumán',
-    // Slug de URL: sin tilde, minúscula, sin espacios. Se usa en
-    // /tucuman/plomeria y en el sitemap.
-    slug: 'tucuman',
-    capital: 'San Miguel de Tucumán',
-  },
-  [Province.SALTA]: {
-    nombre: 'Salta',
-    slug: 'salta',
-    capital: 'Salta',
-  },
-  [Province.SANTIAGO_DEL_ESTERO]: {
-    nombre: 'Santiago del Estero',
-    slug: 'santiago-del-estero',
-    capital: 'Santiago del Estero',
-  },
-  [Province.CATAMARCA]: {
-    nombre: 'Catamarca',
-    slug: 'catamarca',
-    capital: 'San Fernando del Valle de Catamarca',
-  },
-  [Province.JUJUY]: {
-    nombre: 'Jujuy',
-    slug: 'jujuy',
-    capital: 'San Salvador de Jujuy',
-  },
-} as const satisfies Record<Province, { nombre: string; slug: string; capital: string }>
+import { PROVINCIAS_DATOS } from './provincias-datos'
+
+/**
+ * Etiquetas legibles de las provincias, para URLs y textos de la interfaz.
+ *
+ * La fuente es `provincias-datos.ts`, compartida con el middleware. El orden
+ * del objeto es el de presentación: Tucumán primero y el resto alfabético.
+ */
+export const PROVINCIAS = PROVINCIAS_DATOS
 
 export type ProvinceSlug = (typeof PROVINCIAS)[Province]['slug']
 
 /** Todas las provincias, en el orden en que se muestran al usuario. */
-export const PROVINCIAS_LISTA = [
-  Province.TUCUMAN,
-  Province.SALTA,
-  Province.SANTIAGO_DEL_ESTERO,
-  Province.CATAMARCA,
-  Province.JUJUY,
-] as const satisfies readonly Province[]
+export const PROVINCIAS_LISTA = Object.keys(PROVINCIAS) as Province[]
 
 /** Convierte el slug de URL al enum de Prisma. `undefined` si no existe. */
 export function provinceDesdeSlug(slug: string): Province | undefined {

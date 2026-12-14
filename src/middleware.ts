@@ -4,6 +4,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { headersSeguridad, generarNonce } from '@/lib/security-headers'
 import { rateLimit } from '@/lib/ratelimit'
 import { ipHasheada } from '@/lib/peticion'
+import { esSlugProvincia } from '@/lib/provincia'
 import { SLUG_PERFIL } from '@/lib/slug-perfil'
 
 /**
@@ -45,8 +46,12 @@ export async function middleware(request: NextRequest): Promise<NextResponse> {
   // ruta interna, y los links viejos con `/p/` siguen funcionando.
   const segmento = pathname.replace(/^\/|\/$/g, '')
 
+  // Las provincias se reservan antes de la reescritura: `/santa-cruz`,
+  // `/san-juan`, `/san-luis` y `/entre-rios` parecen slugs de perfil, pero son
+  // landings de provincia.
   if (
     (request.method === 'GET' || request.method === 'HEAD') &&
+    !esSlugProvincia(segmento) &&
     SLUG_PERFIL.test(segmento)
   ) {
     respuesta = NextResponse.rewrite(new URL(`/p/${segmento}`, request.url))

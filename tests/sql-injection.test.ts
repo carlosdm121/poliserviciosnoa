@@ -13,7 +13,7 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { ProfileType } from '@prisma/client'
+import { ProfileType, Province } from '@prisma/client'
 
 import { construirDonde, type FiltrosBusqueda } from '@/server/search'
 
@@ -64,7 +64,7 @@ describe('construirDonde — resistencia a inyección SQL', () => {
 
   it('los payloads en ciudad no se interpretan como SQL', () => {
     for (const payload of PAYLOADS_INYECCION) {
-      const donde = construirDonde({ ciudad: payload })
+      const donde = construirDonde({ ciudad: payload, provincia: Province.SALTA })
 
       expect(donde).toBeDefined()
       const ciudadWhere = (donde as any).AND?.find(

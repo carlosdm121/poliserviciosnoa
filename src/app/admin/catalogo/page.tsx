@@ -1,5 +1,3 @@
-import { Province } from '@prisma/client'
-
 import {
   adminCrearCiudad,
   adminCrearRubro,
@@ -10,18 +8,11 @@ import {
 import { Aviso } from '@/components/admin/Aviso'
 import { exigirAccesoPagina } from '@/lib/admin-auth'
 import { Button } from '@/components/ui/Button'
+import { PROVINCIAS, PROVINCIAS_LISTA } from '@/lib/constantes'
 import { listarCatalogo } from '@/services/admin-catalogo'
 
 export const metadata = { title: 'Rubros y ciudades', robots: { index: false, follow: false } }
 export const dynamic = 'force-dynamic'
-
-const PROVINCIAS: Record<Province, string> = {
-  TUCUMAN: 'Tucumán',
-  SALTA: 'Salta',
-  SANTIAGO_DEL_ESTERO: 'Santiago del Estero',
-  CATAMARCA: 'Catamarca',
-  JUJUY: 'Jujuy',
-}
 
 function uno(valor: string | string[] | undefined): string {
   return typeof valor === 'string' ? valor : ''
@@ -174,7 +165,7 @@ export default async function PaginaCatalogo({
                 <input type="hidden" name="ruta" value={ruta} />
                 <label>
                   <span className="block text-xs font-bold uppercase">
-                    {PROVINCIAS[ciudad.province]}
+                    {PROVINCIAS[ciudad.province].nombre}
                   </span>
                   <input name="name" defaultValue={ciudad.name} className="campo" />
                 </label>
@@ -214,9 +205,9 @@ export default async function PaginaCatalogo({
             <label>
               <span className="block text-xs font-bold uppercase">Provincia</span>
               <select name="province" className="campo" required>
-                {Object.entries(PROVINCIAS).map(([valor, label]) => (
-                  <option key={valor} value={valor}>
-                    {label}
+                {PROVINCIAS_LISTA.map((provincia) => (
+                  <option key={provincia} value={provincia}>
+                    {PROVINCIAS[provincia].nombre}
                   </option>
                 ))}
               </select>
@@ -246,7 +237,7 @@ export default async function PaginaCatalogo({
               <select name="origenId" className="campo" required>
                 {ciudades.map((ciudad) => (
                   <option key={ciudad.id} value={ciudad.id}>
-                    {ciudad.name} ({PROVINCIAS[ciudad.province]})
+                    {ciudad.name} ({PROVINCIAS[ciudad.province].nombre})
                   </option>
                 ))}
               </select>
@@ -256,7 +247,7 @@ export default async function PaginaCatalogo({
               <select name="destinoId" className="campo" required>
                 {ciudades.map((ciudad) => (
                   <option key={ciudad.id} value={ciudad.id}>
-                    {ciudad.name} ({PROVINCIAS[ciudad.province]})
+                    {ciudad.name} ({PROVINCIAS[ciudad.province].nombre})
                   </option>
                 ))}
               </select>

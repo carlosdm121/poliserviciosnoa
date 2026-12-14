@@ -15,7 +15,7 @@ const BASE_URL = 'https://poliserviciosnoa.vercel.app'
  * Incluye:
  * - Home
  * - Páginas legales y públicas principales
- * - Landing de provincias (5)
+ * - Landing de las 24 jurisdicciones
  * - **Combinaciones provincia + rubro con al menos 1 perfil publicado**
  * - **Todos los perfiles publicados** leídos de la base con `lastModified`
  *
