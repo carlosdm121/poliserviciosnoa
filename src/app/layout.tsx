@@ -49,8 +49,8 @@ export const metadata: Metadata = {
     template: `%s | ${NOMBRE_PAGINA}`,
   },
   description:
-    'Plomeros, electricistas, beauty, fletes, clases y más en Tucumán, Salta, ' +
-    'Santiago del Estero, Catamarca y Jujuy. Contactá directo por WhatsApp.',
+    'Plomeros, electricistas, beauty, fletes, clases y más en toda la Argentina. ' +
+    'Contactá directo por WhatsApp.',
   keywords: [
     'poliservicios',
     'profesionales Tucumán',

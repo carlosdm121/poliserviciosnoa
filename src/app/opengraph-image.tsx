@@ -88,7 +88,7 @@ export default async function OGImage(): Promise<ImageResponse> {
           maxWidth: '900px',
         }}
       >
-        {['Tucumán', 'Salta', 'Santiago del Estero', 'Catamarca', 'Jujuy'].map((prov) => (
+        {['Toda la Argentina'].map((prov) => (
           <span
             key={prov}
             style={{

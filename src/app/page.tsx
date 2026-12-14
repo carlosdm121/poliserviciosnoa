@@ -37,8 +37,8 @@ import { searchProfiles } from '@/server/search'
  */
 export async function generateMetadata(): Promise<Metadata> {
   const descripcion =
-    'Plomeros, electricistas, beauty, fletes, clases y más en Tucumán, Salta, ' +
-    'Santiago del Estero, Catamarca y Jujuy. Contactá directo por WhatsApp.'
+    'Plomeros, electricistas, beauty, fletes, clases y más en toda la Argentina. ' +
+    'Contactá directo por WhatsApp.'
 
   return {
     title: `${NOMBRE_PAGINA} — Encontrá un profesional en el NOA`,
@@ -184,7 +184,7 @@ export default async function HomePage(): Promise<React.ReactElement> {
         texto={
           <div className="hero-texto">
             <p className="text-[11px] font-bold tracking-[0.18em] text-noa-cyan sm:text-xs">
-              Tucumán · Salta · Santiago del Estero · Catamarca · Jujuy
+              Toda la Argentina · 24 jurisdicciones
             </p>
 
             <h1 className="max-w-4xl font-display text-[clamp(2.2rem,8vw,4rem)] font-extrabold leading-[1.05] tracking-tight text-white">
