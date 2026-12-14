@@ -235,3 +235,37 @@ export function inferirRubroDesdeTexto(texto: string): string | undefined {
   }
   return undefined
 }
+
+/** Rubros que se ofrecen cuando el mensaje no alcanza para elegir uno. */
+const SUGERENCIAS_BASE = ['plomeria', 'electricidad', 'gas-matriculado', 'limpieza']
+
+/**
+ * Rubros para ofrecer como botones cuando no se entiende el mensaje.
+ *
+ * Cuenta cuántas palabras del nombre de cada rubro aparecen en el texto y
+ * ordena por coincidencias. Si no hay ninguna, devuelve los rubros más comunes
+ * del catálogo para que la persona pueda empezar igual.
+ */
+export function sugerirRubros(
+  texto: string,
+  maximo = 4,
+): { slug: string; nombre: string }[] {
+  const palabras = new Set(palabrasNormalizadas(texto))
+
+  const coincidencias = RUBROS_POR_NOMBRE.map((rubro) => ({
+    slug: rubro.slug,
+    nombre: obtenerNombreRubro(rubro.slug) ?? rubro.slug,
+    cantidad: rubro.palabras.filter((palabra) => palabras.has(palabra)).length,
+  }))
+    .filter((rubro) => rubro.cantidad > 0)
+    .sort((a, b) => b.cantidad - a.cantidad)
+    .slice(0, maximo)
+    .map(({ slug, nombre }) => ({ slug, nombre }))
+
+  if (coincidencias.length > 0) return coincidencias
+
+  return SUGERENCIAS_BASE
+    .map((slug) => ({ slug, nombre: obtenerNombreRubro(slug) }))
+    .filter((rubro): rubro is { slug: string; nombre: string } => Boolean(rubro.nombre))
+    .slice(0, maximo)
+}

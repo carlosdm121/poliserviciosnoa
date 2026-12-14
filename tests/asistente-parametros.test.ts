@@ -10,6 +10,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { extraerParametros, leerContexto, leerMensaje } from '@/lib/asistente'
+import { sugerirRubros } from '@/lib/catalogo'
 
 describe('extraerParametros', () => {
   it('detecta rubro, provincia y cantidad en una frase completa', () => {
@@ -67,5 +68,26 @@ describe('leerMensaje', () => {
     expect(leerMensaje('   ')).toBeUndefined()
     expect(leerMensaje(42)).toBeUndefined()
     expect(leerMensaje('a'.repeat(501))).toBeUndefined()
+  })
+})
+
+describe('sugerirRubros', () => {
+  it('sugiere rubros comunes cuando el mensaje no nombra ninguno', () => {
+    expect(sugerirRubros('Necesito ayuda con algo de mi casa').map((r) => r.slug)).toEqual([
+      'plomeria',
+      'electricidad',
+      'gas-matriculado',
+      'limpieza',
+    ])
+  })
+
+  it('sugiere el rubro cuyo nombre aparece en el mensaje', () => {
+    expect(sugerirRubros('Busco una niñera')).toEqual([
+      { slug: 'nineras', nombre: 'Niñeras' },
+    ])
+  })
+
+  it('respeta el máximo pedido', () => {
+    expect(sugerirRubros('Necesito ayuda', 2)).toHaveLength(2)
   })
 })
