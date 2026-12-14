@@ -36,7 +36,7 @@ export type Grupo = {
 }
 
 /**
- * 61 rubros en 8 grupos.
+ * 76 rubros en 9 grupos.
  *
  * Los nombres son los que busca la gente: "plomeria", no "instalaciones
  * hidráulicas". Un rubro con nombre técnico no lo encuentra nadie.
@@ -334,6 +334,17 @@ export const GRUPOS: Grupo[] = [
         ],
       },
       {
+        name: 'Bicicleterias',
+        slug: 'bicicleterias',
+        icon: 'Bike',
+        subcategories: [
+          { name: 'Venta de bicicletas', slug: 'venta-bicicletas' },
+          { name: 'Reparación y service', slug: 'reparacion-service' },
+          { name: 'Repuestos y accesorios', slug: 'repuestos-accesorios' },
+          { name: 'Bicicletas eléctricas', slug: 'bicicletas-electricas' },
+        ],
+      },
+      {
         name: 'Gomeria',
         slug: 'gomeria',
         icon: 'CircleDot',
@@ -374,6 +385,18 @@ export const GRUPOS: Grupo[] = [
           { name: 'Lavado interior', slug: 'lavado-interior' },
           { name: 'Encerado y detailing', slug: 'encerado-detailing' },
           { name: 'Limpieza de tapizados', slug: 'limpieza-tapizados' },
+        ],
+      },
+      {
+        name: 'Tunning Car',
+        slug: 'tunning-car',
+        icon: 'CarFront',
+        subcategories: [
+          { name: 'Estética tuning', slug: 'estetica-tuning' },
+          { name: 'Llantas y suspensión', slug: 'llantas-suspension' },
+          { name: 'Polarizados', slug: 'polarizados' },
+          { name: 'Audio car', slug: 'audio-car' },
+          { name: 'Potenciación', slug: 'potenciacion' },
         ],
       },
       {
@@ -592,6 +615,18 @@ export const GRUPOS: Grupo[] = [
         ],
       },
       {
+        name: 'Gimnasios',
+        slug: 'gimnasios',
+        icon: 'Dumbbell',
+        subcategories: [
+          { name: 'Musculación', slug: 'musculacion' },
+          { name: 'Entrenamiento funcional', slug: 'entrenamiento-funcional' },
+          { name: 'Crossfit', slug: 'crossfit' },
+          { name: 'Spinning', slug: 'spinning' },
+          { name: 'Planes mensuales', slug: 'planes-mensuales' },
+        ],
+      },
+      {
         name: 'Enfermeria a domicilio',
         slug: 'enfermeria-domicilio',
         icon: 'HeartPulse',
@@ -602,6 +637,136 @@ export const GRUPOS: Grupo[] = [
           { name: 'Inyectables', slug: 'inyectables' },
           { name: 'Control de presión y signos vitales', slug: 'control-presion-signos' },
           { name: 'Cuidados postoperatorios', slug: 'cuidados-postoperatorios' },
+        ],
+      },
+      {
+        name: 'Tarotistas',
+        slug: 'tarotistas',
+        icon: 'Moon',
+        subcategories: [
+          { name: 'Tarot', slug: 'tarot' },
+          { name: 'Astrología', slug: 'astrologia' },
+          { name: 'Videncia', slug: 'videncia' },
+          { name: 'Numerología', slug: 'numerologia' },
+        ],
+      },
+    ],
+  },
+  {
+    name: 'Comercios y distribucion',
+    slug: 'comercios-distribucion',
+    icon: 'Store',
+    categories: [
+      {
+        name: 'Insumos de peluqueria y estetica',
+        slug: 'insumos-peluqueria-estetica',
+        icon: 'Scissors',
+        subcategories: [
+          { name: 'Productos de peluqueria', slug: 'productos-peluqueria' },
+          { name: 'Productos de estetica', slug: 'productos-estetica' },
+          { name: 'Mobiliario y equipamiento', slug: 'mobiliario-equipamiento' },
+          { name: 'Venta mayorista', slug: 'venta-mayorista' },
+        ],
+      },
+      {
+        name: 'Distribuidoras de bebidas',
+        slug: 'distribuidoras-bebidas',
+        icon: 'Beer',
+        subcategories: [
+          { name: 'Bebidas sin alcohol', slug: 'bebidas-sin-alcohol' },
+          { name: 'Cervezas', slug: 'cervezas' },
+          { name: 'Vinos y espirituosas', slug: 'vinos-espirituosas' },
+          { name: 'Venta mayorista', slug: 'venta-mayorista' },
+        ],
+      },
+      {
+        name: 'Distribuidoras de alimentos',
+        slug: 'distribuidoras-alimentos',
+        icon: 'ShoppingBasket',
+        subcategories: [
+          { name: 'Almacen', slug: 'almacen' },
+          { name: 'Lacteos y frescos', slug: 'lacteos-frescos' },
+          { name: 'Congelados', slug: 'congelados' },
+          { name: 'Venta mayorista', slug: 'venta-mayorista' },
+        ],
+      },
+      {
+        name: 'Textiles e indumentarias',
+        slug: 'textiles-indumentarias',
+        icon: 'Shirt',
+        subcategories: [
+          { name: 'Indumentaria femenina', slug: 'indumentaria-femenina' },
+          { name: 'Indumentaria masculina', slug: 'indumentaria-masculina' },
+          { name: 'Indumentaria infantil', slug: 'indumentaria-infantil' },
+          { name: 'Textiles para el hogar', slug: 'textiles-hogar' },
+          { name: 'Venta mayorista', slug: 'venta-mayorista' },
+        ],
+      },
+      {
+        name: 'Showrooms',
+        slug: 'showrooms',
+        icon: 'Store',
+        subcategories: [
+          { name: 'Alquiler de showroom', slug: 'alquiler-showroom' },
+          { name: 'Exhibicion de marcas', slug: 'exhibicion-marcas' },
+          { name: 'Salas de venta', slug: 'salas-venta' },
+          { name: 'Eventos de marca', slug: 'eventos-marca' },
+        ],
+      },
+      {
+        name: 'Serigrafia',
+        slug: 'serigrafia',
+        icon: 'Printer',
+        subcategories: [
+          { name: 'Estampado de remeras', slug: 'estampado-remeras' },
+          { name: 'Buzos y camperas', slug: 'buzos-camperas' },
+          { name: 'Merchandising', slug: 'merchandising' },
+          { name: 'Textiles personalizados', slug: 'textiles-personalizados' },
+        ],
+      },
+      {
+        name: 'Carteleria y ploteo',
+        slug: 'carteleria-ploteo',
+        icon: 'PanelTop',
+        subcategories: [
+          { name: 'Carteles luminosos', slug: 'carteles-luminosos' },
+          { name: 'Ploteo vehicular', slug: 'ploteo-vehicular' },
+          { name: 'Vinilos y gigantografias', slug: 'vinilos-gigantografias' },
+          { name: 'Letras 3D', slug: 'letras-3d' },
+        ],
+      },
+      {
+        name: 'DTF y sublimaciones',
+        slug: 'dtf-sublimaciones',
+        icon: 'Flame',
+        subcategories: [
+          { name: 'Estampas DTF', slug: 'estampas-dtf' },
+          { name: 'Sublimados', slug: 'sublimados' },
+          { name: 'Tazas y gorras', slug: 'tazas-gorras' },
+          { name: 'Regalos personalizados', slug: 'regalos-personalizados' },
+        ],
+      },
+      {
+        name: 'Perfumeria',
+        slug: 'perfumeria',
+        icon: 'SprayCan',
+        subcategories: [
+          { name: 'Perfumes originales', slug: 'perfumes-originales' },
+          { name: 'Perfumes arabes', slug: 'perfumes-arabes' },
+          { name: 'Cosmetica', slug: 'cosmetica' },
+          { name: 'Reventa mayorista', slug: 'reventa-mayorista' },
+        ],
+      },
+      {
+        name: 'Articulos en general',
+        slug: 'articulos-en-general',
+        icon: 'Package',
+        subcategories: [
+          { name: 'Bazar', slug: 'bazar' },
+          { name: 'Regaleria', slug: 'regaleria' },
+          { name: 'Cotillon', slug: 'cotillon' },
+          { name: 'Articulos para el hogar', slug: 'articulos-hogar' },
+          { name: 'Novedades', slug: 'novedades' },
         ],
       },
     ],
@@ -704,6 +869,17 @@ export const GRUPOS: Grupo[] = [
           { name: 'Tortas de casamiento', slug: 'tortas-casamiento' },
           { name: 'Postres', slug: 'postres' },
           { name: 'Factories sin gluten', slug: 'sin-gluten' },
+        ],
+      },
+      {
+        name: 'Reposteria y panaderias',
+        slug: 'reposteria-panaderias',
+        icon: 'Croissant',
+        subcategories: [
+          { name: 'Panaderia artesanal', slug: 'panaderia-artesanal' },
+          { name: 'Facturas y medialunas', slug: 'facturas-medialunas' },
+          { name: 'Reposteria', slug: 'reposteria' },
+          { name: 'Pedidos por encargo', slug: 'pedidos-encargo' },
         ],
       },
       {

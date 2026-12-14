@@ -11,6 +11,7 @@ import {
   PartyPopper,
   Sparkles,
   Sprout,
+  Store,
   Truck,
   type LucideIcon,
 } from 'lucide-react'
@@ -74,7 +75,7 @@ export const dynamic = 'force-dynamic'
 
 /**
  * Los íconos vienen del seed como nombre de Lucide. El mapa es explícito para
- * que el build no incluya la librería entera: solo estas 8 variantes.
+ * que el build no incluya la librería entera: solo estas 9 variantes.
  */
 const ICONOS_GRUPO: Record<string, LucideIcon> = {
   House,
@@ -82,6 +83,7 @@ const ICONOS_GRUPO: Record<string, LucideIcon> = {
   Truck,
   Laptop,
   Heart,
+  Store,
   GraduationCap,
   PartyPopper,
   Mountain,
