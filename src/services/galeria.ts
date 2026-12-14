@@ -341,6 +341,52 @@ export async function reordenarImagenes(
   return ok(null)
 }
 
+export type UsoImagenPerfil = 'banner' | 'tarjeta'
+
+/**
+ * Elige una foto de la galería como banner del perfil o como imagen de la
+ * tarjeta, o limpia la elección pasando `null`.
+ *
+ * La búsqueda por `profileId` no es decorativa: es lo único que impide que un
+ * usuario enganche la foto de otro perfil como su banner.
+ */
+export async function elegirImagenDelPerfil(
+  profileId: string,
+  imageId: string | null,
+  uso: UsoImagenPerfil,
+): Promise<Resultado<null>> {
+  if (uso !== 'banner' && uso !== 'tarjeta') {
+    return err('Esa opción no existe.', ERROR_CODES.VALIDACION)
+  }
+
+  if (imageId !== null) {
+    if (typeof imageId !== 'string' || imageId.length === 0 || imageId.length > 40) {
+      return err('Esa foto no es válida.', ERROR_CODES.VALIDACION)
+    }
+
+    const imagen = await prisma.image.findFirst({
+      where: { id: imageId, profileId },
+      select: { id: true },
+    })
+
+    if (!imagen) {
+      return err('No encontramos esa foto.', ERROR_CODES.NO_ENCONTRADO)
+    }
+  }
+
+  try {
+    await prisma.profile.update({
+      where: { id: profileId },
+      data: uso === 'banner' ? { bannerImageId: imageId } : { cardImageId: imageId },
+    })
+  } catch (error: unknown) {
+    logger.error('galería: error al elegir la imagen del perfil', { profileId, uso, error })
+    return err('No pudimos guardar la elección. Probá de nuevo.', ERROR_CODES.DESCONOCIDO)
+  }
+
+  return ok(null)
+}
+
 /**
  * Oculta o muestra una imagen. Solo para administración.
  *

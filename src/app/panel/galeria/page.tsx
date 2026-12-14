@@ -40,7 +40,7 @@ export default async function PaginaGaleria(): Promise<React.ReactElement> {
    */
   const perfil = await prisma.profile.findUnique({
     where: { userId: sesion.user.id },
-    select: { id: true },
+    select: { id: true, bannerImageId: true, cardImageId: true },
   })
 
   if (!perfil) {
@@ -56,9 +56,13 @@ export default async function PaginaGaleria(): Promise<React.ReactElement> {
   return (
     <PanelLayout
       titulo="Mis fotos"
-      descripcion="Subí fotos de trabajos que hayas hecho vos. La primera es la que se ve en las búsquedas."
+      descripcion="Subí fotos de trabajos que hayas hecho vos. Elegí abajo cuál va de banner en tu perfil y cuál se ve en la tarjeta de las búsquedas."
     >
-      <Galeria imagenesIniciales={imagenes} />
+      <Galeria
+        imagenesIniciales={imagenes}
+        bannerImageId={perfil.bannerImageId}
+        cardImageId={perfil.cardImageId}
+      />
     </PanelLayout>
   )
 }

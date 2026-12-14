@@ -13,6 +13,7 @@ interface PerfilDestacado {
   tradeName: string | null
   logoUrl: string | null
   shortBio: string | null
+  image: { url: string; width: number; height: number } | null
   baseCity: { name: string; province: string } | null
   primaryCategory: string
   destacadoHasta: string | Date
@@ -98,11 +99,11 @@ export function Destacados({
                 </span>
               </div>
 
-              {/* Logo / Imagen */}
+              {/* Foto elegida, o logo, o placeholder */}
               <div className="mb-3 aspect-square w-full overflow-hidden rounded-xl bg-surface group-hover:scale-[1.02] transition-transform">
-                {perfil.logoUrl ? (
+                {perfil.image || perfil.logoUrl ? (
                   <img
-                    src={perfil.logoUrl}
+                    src={perfil.image?.url ?? perfil.logoUrl ?? ''}
                     alt=""
                     className="h-full w-full object-cover"
                   />

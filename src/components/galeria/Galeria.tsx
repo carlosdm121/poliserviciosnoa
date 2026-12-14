@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useCallback, useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/Button'
+import { cn } from '@/lib/cn'
 import {
   BYTES_MAXIMOS,
   comprimirEnCliente,
@@ -12,8 +13,14 @@ import {
   LIMITE_IMAGENES,
   urlSinRecorte,
 } from '@/lib/imagen'
-import { confirmarImagen, guardarOrden, borrarImagen } from '@/app/actions/galeria'
+import {
+  confirmarImagen,
+  elegirImagenPerfil,
+  guardarOrden,
+  borrarImagen,
+} from '@/app/actions/galeria'
 import type { ImagenGaleria } from '@/schemas/galeria'
+import type { UsoImagenPerfil } from '@/services/galeria'
 
 /**
  * Galería del panel.
@@ -29,6 +36,8 @@ import type { ImagenGaleria } from '@/schemas/galeria'
  */
 type Props = {
   imagenesIniciales: ImagenGaleria[]
+  bannerImageId: string | null
+  cardImageId: string | null
 }
 
 type EstadoSubida = {
@@ -38,13 +47,23 @@ type EstadoSubida = {
   error: string | null
 }
 
-export function Galeria({ imagenesIniciales }: Props): React.ReactElement {
+export function Galeria({
+  imagenesIniciales,
+  bannerImageId: bannerInicial,
+  cardImageId: tarjetaInicial,
+}: Props): React.ReactElement {
   const router = useRouter()
 
   const [imagenes, setImagenes] = useState(imagenesIniciales)
+  const [bannerImageId, setBannerImageId] = useState(bannerInicial)
+  const [cardImageId, setCardImageId] = useState(tarjetaInicial)
   const [subiendo, setSubiendo] = useState<EstadoSubida | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [borrando, setBorrando] = useState<string | null>(null)
+  const [eligiendo, setEligiendo] = useState<{
+    id: string
+    uso: UsoImagenPerfil
+  } | null>(null)
 
   // El id de la foto que se está arrastrando. Va en estado y no en un ref
   // porque el componente tiene que volver a pintar cuando cambia.
@@ -219,7 +238,37 @@ export function Galeria({ imagenesIniciales }: Props): React.ReactElement {
       return
     }
 
+    // La base limpia la relación con ON DELETE SET NULL; el estado local
+    // tiene que hacer lo mismo para que los botones no queden marcados.
+    if (bannerImageId === id) setBannerImageId(null)
+    if (cardImageId === id) setCardImageId(null)
     setImagenes((previas) => previas.filter((imagen) => imagen.id !== id))
+    refrescar()
+  }
+
+  /**
+   * Elige o quita una foto como banner o como imagen de tarjeta.
+   * Volver a tocar la opción activa la quita.
+   */
+  async function alElegirImagen(id: string, uso: UsoImagenPerfil): Promise<void> {
+    const actual = uso === 'banner' ? bannerImageId : cardImageId
+    const nuevo = actual === id ? null : id
+
+    setEligiendo({ id, uso })
+    setError(null)
+
+    const resultado = await elegirImagenPerfil(nuevo, uso)
+
+    setEligiendo(null)
+
+    if (!resultado.ok) {
+      setError(resultado.error)
+      return
+    }
+
+    if (uso === 'banner') setBannerImageId(nuevo)
+    else setCardImageId(nuevo)
+
     refrescar()
   }
 
@@ -382,21 +431,61 @@ export function Galeria({ imagenesIniciales }: Props): React.ReactElement {
 
               {indice === 0 && (
                 <span className='etiqueta absolute left-2 top-2 bg-paper'>
-                  La que se ve primero
+                  Primera de la galería
                 </span>
               )}
 
-              <button
-                type='button'
-                onClick={() => {
-                  void alBorrar(imagen.id)
-                }}
-                disabled={borrando === imagen.id}
-                aria-label={`Borrar la foto ${indice + 1}`}
-                className='absolute bottom-2 right-2 min-h-[44px] border-[3px] border-ink bg-paper px-3 font-bold uppercase disabled:opacity-50'
-              >
-                {borrando === imagen.id ? '...' : 'Borrar'}
-              </button>
+              <div className='flex flex-wrap items-center gap-2 border-t border-line p-2'>
+                {!imagen.isHidden && (
+                  <>
+                    <button
+                      type='button'
+                      onClick={() => {
+                        void alElegirImagen(imagen.id, 'banner')
+                      }}
+                      aria-pressed={bannerImageId === imagen.id}
+                      disabled={eligiendo !== null}
+                      className={cn(
+                        'min-h-[36px] border-2 px-2 text-xs font-bold uppercase disabled:opacity-50',
+                        bannerImageId === imagen.id
+                          ? 'border-ink bg-ink text-paper'
+                          : 'border-line bg-paper text-ink hover:border-ink',
+                      )}
+                    >
+                      {eligiendo?.id === imagen.id && eligiendo.uso === 'banner' ? '...' : 'Banner'}
+                    </button>
+
+                    <button
+                      type='button'
+                      onClick={() => {
+                        void alElegirImagen(imagen.id, 'tarjeta')
+                      }}
+                      aria-pressed={cardImageId === imagen.id}
+                      disabled={eligiendo !== null}
+                      className={cn(
+                        'min-h-[36px] border-2 px-2 text-xs font-bold uppercase disabled:opacity-50',
+                        cardImageId === imagen.id
+                          ? 'border-ink bg-ink text-paper'
+                          : 'border-line bg-paper text-ink hover:border-ink',
+                      )}
+                    >
+                      {eligiendo?.id === imagen.id && eligiendo.uso === 'tarjeta' ? '...' : 'Tarjeta'}
+                    </button>
+                  </>
+                )}
+
+                <button
+                  type='button'
+                  onClick={() => {
+                    void alBorrar(imagen.id)
+                  }}
+                  disabled={borrando === imagen.id || eligiendo !== null}
+                  aria-label={`Borrar la foto ${indice + 1}`}
+                  className='ml-auto min-h-[36px] px-2 text-xs font-bold uppercase text-red-700 underline underline-offset-2 disabled:opacity-50'
+                >
+                  {borrando === imagen.id ? '...' : 'Borrar'}
+                </button>
+              </div>
             </li>
           ))}
         </ul>

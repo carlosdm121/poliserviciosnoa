@@ -14,6 +14,9 @@ interface PerfilDestacadoRaw {
   baseCityName: string | null
   baseCityProvince: string | null
   primaryCategoryName: string | null
+  cardImageUrl: string | null
+  cardImageWidth: number | null
+  cardImageHeight: number | null
 }
 
 export interface PerfilDestacado {
@@ -23,6 +26,7 @@ export interface PerfilDestacado {
   tradeName: string | null
   logoUrl: string | null
   shortBio: string | null
+  image: { url: string; width: number; height: number } | null
   baseCity: { name: string; province: string } | null
   primaryCategory: string
   destacadoHasta: Date
@@ -62,10 +66,12 @@ export async function obtenerDestacados(params: {
     SELECT
       p.id, p.slug, p.name, p."tradeName", p."logoUrl", p."shortBio",
       p."destacadoHasta",
+      ci.url as "cardImageUrl", ci.width as "cardImageWidth", ci.height as "cardImageHeight",
       c.name as "baseCityName", c.province as "baseCityProvince",
       cat.name as "primaryCategoryName"
     FROM "Profile" p
     LEFT JOIN "City" c ON p."baseCityId" = c.id
+    LEFT JOIN "Image" ci ON ci.id = p."cardImageId" AND ci."isHidden" = false
     LEFT JOIN "ProfileCategory" pc ON pc."profileId" = p.id AND pc."isPrimary" = true
     LEFT JOIN "Category" cat ON cat.id = pc."categoryId"
     WHERE p."isPublished" = true
@@ -84,6 +90,10 @@ export async function obtenerDestacados(params: {
     tradeName: p.tradeName,
     logoUrl: p.logoUrl,
     shortBio: p.shortBio,
+    image:
+      p.cardImageUrl && p.cardImageWidth && p.cardImageHeight
+        ? { url: p.cardImageUrl, width: p.cardImageWidth, height: p.cardImageHeight }
+        : null,
     baseCity: p.baseCityName && p.baseCityProvince
       ? { name: p.baseCityName, province: p.baseCityProvince }
       : null,

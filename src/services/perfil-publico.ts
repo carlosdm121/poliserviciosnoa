@@ -43,6 +43,9 @@ export async function obtenerPerfilPublico(slug: string) {
       coversWholeProvince: true,
       coversOtherProvinces: true,
       baseCity: { select: { name: true, province: true } },
+      bannerImage: {
+        select: { url: true, width: true, height: true, isHidden: true },
+      },
       images: {
         where: { isHidden: false },
         orderBy: { sortOrder: 'asc' },

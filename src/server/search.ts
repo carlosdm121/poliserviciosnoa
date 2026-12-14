@@ -293,6 +293,7 @@ export async function searchProfiles(
     where: { id: { in: ids } },
     include: {
       images: true,
+      cardImage: true,
       categories: { include: { category: true } },
       baseCity: true,
       coverage: { include: { city: true } },
@@ -306,6 +307,9 @@ export async function searchProfiles(
 
     const ranking = rankingPorId.get(id)
     const imagenes = [...p.images].sort((a, b) => a.sortOrder - b.sortOrder)
+    // La foto elegida manda; si la ocultó moderación, vuelve la primera.
+    const fotoTarjeta =
+      p.cardImage && !p.cardImage.isHidden ? p.cardImage : imagenes[0] ?? null
     const categorias = [...p.categories].sort(
       (a, b) => Number(b.isPrimary) - Number(a.isPrimary),
     )
@@ -325,8 +329,8 @@ export async function searchProfiles(
         companyVerified: p.companyVerifiedAt !== null,
         whatsappVerified: p.whatsappVerifiedAt !== null,
         heartsCount: p.heartsCount,
-        image: imagenes[0]
-          ? { url: imagenes[0].url, width: imagenes[0].width, height: imagenes[0].height }
+        image: fotoTarjeta
+          ? { url: fotoTarjeta.url, width: fotoTarjeta.width, height: fotoTarjeta.height }
           : null,
         primaryCategory: categorias[0]?.category.name ?? '',
         secondaryCategory: categorias[1]?.category.name ?? null,

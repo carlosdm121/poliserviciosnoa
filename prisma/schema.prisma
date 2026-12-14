@@ -556,6 +556,16 @@ model Profile {
   // Banner del perfil. Se guarda como URL de Cloudinary.
   bannerUrl   String?
 
+  // Foto de la galería elegida como banner de la página pública.
+  // Es una relación y no una URL para que, si se borra la foto, la
+  // selección quede en null y no se muestre una imagen rota.
+  bannerImageId String?
+  bannerImage   Image?  @relation("BannerDelPerfil", fields: [bannerImageId], references: [id], onDelete: SetNull)
+
+  // Foto de la galería elegida para la tarjeta de búsquedas y destacados.
+  cardImageId String?
+  cardImage   Image?  @relation("ImagenTarjetaPerfil", fields: [cardImageId], references: [id], onDelete: SetNull)
+
   // Colores de la página pública, en JSON. Ejemplo:
   // { primary: "#0A0A0A", secondary: "#25D366", background: "#FFFFFF", text: "#0A0A0A" }
   pageColors  Json?
@@ -613,7 +623,7 @@ model Profile {
   heartsCount    Int @default(0)
 
   // --- Contenido ---
-  images         Image[]
+  images         Image[]  @relation("ImagenesDelPerfil")
   categories     ProfileCategory[]
   subcategories  ProfileSubcategory[]
   coverage       ProfileCoverage[]
@@ -846,7 +856,11 @@ model Servicio {
 model Image {
   id        String  @id @default(cuid())
   profileId String
-  profile   Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  profile   Profile @relation("ImagenesDelPerfil", fields: [profileId], references: [id], onDelete: Cascade)
+
+  // Selecciones del perfil que apuntan a esta foto. Al borrarla, quedan en null.
+  bannerFor Profile[] @relation("BannerDelPerfil")
+  cardFor   Profile[] @relation("ImagenTarjetaPerfil")
 
   // publicId de Cloudinary. Se guarda para poder borrar el recurso real;
   // la URL sola no alcanza.

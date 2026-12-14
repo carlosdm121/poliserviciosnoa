@@ -112,6 +112,18 @@ export default async function PerfilPublicoPage({
       <div className="mx-auto max-w-6xl px-4 pt-6">
         {/* Cabecera navy */}
         <div className="rounded-card border border-line-card bg-[linear-gradient(180deg,#050B1A,#0A1F4D)] p-4 md:p-6">
+          {perfil.bannerImage && !perfil.bannerImage.isHidden && (
+            <div className="mb-4 overflow-hidden rounded-lg">
+              <Image
+                src={perfil.bannerImage.url}
+                alt={`Banner de ${nombre}`}
+                width={perfil.bannerImage.width}
+                height={perfil.bannerImage.height}
+                className="h-36 w-full object-cover sm:h-52"
+              />
+            </div>
+          )}
+
           <div>
             <div className="flex flex-wrap gap-2">
               {esEmpresa && perfil.companyVerifiedAt && (

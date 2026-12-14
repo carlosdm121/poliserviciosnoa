@@ -36,7 +36,7 @@ export type Grupo = {
 }
 
 /**
- * 76 rubros en 9 grupos.
+ * 74 rubros en 9 grupos.
  *
  * Los nombres son los que busca la gente: "plomeria", no "instalaciones
  * hidráulicas". Un rubro con nombre técnico no lo encuentra nadie.
@@ -300,17 +300,6 @@ export const GRUPOS: Grupo[] = [
         ],
       },
       {
-        name: 'Remises y traslados',
-        slug: 'remises-traslados',
-        icon: 'Car',
-        subcategories: [
-          { name: 'Remises locales', slug: 'remises-locales' },
-          { name: 'Traslado al aeropuerto', slug: 'traslado-aeropuerto' },
-          { name: 'Traslado a terminal de omnibus', slug: 'traslado-terminal' },
-          { name: 'Viajes interurbanos', slug: 'viajes-interurbanos' },
-        ],
-      },
-      {
         name: 'Mecánica del automotor',
         slug: 'mecanica-automotor',
         icon: 'Wrench',
@@ -397,19 +386,6 @@ export const GRUPOS: Grupo[] = [
           { name: 'Polarizados', slug: 'polarizados' },
           { name: 'Audio car', slug: 'audio-car' },
           { name: 'Potenciación', slug: 'potenciacion' },
-        ],
-      },
-      {
-        name: 'Cadeteria y mensajeria',
-        slug: 'cadeteria-mensajeria',
-        icon: 'Bike',
-        subcategories: [
-          { name: 'Entregas en moto', slug: 'entregas-en-moto' },
-          { name: 'Entregas en bicicleta', slug: 'entregas-en-bicicleta' },
-          { name: 'Mensajeria exprés', slug: 'mensajeria-expres' },
-          { name: 'Trámites y gestiones', slug: 'tramites-y-gestiones' },
-          { name: 'Delivery de comida', slug: 'delivery-de-comida' },
-          { name: 'Delivery de compras', slug: 'delivery-de-compras' },
         ],
       },
     ],

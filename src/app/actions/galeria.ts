@@ -7,10 +7,12 @@ import { rateLimit } from '@/lib/ratelimit'
 import { firmarSubida } from '@/lib/cloudinary'
 import { prisma } from '@/lib/prisma'
 import {
+  elegirImagenDelPerfil,
   eliminarImagen,
   reordenarImagenes,
   registrarImagen,
   type ImagenGaleria,
+  type UsoImagenPerfil,
 } from '@/services/galeria'
 import { registrarImagenSchema, reordenarSchema } from '@/schemas/galeria'
 import { err, ERROR_CODES, ok, type Resultado } from '@/types/resultado'
@@ -77,6 +79,21 @@ export async function confirmarImagen(
   }
 
   return registrarImagen(perfil.data, parseado.data)
+}
+
+/**
+ * Elige una foto de la galería para el banner o la tarjeta del perfil.
+ * `imageId = null` limpia la elección. El perfil sale de la sesión.
+ */
+export async function elegirImagenPerfil(
+  imageId: string | null,
+  uso: UsoImagenPerfil,
+): Promise<Resultado<null>> {
+  const perfil = await perfilDeLaSesion()
+
+  if (!perfil.ok) return perfil
+
+  return elegirImagenDelPerfil(perfil.data, imageId, uso)
 }
 
 export async function borrarImagen(imageId: string): Promise<Resultado<null>> {
