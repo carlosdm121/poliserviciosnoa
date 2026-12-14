@@ -407,7 +407,7 @@ export default async function HomePage(): Promise<React.ReactElement> {
       {/* ------------------------------------------------------------------
        * Llamado a publicar
        * ---------------------------------------------------------------- */}
-      <section className="bg-surface mx-auto mt-16 max-w-6xl px-4">
+      <section className="bg-surface mx-auto mb-16 mt-16 max-w-6xl px-4">
         <Card className="relative overflow-hidden rounded-3xl border-0 bg-gradient-to-br from-noa-blue to-noa-deep p-7 text-paper sm:p-12">
           <div
             className="absolute -right-20 -top-24 h-64 w-64 rounded-full bg-noa-cyan/20 blur-3xl"
