@@ -13,6 +13,9 @@ export const PROVINCIAS = PROVINCIAS_DATOS
 /** URL pública canónica del sitio. Una sola fuente para canonical, sitemap, robots, OG y JSON-LD. */
 export const SITIO_URL = 'https://poliserviciosnoa.com'
 
+/** Tarjetas por página en la búsqueda de profesionales. */
+export const RESULTADOS_POR_PAGINA = 12
+
 export type ProvinceSlug = (typeof PROVINCIAS)[Province]['slug']
 
 /** Todas las provincias, en el orden en que se muestran al usuario. */

@@ -5,7 +5,7 @@ import { Card } from '@/components/ui/Card'
 import { ProfessionalCard } from '@/components/profesionales/ProfessionalCard'
 import { ProfessionalCardSkeleton } from '@/components/profesionales/ProfessionalCardSkeleton'
 import type { PerfilResultadoBusqueda } from '@/server/search'
-import { PROVINCIAS } from '@/lib/constantes'
+import { PROVINCIAS, RESULTADOS_POR_PAGINA } from '@/lib/constantes'
 import { obtenerNombreRubro } from '@/lib/catalogo'
 import { BloqueAnuncio } from '@/components/busqueda/BloqueAnuncio'
 
@@ -45,6 +45,34 @@ function urlConPagina(
   return `/buscar?${params.toString()}`
 }
 
+/**
+ * Páginas a mostrar como botones numerados: todas si son pocas; si son
+ * muchas, la primera, la última y la ventana alrededor de la actual, con
+ * «…» en los huecos.
+ */
+export function paginasParaMostrar(
+  actual: number,
+  totalPaginas: number,
+): (number | '…')[] {
+  if (totalPaginas <= 7) {
+    return Array.from({ length: totalPaginas }, (_, indice) => indice + 1)
+  }
+
+  const numeros = [...new Set([1, actual - 1, actual, actual + 1, totalPaginas])]
+    .filter((numero) => numero >= 1 && numero <= totalPaginas)
+    .sort((a, b) => a - b)
+
+  const salida: (number | '…')[] = []
+
+  for (const numero of numeros) {
+    const anterior = salida[salida.length - 1]
+    if (typeof anterior === 'number' && numero - anterior > 1) salida.push('…')
+    salida.push(numero)
+  }
+
+  return salida
+}
+
 export function ResultadosBusqueda({
   perfiles,
   total,
@@ -56,7 +84,7 @@ export function ResultadosBusqueda({
   tipo,
 }: Props): React.ReactElement {
   const filtros = { q, rubro, provinciaSlug, ciudadSlug, tipo }
-  const paginas = Math.max(1, Math.ceil(total / 12))
+  const paginas = Math.max(1, Math.ceil(total / RESULTADOS_POR_PAGINA))
   const hayAnterior = paginaActual > 1
   const haySiguiente = paginaActual < paginas
 
@@ -115,7 +143,10 @@ export function ResultadosBusqueda({
       )}
 
       {paginas > 1 && (
-        <nav className="mt-8 flex items-center justify-center gap-2" aria-label="Paginación">
+        <nav
+          className="mt-8 flex flex-wrap items-center justify-center gap-2"
+          aria-label="Paginación"
+        >
           {hayAnterior && (
             <ButtonLink
               variante="secondary"
@@ -124,9 +155,24 @@ export function ResultadosBusqueda({
               ← Anterior
             </ButtonLink>
           )}
-          <span className="px-4 py-2 text-sm font-bold">
-            Página {paginaActual} de {paginas}
-          </span>
+          {paginasParaMostrar(paginaActual, paginas).map((pagina, indice) =>
+            typeof pagina === 'number' ? (
+              <ButtonLink
+                key={pagina}
+                variante={pagina === paginaActual ? 'primary' : 'secondary'}
+                href={urlConPagina(pagina, filtros)}
+                aria-label={`Ir a la página ${pagina}`}
+                aria-current={pagina === paginaActual ? 'page' : undefined}
+                className="min-w-[44px] px-3"
+              >
+                {pagina}
+              </ButtonLink>
+            ) : (
+              <span key={`sep-${indice}`} aria-hidden="true" className="px-1 font-bold">
+                …
+              </span>
+            ),
+          )}
           {haySiguiente && (
             <ButtonLink
               variante="secondary"
