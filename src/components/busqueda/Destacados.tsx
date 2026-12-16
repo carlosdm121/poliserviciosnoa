@@ -37,7 +37,7 @@ interface DestacadosProps {
 export function Destacados({
   perfiles,
   titulo = 'Destacados en tu zona',
-  subtitulo = 'Estos profesionales contrataron el plan Destacado para aparecer primero.',
+  subtitulo = 'Estos profesionales fueron elegidos para aparecer primero durante este mes.',
   ctaHref = '/publica-tu-servicio#planes',
   ctaTexto = '¿Querés aparecer acá? Conocé el plan Destacado',
 }: DestacadosProps): React.ReactElement {

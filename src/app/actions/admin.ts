@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation'
 
 import { exigirAdmin, exigirSuperAdmin } from '@/lib/admin-auth'
 import { validarTokenCsrf } from '@/lib/csrf'
+import { finDeMesArgentina } from '@/lib/fechas'
 import { logger } from '@/lib/logger'
 import { ipHasheada } from '@/lib/peticion'
 import { prisma } from '@/lib/prisma'
@@ -87,6 +88,7 @@ function volver(datos: FormData, correcto: boolean, mensaje: string): never {
 function refrescarPanel(): void {
   revalidatePath('/admin')
   revalidatePath('/admin/perfiles')
+  revalidatePath('/admin/destacados')
   revalidatePath('/admin/empresas')
   revalidatePath('/admin/matriculas')
   revalidatePath('/admin/riesgos')
@@ -713,6 +715,122 @@ export async function adminDestacarPerfilForm(datos: FormData): Promise<void> {
 
   refrescarPanel()
   volver(datos, resultado.ok, resultado.ok ? 'Perfil destacado.' : resultado.error)
+}
+
+// ---------------------------------------------------------------------------
+// Destacados del mes
+// ---------------------------------------------------------------------------
+
+/**
+ * Destaca un perfil publicado y aprobado hasta el final del mes en curso
+ * (hora argentina). El perfil aparece en la home y en la búsqueda y expira
+ * solo al cambiar el mes.
+ */
+export async function adminDestacarDelMes(profileId: string): Promise<Resultado<null>> {
+  const admin = await exigirAdmin()
+  if (!admin.ok) return admin
+
+  const perfil = await prisma.profile.findUnique({
+    where: { id: profileId },
+    select: { id: true, isPublished: true, moderationStatus: true, destacadoHasta: true },
+  })
+
+  if (!perfil) {
+    return err('Perfil no encontrado.', ERROR_CODES.NO_ENCONTRADO)
+  }
+
+  if (!perfil.isPublished || perfil.moderationStatus !== 'APPROVED') {
+    return err('Solo se pueden destacar perfiles publicados y aprobados.', ERROR_CODES.ESTADO_INVALIDO)
+  }
+
+  const hasta = finDeMesArgentina()
+
+  await prisma.profile.update({
+    where: { id: perfil.id },
+    data: { destacadoHasta: hasta },
+  })
+
+  await registrarAuditoria({
+    actor: admin.data,
+    accion: 'perfil.destacar_mes',
+    entidad: 'Profile',
+    entidadId: perfil.id,
+    antes: { destacadoHasta: perfil.destacadoHasta },
+    despues: { destacadoHasta: hasta.toISOString() },
+    ipHash: await ipHasheada(),
+  })
+
+  return ok(null)
+}
+
+/** Versión de formulario para la sección Destacados del panel. */
+export async function adminDestacarDelMesForm(datos: FormData): Promise<void> {
+  const admin = await exigirAdmin()
+  if (!admin.ok) return volver(datos, false, admin.error)
+
+  const profileId = texto(datos, 'profileId')
+  if (!profileId) return volver(datos, false, 'Falta el perfil.')
+
+  const resultado = await adminDestacarDelMes(profileId)
+
+  refrescarPanel()
+  volver(
+    datos,
+    resultado.ok,
+    resultado.ok ? 'Perfil destacado hasta el final del mes.' : resultado.error,
+  )
+}
+
+/** Quita el destacado de un perfil. */
+export async function adminQuitarDestacadoDelMes(profileId: string): Promise<Resultado<null>> {
+  const admin = await exigirAdmin()
+  if (!admin.ok) return admin
+
+  const perfil = await prisma.profile.findUnique({
+    where: { id: profileId },
+    select: { id: true, destacadoHasta: true },
+  })
+
+  if (!perfil) {
+    return err('Perfil no encontrado.', ERROR_CODES.NO_ENCONTRADO)
+  }
+
+  if (!perfil.destacadoHasta) return ok(null)
+
+  await prisma.profile.update({
+    where: { id: perfil.id },
+    data: { destacadoHasta: null },
+  })
+
+  await registrarAuditoria({
+    actor: admin.data,
+    accion: 'perfil.quitar_destacado_mes',
+    entidad: 'Profile',
+    entidadId: perfil.id,
+    antes: { destacadoHasta: perfil.destacadoHasta },
+    despues: { destacadoHasta: null },
+    ipHash: await ipHasheada(),
+  })
+
+  return ok(null)
+}
+
+/** Versión de formulario para la sección Destacados del panel. */
+export async function adminQuitarDestacadoDelMesForm(datos: FormData): Promise<void> {
+  const admin = await exigirAdmin()
+  if (!admin.ok) return volver(datos, false, admin.error)
+
+  const profileId = texto(datos, 'profileId')
+  if (!profileId) return volver(datos, false, 'Falta el perfil.')
+
+  const resultado = await adminQuitarDestacadoDelMes(profileId)
+
+  refrescarPanel()
+  volver(
+    datos,
+    resultado.ok,
+    resultado.ok ? 'Se quitó el destacado del perfil.' : resultado.error,
+  )
 }
 
 

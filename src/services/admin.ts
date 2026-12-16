@@ -696,3 +696,101 @@ export async function marcarMatriculaRevisada(params: {
   return ok(null)
 }
 
+
+// ---------------------------------------------------------------------------
+// Destacados del mes
+// ---------------------------------------------------------------------------
+
+export type FilaPerfilParaDestacar = {
+  id: string
+  name: string
+  slug: string
+  companyName: string | null
+  tradeName: string | null
+  ciudad: string | null
+  provincia: Province | null
+  rubro: string | null
+  destacadoHasta: Date | null
+}
+
+const selectPerfilDestacar = {
+  id: true,
+  name: true,
+  slug: true,
+  companyName: true,
+  tradeName: true,
+  destacadoHasta: true,
+  baseCity: { select: { name: true, province: true } },
+  categories: {
+    where: { isPrimary: true },
+    take: 1,
+    select: { category: { select: { name: true } } },
+  },
+} satisfies Prisma.ProfileSelect
+
+type PerfilDestacarRaw = Prisma.ProfileGetPayload<{ select: typeof selectPerfilDestacar }>
+
+function mapearPerfilParaDestacar(fila: PerfilDestacarRaw): FilaPerfilParaDestacar {
+  return {
+    id: fila.id,
+    name: fila.name,
+    slug: fila.slug,
+    companyName: fila.companyName,
+    tradeName: fila.tradeName,
+    ciudad: fila.baseCity?.name ?? null,
+    provincia: fila.baseCity?.province ?? null,
+    rubro: fila.categories[0]?.category.name ?? null,
+    destacadoHasta: fila.destacadoHasta,
+  }
+}
+
+/** Perfiles publicados y aprobados que el admin puede elegir para destacar. */
+export async function listarPerfilesParaDestacar(
+  params: { q?: string; pagina?: number } = {},
+): Promise<{
+  filas: FilaPerfilParaDestacar[]
+  pagina: ReturnType<typeof calcularPagina>
+}> {
+  const where: Prisma.ProfileWhereInput = {
+    isPublished: true,
+    moderationStatus: 'APPROVED',
+  }
+
+  const texto = params.q?.trim()
+
+  if (texto) {
+    where.OR = [
+      { name: { contains: texto, mode: 'insensitive' } },
+      { companyName: { contains: texto, mode: 'insensitive' } },
+      { tradeName: { contains: texto, mode: 'insensitive' } },
+    ]
+  }
+
+  const total = await prisma.profile.count({ where })
+  const pagina = calcularPagina(total, normalizarPagina(params.pagina), POR_PAGINA)
+
+  const filas = await prisma.profile.findMany({
+    where,
+    orderBy: { name: 'asc' },
+    skip: (pagina.pagina - 1) * pagina.porPagina,
+    take: pagina.porPagina,
+    select: selectPerfilDestacar,
+  })
+
+  return { filas: filas.map(mapearPerfilParaDestacar), pagina }
+}
+
+/** Destacados vigentes ahora mismo, para poder quitarlos desde el panel. */
+export async function listarDestacadosVigentesAdmin(): Promise<FilaPerfilParaDestacar[]> {
+  const filas = await prisma.profile.findMany({
+    where: {
+      isPublished: true,
+      moderationStatus: 'APPROVED',
+      destacadoHasta: { gt: new Date() },
+    },
+    orderBy: { destacadoHasta: 'asc' },
+    select: selectPerfilDestacar,
+  })
+
+  return filas.map(mapearPerfilParaDestacar)
+}

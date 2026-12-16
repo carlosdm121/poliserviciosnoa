@@ -36,7 +36,13 @@ describe('permisos del panel', () => {
   })
 
   it('el moderador no ve dinero, catálogo, configuración ni auditoría', () => {
-    const prohibidas = ['catalogo', 'finanzas', 'configuracion', 'auditoria'] as const
+    const prohibidas = [
+      'catalogo',
+      'finanzas',
+      'configuracion',
+      'auditoria',
+      'destacados',
+    ] as const
 
     for (const seccion of prohibidas) {
       expect(puedeVerSeccion('MODERADOR', seccion)).toBe(false)
@@ -164,6 +170,19 @@ describe('acciones del panel', () => {
 
   it('el restablecimiento de contraseña exige ADMIN', () => {
     expect(cuerpoDe('adminRestablecerPassword')).toContain('exigirSuperAdmin(')
+  })
+
+  it('elegir destacados del mes exige ADMIN', () => {
+    for (const nombre of [
+      'adminDestacarDelMes',
+      'adminDestacarDelMesForm',
+      'adminQuitarDestacadoDelMes',
+      'adminQuitarDestacadoDelMesForm',
+    ]) {
+      const cuerpo = cuerpoDe(nombre)
+
+      expect(cuerpo.includes('exigirAdmin(') || cuerpo.includes('exigirSuperAdmin(')).toBe(true)
+    }
   })
 })
 

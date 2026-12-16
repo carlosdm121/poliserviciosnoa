@@ -15,6 +15,7 @@ import type { UserRole } from '@prisma/client'
 export type SeccionAdmin =
   | 'inicio'
   | 'perfiles'
+  | 'destacados'
   | 'espacios'
   | 'riesgos'
   | 'empresas'
@@ -62,6 +63,14 @@ export const SECCIONES_ADMIN: readonly Seccion[] = [
     label: 'Perfiles',
     descripcion: 'Buscar, revisar y suspender perfiles.',
     soloAdmin: false,
+    grupo: 'operacion',
+  },
+  {
+    key: 'destacados',
+    href: '/admin/destacados',
+    label: 'Destacados',
+    descripcion: 'Elegir los perfiles destacados del mes.',
+    soloAdmin: true,
     grupo: 'operacion',
   },
   {

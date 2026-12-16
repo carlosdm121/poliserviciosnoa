@@ -36,3 +36,29 @@ export function formatearFechaLarga(fecha: Date): string {
 export function addDays(fecha: Date, dias: number): Date {
   return new Date(Date.UTC(fecha.getUTCFullYear(), fecha.getUTCMonth(), fecha.getUTCDate() + dias))
 }
+
+/**
+ * Primer instante del mes siguiente en hora argentina (UTC-3).
+ *
+ * Es el vencimiento de un destacado del mes: sigue vigente todo el último día
+ * del mes hasta las 23:59 (hora argentina) y expira solo al cambiar el mes.
+ */
+export function finDeMesArgentina(ahora: Date = new Date()): Date {
+  const enArgentina = new Date(ahora.getTime() - 3 * 60 * 60 * 1000)
+
+  return new Date(
+    Date.UTC(enArgentina.getUTCFullYear(), enArgentina.getUTCMonth() + 1, 1, 3, 0, 0, 0),
+  )
+}
+
+/**
+ * Último día calendario del mes en curso en Argentina, a medianoche UTC.
+ *
+ * Se usa solo para mostrar la fecha (`fechaCorta` / `formatearFechaLarga`
+ * formatean en UTC) sin correrse al día siguiente por el huso horario.
+ */
+export function ultimoDiaDelMesArgentina(ahora: Date = new Date()): Date {
+  const enArgentina = new Date(ahora.getTime() - 3 * 60 * 60 * 1000)
+
+  return new Date(Date.UTC(enArgentina.getUTCFullYear(), enArgentina.getUTCMonth() + 1, 0))
+}
