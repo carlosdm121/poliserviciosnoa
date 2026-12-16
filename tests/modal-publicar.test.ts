@@ -37,6 +37,8 @@ describe('ModalPublicarOficio', () => {
     )
 
     expect(html).toContain('role="dialog"')
+    expect(html).toContain('logo-escudo-noa.webp')
+    expect(html).toContain('aria-label="Cerrar"')
     expect(html).toContain('Publicar oficio')
     expect(html).toContain('Entrá para publicar')
     expect(html).toContain('Usamos tu cuenta de Google')
