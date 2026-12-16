@@ -1,8 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useRef } from 'react'
-import { ChevronLeft, ChevronRight, Star } from 'lucide-react'
+import { Star } from 'lucide-react'
 
 import { Card } from '@/components/ui/Card'
 import { cn } from '@/lib/cn'
@@ -29,11 +28,12 @@ interface DestacadosProps {
 }
 
 /**
- * Carrusel de perfiles destacados.
+ * Carrusel automático de perfiles destacados.
  *
- * - Muestra hasta 8 tarjetas con etiqueta "Destacado"
+ * - La pista se duplica y se desplaza sola de izquierda a derecha en loop
+ *   infinito (ver `.carrusel-destacados-pista` en globals.css); al pasar el
+ *   mouse por encima se pausa.
  * - Si no hay perfiles, muestra CTA para contratar el plan
- * - No se renderiza si destacados no está activo
  */
 export function Destacados({
   perfiles,
@@ -42,36 +42,6 @@ export function Destacados({
   ctaHref = '/publica-tu-servicio#planes',
   ctaTexto = '¿Querés aparecer acá? Conocé el plan Destacado',
 }: DestacadosProps): React.ReactElement {
-  const carruselRef = useRef<HTMLDivElement>(null)
-  const pausaRef = useRef(false)
-
-  // Avanza una tarjeta cada 4,5 s y vuelve al principio al llegar al final.
-  useEffect(() => {
-    if (perfiles.length <= 1) return
-
-    const timer = setInterval(() => {
-      const carrusel = carruselRef.current
-      if (!carrusel || pausaRef.current || document.hidden) return
-
-      const paso = (carrusel.firstElementChild?.getBoundingClientRect().width ?? 0) + 16
-      if (paso <= 16) return
-
-      const alFinal = carrusel.scrollLeft + carrusel.clientWidth >= carrusel.scrollWidth - 8
-      if (alFinal) carrusel.scrollTo({ left: 0, behavior: 'smooth' })
-      else carrusel.scrollBy({ left: paso, behavior: 'smooth' })
-    }, 4500)
-
-    return () => clearInterval(timer)
-  }, [perfiles.length])
-
-  const mover = (direccion: 1 | -1): void => {
-    const carrusel = carruselRef.current
-    if (!carrusel) return
-
-    const paso = (carrusel.firstElementChild?.getBoundingClientRect().width ?? carrusel.clientWidth * 0.8) + 16
-    carrusel.scrollBy({ left: direccion * paso, behavior: 'smooth' })
-  }
-
   if (perfiles.length === 0) {
     return (
       <section className="mx-auto max-w-6xl px-4 py-12" aria-labelledby="destacados-vacios">
@@ -100,28 +70,10 @@ export function Destacados({
         <h2 id="destacados-titulo" className="text-title font-extrabold tracking-tight text-ink">
           {titulo}
         </h2>
-        <div className="flex shrink-0 items-center gap-2">
-          <span className="inline-flex items-center gap-1 rounded-full bg-yellow-100 px-3 py-1 text-xs font-bold text-yellow-700">
-            <Star className="h-3 w-3" aria-hidden="true" />
-            Destacados
-          </span>
-          <button
-            type="button"
-            aria-label="Anterior"
-            onClick={() => mover(-1)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white text-ink transition-colors hover:bg-surface"
-          >
-            <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            aria-label="Siguiente"
-            onClick={() => mover(1)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white text-ink transition-colors hover:bg-surface"
-          >
-            <ChevronRight className="h-5 w-5" aria-hidden="true" />
-          </button>
-        </div>
+        <span className="inline-flex items-center gap-1 rounded-full bg-yellow-100 px-3 py-1 text-xs font-bold text-yellow-700">
+          <Star className="h-3 w-3" aria-hidden="true" />
+          Destacados
+        </span>
       </div>
 
       {perfiles.length > 0 && (
@@ -132,30 +84,21 @@ export function Destacados({
         </p>
       )}
 
-      <div
-        ref={carruselRef}
-        tabIndex={0}
-        aria-label="Perfiles destacados, desplazable"
-        onMouseEnter={() => {
-          pausaRef.current = true
-        }}
-        onMouseLeave={() => {
-          pausaRef.current = false
-        }}
-        onFocus={() => {
-          pausaRef.current = true
-        }}
-        onBlur={() => {
-          pausaRef.current = false
-        }}
-        className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-4 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      >
-        {perfiles.map((perfil) => (
-          <Link
-            key={perfil.id}
-            href={`/p/${perfil.slug}`}
-            className="group w-[82%] shrink-0 snap-start sm:w-[46%] lg:w-[31.5%] xl:w-[23.5%]"
-          >
+      {/* pt-4: deja lugar para la etiqueta "Destacado" (-top-3), que el
+          overflow-hidden cortaría. La pista va duplicada para el loop infinito. */}
+      <div className="overflow-hidden pt-4 [mask-image:linear-gradient(to_right,transparent,black_48px,black_calc(100%_-_48px),transparent)]">
+        <div
+          className="carrusel-destacados-pista flex w-max"
+          style={{ animationDuration: `${perfiles.length * 9}s` }}
+        >
+          {[...perfiles, ...perfiles].map((perfil, indice) => (
+            <Link
+              key={`${perfil.id}-${indice}`}
+              href={`/p/${perfil.slug}`}
+              aria-hidden={indice >= perfiles.length || undefined}
+              tabIndex={indice >= perfiles.length ? -1 : undefined}
+              className="group mr-4 w-[260px] shrink-0 sm:w-[300px]"
+            >
             <Card className="relative h-full flex flex-col p-4 transition-shadow hover:shadow-lg">
               {/* Badge "Destacado" */}
               <div className="absolute -top-3 left-3 z-10">
@@ -205,8 +148,9 @@ export function Destacados({
                 </span>
               </div>
             </Card>
-          </Link>
-        ))}
+            </Link>
+          ))}
+        </div>
       </div>
     </section>
   )

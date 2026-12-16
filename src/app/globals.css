@@ -408,3 +408,21 @@
     }
   }
 }
+
+/* CARRUSEL AUTOMÁTICO DE DESTACADOS */
+/* La pista lleva la lista duplicada: al correr de -50% a 0 el loop no se nota.
+   Cada tarjeta separa con mr-4 (no gap) para que el 50% sea exacto. */
+.carrusel-destacados-pista {
+  animation: carrusel-destacados 36s linear infinite;
+}
+.carrusel-destacados-pista:hover {
+  animation-play-state: paused;
+}
+@keyframes carrusel-destacados {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
