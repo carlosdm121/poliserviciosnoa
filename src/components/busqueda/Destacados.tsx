@@ -1,7 +1,8 @@
 'use client'
 
 import Link from 'next/link'
-import { Star } from 'lucide-react'
+import { useEffect, useRef } from 'react'
+import { ChevronLeft, ChevronRight, Star } from 'lucide-react'
 
 import { Card } from '@/components/ui/Card'
 import { cn } from '@/lib/cn'
@@ -41,6 +42,36 @@ export function Destacados({
   ctaHref = '/publica-tu-servicio#planes',
   ctaTexto = '¿Querés aparecer acá? Conocé el plan Destacado',
 }: DestacadosProps): React.ReactElement {
+  const carruselRef = useRef<HTMLDivElement>(null)
+  const pausaRef = useRef(false)
+
+  // Avanza una tarjeta cada 4,5 s y vuelve al principio al llegar al final.
+  useEffect(() => {
+    if (perfiles.length <= 1) return
+
+    const timer = setInterval(() => {
+      const carrusel = carruselRef.current
+      if (!carrusel || pausaRef.current || document.hidden) return
+
+      const paso = (carrusel.firstElementChild?.getBoundingClientRect().width ?? 0) + 16
+      if (paso <= 16) return
+
+      const alFinal = carrusel.scrollLeft + carrusel.clientWidth >= carrusel.scrollWidth - 8
+      if (alFinal) carrusel.scrollTo({ left: 0, behavior: 'smooth' })
+      else carrusel.scrollBy({ left: paso, behavior: 'smooth' })
+    }, 4500)
+
+    return () => clearInterval(timer)
+  }, [perfiles.length])
+
+  const mover = (direccion: 1 | -1): void => {
+    const carrusel = carruselRef.current
+    if (!carrusel) return
+
+    const paso = (carrusel.firstElementChild?.getBoundingClientRect().width ?? carrusel.clientWidth * 0.8) + 16
+    carrusel.scrollBy({ left: direccion * paso, behavior: 'smooth' })
+  }
+
   if (perfiles.length === 0) {
     return (
       <section className="mx-auto max-w-6xl px-4 py-12" aria-labelledby="destacados-vacios">
@@ -69,10 +100,28 @@ export function Destacados({
         <h2 id="destacados-titulo" className="text-title font-extrabold tracking-tight text-ink">
           {titulo}
         </h2>
-        <span className="inline-flex items-center gap-1 rounded-full bg-yellow-100 px-3 py-1 text-xs font-bold text-yellow-700">
-          <Star className="h-3 w-3" aria-hidden="true" />
-          Destacados
-        </span>
+        <div className="flex shrink-0 items-center gap-2">
+          <span className="inline-flex items-center gap-1 rounded-full bg-yellow-100 px-3 py-1 text-xs font-bold text-yellow-700">
+            <Star className="h-3 w-3" aria-hidden="true" />
+            Destacados
+          </span>
+          <button
+            type="button"
+            aria-label="Anterior"
+            onClick={() => mover(-1)}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white text-ink transition-colors hover:bg-surface"
+          >
+            <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            aria-label="Siguiente"
+            onClick={() => mover(1)}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white text-ink transition-colors hover:bg-surface"
+          >
+            <ChevronRight className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </div>
       </div>
 
       {perfiles.length > 0 && (
@@ -83,12 +132,29 @@ export function Destacados({
         </p>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div
+        ref={carruselRef}
+        tabIndex={0}
+        aria-label="Perfiles destacados, desplazable"
+        onMouseEnter={() => {
+          pausaRef.current = true
+        }}
+        onMouseLeave={() => {
+          pausaRef.current = false
+        }}
+        onFocus={() => {
+          pausaRef.current = true
+        }}
+        onBlur={() => {
+          pausaRef.current = false
+        }}
+        className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-4 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
         {perfiles.map((perfil) => (
           <Link
             key={perfil.id}
             href={`/p/${perfil.slug}`}
-            className="group"
+            className="group w-[82%] shrink-0 snap-start sm:w-[46%] lg:w-[31.5%] xl:w-[23.5%]"
           >
             <Card className="relative h-full flex flex-col p-4 transition-shadow hover:shadow-lg">
               {/* Badge "Destacado" */}
@@ -100,12 +166,12 @@ export function Destacados({
               </div>
 
               {/* Foto elegida, o logo, o placeholder */}
-              <div className="mb-3 aspect-square w-full overflow-hidden rounded-xl bg-surface group-hover:scale-[1.02] transition-transform">
+              <div className="mb-3 aspect-square w-full overflow-hidden rounded-xl bg-surface">
                 {perfil.image || perfil.logoUrl ? (
                   <img
                     src={perfil.image?.url ?? perfil.logoUrl ?? ''}
                     alt=""
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-contain"
                   />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-noa-blue/10 to-noa-cyan/10">
