@@ -74,8 +74,10 @@ export function AsistenteIA(): React.ReactElement {
   const inputRef = useRef<HTMLInputElement>(null)
   const contextoRef = useRef<ContextoAsistente>({})
 
-  // Auto-scroll al último mensaje
+  // Auto-scroll al último mensaje solo si hay conversación: al abrir la página
+  // no tiene que arrastrar el scroll hasta el asistente.
   useEffect(() => {
+    if (mensajes.length === 0) return
     scrollRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [mensajes])
 
