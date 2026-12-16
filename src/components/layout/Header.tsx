@@ -9,7 +9,7 @@ import { usePathname } from 'next/navigation'
 import { ArrowRight, Mail, Menu, Phone, Search, User, X, MapPin } from 'lucide-react'
 import { signIn, signOut, useSession } from 'next-auth/react'
 
-import { BotonPublicarServicio } from '@/components/auth/ModalPublicarOficio'
+import { BotonPublicarServicio, ModalPublicarOficio } from '@/components/auth/ModalPublicarOficio'
 import { Button, ButtonLink, clasesBoton } from '@/components/ui/Button'
 import { IconButton, IconLink } from '@/components/ui/IconButton'
 import { cn } from '@/lib/cn'
@@ -41,6 +41,7 @@ export function Header({ googleHabilitado = false }: { googleHabilitado?: boolea
   const nombreVisible =
     sesion?.user?.name?.trim() || sesion?.user?.email?.split('@')[0] || 'Mi cuenta'
   const [abierto, setAbierto] = useState(false)
+  const [modalPublicar, setModalPublicar] = useState(false)
 
   // Provincia actual (localStorage + cookie)
   const [provinciaActual, setProvinciaActual] = useState<string>('tucuman')
@@ -317,13 +318,26 @@ export function Header({ googleHabilitado = false }: { googleHabilitado?: boolea
               </button>
             )}
 
-            <BotonPublicarServicio
-              googleHabilitado={googleHabilitado}
-              onClick={cerrarMenu}
-              className={clasesBoton('primary', 'w-full')}
-            >
-              Publicá tu servicio
-            </BotonPublicarServicio>
+            {googleHabilitado && status !== 'authenticated' ? (
+              <button
+                type="button"
+                onClick={() => {
+                  cerrarMenu()
+                  setModalPublicar(true)
+                }}
+                className={clasesBoton('primary', 'w-full')}
+              >
+                Publicá tu servicio
+              </button>
+            ) : (
+              <BotonPublicarServicio
+                googleHabilitado={googleHabilitado}
+                onClick={cerrarMenu}
+                className={clasesBoton('primary', 'w-full')}
+              >
+                Publicá tu servicio
+              </BotonPublicarServicio>
+            )}
 
             <div className="space-y-2 border-t border-line pt-4">
               <a
@@ -342,6 +356,10 @@ export function Header({ googleHabilitado = false }: { googleHabilitado?: boolea
             </div>
           </div>
         </div>
+      )}
+
+      {modalPublicar && (
+        <ModalPublicarOficio abierto onCerrar={() => setModalPublicar(false)} />
       )}
     </header>
   )
