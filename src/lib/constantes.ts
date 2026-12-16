@@ -10,6 +10,9 @@ import { PROVINCIAS_DATOS } from './provincias-datos'
  */
 export const PROVINCIAS = PROVINCIAS_DATOS
 
+/** URL pública canónica del sitio. Una sola fuente para canonical, sitemap, robots, OG y JSON-LD. */
+export const SITIO_URL = 'https://poliserviciosnoa.com'
+
 export type ProvinceSlug = (typeof PROVINCIAS)[Province]['slug']
 
 /** Todas las provincias, en el orden en que se muestran al usuario. */

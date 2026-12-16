@@ -7,7 +7,7 @@ import { Footer } from '@/components/layout/Footer'
 import { Header } from '@/components/layout/Header'
 import { ServiceWorkerRegister } from '@/components/legales/ServiceWorkerRegister'
 import { cn } from '@/lib/cn'
-import { NOMBRE_PAGINA } from '@/lib/constantes'
+import { NOMBRE_PAGINA, SITIO_URL } from '@/lib/constantes'
 import { env } from '@/lib/env'
 import { anunciosHabilitados } from '@/lib/anuncios'
 
@@ -44,7 +44,7 @@ const manrope = Manrope({
  * no la renderizan.
  */
 export const metadata: Metadata = {
-  metadataBase: new URL('https://poliserviciosnoa.vercel.app'),
+  metadataBase: new URL(SITIO_URL),
   title: {
     default: `${NOMBRE_PAGINA} — Encontrá un profesional en toda la Argentina`,
     template: `%s | ${NOMBRE_PAGINA}`,

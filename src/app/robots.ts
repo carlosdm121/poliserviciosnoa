@@ -1,6 +1,8 @@
 import { MetadataRoute } from 'next'
 
-const BASE_URL = 'https://poliserviciosnoa.vercel.app'
+import { SITIO_URL } from '@/lib/constantes'
+
+const BASE_URL = SITIO_URL
 
 /**
  * Genera robots.txt dinámico.

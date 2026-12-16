@@ -20,7 +20,7 @@
 import type { Province, ProfileType, TeamSize } from '@prisma/client'
 import type { Metadata } from 'next'
 
-import { NOMBRE_PAGINA, PROVINCIAS } from '@/lib/constantes'
+import { NOMBRE_PAGINA, PROVINCIAS, SITIO_URL } from '@/lib/constantes'
 
 /**
  * Texto legal del aviso. Vive en una constante porque lo usan el perfil y los
@@ -366,7 +366,7 @@ export function construirMetadata(perfil: PerfilParaPublicar): Metadata {
     '@type': 'LocalBusiness',
     name: nombre,
     description: descripcion,
-    url: `https://poliserviciosnoa.vercel.app/${perfil.slug}`,
+    url: `${SITIO_URL}/${perfil.slug}`,
     image: imagen?.url ?? undefined,
     address: ciudad
       ? {

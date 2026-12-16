@@ -4,10 +4,10 @@ import { prisma } from '@/lib/prisma'
 
 // Force dynamic rendering because the database is not available at build time.
 export const dynamic = 'force-dynamic'
-import { PROVINCIAS, PROVINCIAS_LISTA } from '@/lib/constantes'
+import { PROVINCIAS, PROVINCIAS_LISTA, SITIO_URL } from '@/lib/constantes'
 import { contarPerfilesPublicos } from '@/server/search'
 
-const BASE_URL = 'https://poliserviciosnoa.vercel.app'
+const BASE_URL = SITIO_URL
 
 /**
  * Genera el sitemap.xml dinámico.
