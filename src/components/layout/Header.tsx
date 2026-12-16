@@ -6,7 +6,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 
-import { ArrowRight, Mail, Menu, Phone, Search, User, X, MapPin } from 'lucide-react'
+import { Mail, Menu, Phone, Search, User, X, MapPin } from 'lucide-react'
 import { signIn, signOut, useSession } from 'next-auth/react'
 
 import { BotonPublicarServicio, ModalPublicarOficio } from '@/components/auth/ModalPublicarOficio'
@@ -20,8 +20,7 @@ import { leerProvincia, guardarProvincia } from '@/lib/provincia'
 /**
  * Cabecera de la marca.
  *
- * Barra de utilidad navy con el botón "Comunicate" (WhatsApp) en píldora azul
- * y el alta de profesionales; barra principal blanca con el logo, los enlaces actuales,
+ * Barra de provincia navy sólida; barra principal blanca con el logo, los enlaces actuales,
  * IconButtons redondos y borde inferior azul de 3px. El logo es el mismo
  * archivo de siempre: este componente solo lo escala.
  */
@@ -97,42 +96,9 @@ export function Header({ googleHabilitado = false }: { googleHabilitado?: boolea
 
   return (
     <header className="relative z-40">
-      {/* Barra de utilidad: contacto + alta de profesionales. */}
-      <div className="bg-noa-void text-paper">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-1.5">
-          <div className="flex items-center gap-2 sm:gap-4">
-            <a
-              href={enlaceConsultaPortal()}
-              aria-label="Comunicate por WhatsApp"
-              className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-noa-blue px-4 text-xs font-semibold text-white transition-colors hover:bg-noa-deep sm:text-sm"
-            >
-              <Phone className="h-3.5 w-3.5" aria-hidden="true" />
-              Comunicate
-            </a>
-            <a
-              href="mailto:poliserviciosnoa@gmail.com"
-              className="hidden min-h-[48px] items-center gap-2 text-xs font-medium text-noa-mist transition-colors hover:text-paper sm:inline-flex sm:text-sm"
-            >
-              <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-              poliserviciosnoa@gmail.com
-            </a>
-          </div>
-
-          <Link
-            href="/publica-tu-servicio"
-            className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-noa-cyan/40 bg-noa-cyan/10 px-4 text-xs font-semibold text-noa-cyan transition-colors hover:border-noa-cyan/60 hover:bg-noa-cyan/15 sm:text-sm"
-            aria-label="Tu espacio web en nuestra página — publicá tu servicio"
-          >
-            <span className="h-2 w-2 rounded-full bg-noa-cyan" aria-hidden="true" />
-            <span className="hidden sm:inline">Tu espacio web en nuestra página</span>
-            <span className="sm:hidden">Tu espacio web</span>
-            <ArrowRight className="h-3 w-3" aria-hidden="true" />
-          </Link>
-        </div>
-      </div>
-
-      {/* Selector de provincia en la barra de utilidad */}
-      <div className="bg-noa-navy/50 border-t border-noa-blue/20 px-4 py-2">
+      {/* Selector de provincia. El contacto y el alta de profesionales
+          viven en el footer. */}
+      <div className="bg-noa-void px-4 py-2">
         <div className="mx-auto max-w-7xl flex items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <MapPin className="h-4 w-4 text-noa-cyan" aria-hidden="true" />
@@ -140,7 +106,7 @@ export function Header({ googleHabilitado = false }: { googleHabilitado?: boolea
             <select
               value={provinciaActual}
               onChange={(e) => handleCambiarProvincia(e.target.value)}
-              className="bg-noa-navy border border-noa-blue/40 rounded-full px-3 py-1.5 text-xs font-semibold text-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-noa-cyan/40 focus-visible:ring-offset-2 focus-visible:ring-offset-noa-navy cursor-pointer"
+              className="bg-noa-navy border border-noa-cyan/40 rounded-full px-3 py-1.5 text-xs font-semibold text-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-noa-cyan/40 focus-visible:ring-offset-2 focus-visible:ring-offset-noa-void cursor-pointer"
               aria-label="Cambiar provincia"
             >
               {PROVINCIAS_UI.map((p) => (
