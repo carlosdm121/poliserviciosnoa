@@ -165,11 +165,12 @@ export function Header({ googleHabilitado = false }: { googleHabilitado?: boolea
             aria-label={`Ir al inicio de ${NOMBRE_PAGINA}`}
           >
             <Image
-              src="/logo.webp"
-              width={2172}
-              height={724}
+              src="/logo-n.webp"
+              width={2048}
+              height={768}
               alt=""
               priority
+              sizes="(min-width: 640px) 120px, 96px"
               className="h-9 w-auto sm:h-11"
             />
           </Link>
