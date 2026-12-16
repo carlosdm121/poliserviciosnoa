@@ -3,7 +3,6 @@ import Link from 'next/link'
 import { getServerSession } from 'next-auth'
 import { CheckCircle2 } from 'lucide-react'
 
-import { AbrirCorreo } from '@/components/correo/AbrirCorreo'
 import { ButtonLink } from '@/components/ui/Button'
 import { authOptions } from '@/lib/auth'
 import {
@@ -24,15 +23,15 @@ const MENSAJES: Record<EstadoPagina, { titulo: string; texto: string }> = {
   PENDIENTE: {
     titulo: 'Verificá tu email',
     texto:
-      'Te mandamos un enlace al correo con el que te registraste. Abrilo y tocá "Verificar email": es el primer paso, y el panel se abre recién cuando estén los tres.',
+      'Te mandamos un enlace al correo con el que te registraste. Abrilo y tocá "Verificar email". Mientras tanto ya podés entrar a tu panel y completar tu perfil.',
   },
   VERIFICADO: {
     titulo: 'Email verificado',
-    texto: 'Tu email quedó confirmado. Ahora verificá tu WhatsApp: sin eso no podemos contactarte.',
+    texto: 'Tu email quedó confirmado. Ya podés publicar tu servicio desde el panel.',
   },
   YA_VERIFICADO: {
     titulo: 'Tu email ya estaba verificado',
-    texto: 'Seguí con la verificación de WhatsApp.',
+    texto: 'Podés seguir en tu panel.',
   },
   VENCIDO: {
     titulo: 'El enlace venció',
@@ -86,22 +85,17 @@ export default async function PaginaVerificarEmail({
 
       {/* Un solo botón por paso: el flujo pide una acción a la vez. */}
       <div className="mt-8">
-        {verificado && (
-          <ButtonLink href="/verificar-whatsapp" variante="primary" className="inline-flex items-center">
-            Verificar WhatsApp
+        {(verificado || (estado === 'PENDIENTE' && sesion?.user?.email)) && (
+          <ButtonLink href="/panel" variante="primary" className="inline-flex items-center">
+            Ir a mi panel
           </ButtonLink>
         )}
 
-        {estado === 'PENDIENTE' &&
-          (sesion?.user?.email ? (
-            <AbrirCorreo email={sesion.user.email} className="btn-primario inline-flex items-center">
-              Abrir mi correo
-            </AbrirCorreo>
-          ) : (
-            <ButtonLink href="/reenviar-verificacion" variante="primary" className="inline-flex items-center">
-              Pedir un enlace
-            </ButtonLink>
-          ))}
+        {estado === 'PENDIENTE' && !sesion?.user?.email && (
+          <ButtonLink href="/reenviar-verificacion" variante="primary" className="inline-flex items-center">
+            Pedir un enlace
+          </ButtonLink>
+        )}
 
         {(estado === 'VENCIDO' || estado === 'INVALIDO') && (
           <ButtonLink href="/reenviar-verificacion" variante="primary" className="inline-flex items-center">

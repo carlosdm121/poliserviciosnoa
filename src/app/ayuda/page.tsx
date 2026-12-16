@@ -39,13 +39,13 @@ const FRECUENTES = [
     tema: 'Profesionales',
     pregunta: '¿Qué significa “WhatsApp verificado”?',
     respuesta:
-      'Significa que el profesional demostró que controla ese número de WhatsApp abriendo un enlace que le enviamos a ese mismo número. No es verificación de identidad ni de antecedentes: solo probamos que el número es suyo.',
+      'Es una insignia opcional. Significa que el profesional demostró que controla ese número de WhatsApp abriendo un enlace que le enviamos a ese mismo número. No es verificación de identidad ni de antecedentes: solo probamos que el número es suyo. Tu perfil se publica igual con el email verificado.',
   },
   {
     tema: 'Profesionales',
     pregunta: '¿Cómo verifico mi número de WhatsApp?',
     respuesta:
-      'Desde tu panel, sección WhatsApp, pedí el enlace. Te llega un mensaje a tu número: abrilo desde ese mismo WhatsApp y quedás verificado. No hay códigos para copiar ni documentos para subir.',
+      'Es opcional. Si querés la insignia, escribinos desde /soporte y te enviamos un enlace a tu número: lo abrís desde ese mismo WhatsApp y quedás verificado. No hay códigos para copiar ni documentos para subir.',
   },
   {
     tema: 'Profesionales',

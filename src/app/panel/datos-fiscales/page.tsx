@@ -49,7 +49,7 @@ export default async function PaginaDatosFiscales(): Promise<React.ReactElement>
   return (
     <PanelLayout
       titulo="Datos fiscales"
-      descripcion="Van en la factura de cada pago que hagas. No los usamos para verificar quién sos —para eso está la verificación de WhatsApp— y no aparecen en tu perfil ni en ningún lado público."
+      descripcion="Van en la factura de cada pago que hagas. No los usamos para verificar quién sos —para eso está la verificación de tu email— y no aparecen en tu perfil ni en ningún lado público."
     >
       <FormularioDatosFiscales
         valoresIniciales={

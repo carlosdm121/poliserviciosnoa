@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import { getServerSession } from 'next-auth'
-import { redirect } from 'next/navigation'
 
 import { authOptions } from '@/lib/auth'
 import { env } from '@/lib/env'
@@ -33,14 +32,8 @@ export default async function PanelPage(): Promise<React.ReactElement> {
   const session = await getServerSession(authOptions)
   const estado = await obtenerEstadoPanel(session?.user.id ?? '')
 
-  // El panel queda bloqueado hasta completar la verificación: cada paso tiene
-  // su propia pantalla con un solo botón. Publicar es gratis, así que después
-  // de verificar email y WhatsApp no hay ningún paso de pago.
-  if (estado.existePerfil && estado.perfil) {
-    if (!estado.emailVerificado) redirect('/verificar-email')
-    if (!estado.perfil.whatsappVerificado) redirect('/verificar-whatsapp')
-  }
-
+  // El panel se abre aunque falte verificar el email: el profesional puede
+  // completar su perfil y las condiciones para publicar aparecen en el checklist.
   let metricas
   if (estado.existePerfil && estado.perfil) {
     metricas = await obtenerMetricasPanel(estado.perfil.id)

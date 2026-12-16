@@ -25,7 +25,6 @@ import { CONDICIONES_IVA, CONDICION_IVA_VALORES, aceptarTerminosSchema, datosFis
 
 const COMPLETO = {
   emailVerificado: true,
-  whatsappVerificado: true,
   esEmpresa: false,
   tieneRubroPrincipal: true,
   perfilCompleto: true,
@@ -40,7 +39,6 @@ describe('requisitos para pagar', () => {
   it('cada requisito aparece cuando falta lo suyo y solo ese', () => {
     const casos = [
       ['emailVerificado', 'EMAIL_SIN_VERIFICAR'],
-      ['whatsappVerificado', 'WHATSAPP_SIN_VERIFICAR'],
       ['tieneRubroPrincipal', 'SIN_RUBRO_PRINCIPAL'],
       ['perfilCompleto', 'PERFIL_INCOMPLETO'],
     ] as const
@@ -55,14 +53,13 @@ describe('requisitos para pagar', () => {
   it('con un perfil recién dado de alta faltan los básicos', () => {
     const faltantes = evaluarRequisitosPago({
       emailVerificado: false,
-      whatsappVerificado: false,
       esEmpresa: false,
       tieneRubroPrincipal: false,
       perfilCompleto: false,
       tieneDatosFiscales: true,
     })
 
-    expect(faltantes).toHaveLength(4)
+    expect(faltantes).toHaveLength(3)
     expect(faltantes).not.toContain('DATOS_FISCALES_INCOMPLETOS')
   })
 
@@ -79,7 +76,6 @@ describe('requisitos para pagar', () => {
   it('empresa sin datos fiscales marca DATOS_FISCALES_INCOMPLETOS', () => {
     const faltantes = evaluarRequisitosPago({
       emailVerificado: true,
-      whatsappVerificado: true,
       esEmpresa: true,
       tieneRubroPrincipal: true,
       perfilCompleto: true,
@@ -92,7 +88,6 @@ describe('requisitos para pagar', () => {
   it('empresa con datos fiscales no falta nada', () => {
     const faltantes = evaluarRequisitosPago({
       emailVerificado: true,
-      whatsappVerificado: true,
       esEmpresa: true,
       tieneRubroPrincipal: true,
       perfilCompleto: true,
@@ -113,6 +108,16 @@ describe('requisitos para pagar', () => {
    */
   it('no pide fotos para cobrar', () => {
     expect(evaluarRequisitosPago(COMPLETO)).not.toContain('SIN_IMAGENES')
+  })
+
+  /**
+   * WhatsApp es una insignia opcional, no un requisito de pago.
+   *
+   * Exigirlo duplicaba la validación del alta y dejaba profesionales trabados
+   * en el checkout aunque su perfil ya estuviera completo.
+   */
+  it('no exige WhatsApp verificado para cobrar', () => {
+    expect(evaluarRequisitosPago(COMPLETO)).not.toContain('WHATSAPP_SIN_VERIFICAR')
   })
 })
 

@@ -20,7 +20,6 @@ import { normalizarWhatsapp } from '@/lib/phone'
 import { revisarDescripcion } from '@/lib/texto-perfil'
 import { LIMITES_PERFIL } from '@/schemas/perfil'
 import { VERSION_TERMINOS } from '@/lib/suscripcion'
-import { AbrirCorreo } from '@/components/correo/AbrirCorreo'
 import type { RegistroProfesionalBorrador } from '@/schemas'
 import type { Resultado } from '@/types/resultado'
 
@@ -114,9 +113,6 @@ export function FormularioPerfil({
   // Alta administrativa: guarda el resultado para mostrar las credenciales una
   // sola vez y subir las fotos del espacio recién creado.
   const [espacioCreado, setEspacioCreado] = useState<EspacioCreadoAdmin | null>(null)
-  // Email del alta: el bloque de éxito lo usa para ofrecer "Abrir mi correo"
-  // cuando el login automático falló y hay que entrar desde /login.
-  const [emailAlta, setEmailAlta] = useState('')
   const [pendiente, arrancar] = useTransition()
   const router = useRouter()
 
@@ -256,7 +252,6 @@ export function FormularioPerfil({
       const password = formData.get('password') as string
       const whatsapp = formData.get('whatsapp') as string
       const aceptaTerminos = formData.has('aceptaTerminos')
-      setEmailAlta(email)
 
       const payload = {
         type: tipo,
@@ -324,9 +319,9 @@ export function FormularioPerfil({
           }
 
           if (sesionOk) {
-            // El alta sigue en su propia pantalla: el panel queda bloqueado
-            // hasta verificar email y WhatsApp.
-            router.push('/verificar-email')
+            // El panel se abre sin esperar la verificación: el checklist indica
+            // que falta confirmar el email para publicar.
+            router.push('/panel')
             return
           }
 
@@ -969,16 +964,9 @@ export function FormularioPerfil({
         <div className="exito space-y-3" role="status">
           <p className="font-bold">
             {esAlta
-              ? '¡Cuenta creada! Te mandamos un mail para verificar tu email.'
+              ? '¡Cuenta creada! Te mandamos un mail para verificar tu email. Ya podés entrar a tu panel.'
               : 'Guardamos tu perfil.'}
           </p>
-          {esAlta && (
-            <div className="flex flex-wrap gap-3">
-              <AbrirCorreo email={emailAlta} className="btn-secundario">
-                Abrir mi correo
-              </AbrirCorreo>
-            </div>
-          )}
         </div>
       )}
 

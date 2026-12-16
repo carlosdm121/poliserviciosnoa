@@ -235,7 +235,6 @@ async function leerParaRequisitos(profileId: string) {
       baseCityId: true,
       description: true,
       user: { select: { emailVerified: true } },
-      whatsappVerifiedAt: true,
       categories: { select: { isPrimary: true } },
       fiscalData: { select: { id: true } },
     },
@@ -245,7 +244,6 @@ async function leerParaRequisitos(profileId: string) {
 
   return {
     emailVerificado: perfil.user.emailVerified !== null,
-    whatsappVerificado: perfil.whatsappVerifiedAt !== null,
     esEmpresa: perfil.type === 'COMPANY',
     tieneRubroPrincipal: perfil.categories.some((c) => c.isPrimary),
     perfilCompleto: esPerfilCompleto(perfil),
@@ -360,7 +358,6 @@ async function asegurarRequisitos(
       baseCityId: true,
       description: true,
       user: { select: { emailVerified: true } },
-      whatsappVerifiedAt: true,
       categories: { select: { isPrimary: true } },
       fiscalData: { select: { id: true } },
     },
@@ -372,7 +369,6 @@ async function asegurarRequisitos(
 
   const faltantes = evaluarRequisitosPago({
     emailVerificado: perfil.user.emailVerified !== null,
-    whatsappVerificado: perfil.whatsappVerifiedAt !== null,
     esEmpresa: perfil.type === 'COMPANY',
     tieneRubroPrincipal: perfil.categories.some((c) => c.isPrimary),
     perfilCompleto: esPerfilCompleto(perfil),
@@ -602,9 +598,9 @@ export async function crearSuscripcion(
    * Los requisitos se evalúan antes de hablar con Mercado Pago.
    *
    * No es una cuestión de ahorro: si se creara el preapproval y después se
-   * descubriera que falta el WhatsApp verificado, queda un cobro recurrente
-   * abierto en la cuenta de alguien que todavía ni siquiera pudo pagar. Crear
-   * el preapproval es la parte difícil de revertir.
+   * descubriera que falta algún requisito, queda un cobro recurrente abierto
+   * en la cuenta de alguien que todavía ni siquiera pudo pagar. Crear el
+   * preapproval es la parte difícil de revertir.
    */
   const faltantes = await requisitosDePago(profileId)
 

@@ -93,7 +93,6 @@ export async function obtenerEstadoPanel(userId: string): Promise<EstadoPanel> {
       id: perfil.id,
       nombre: perfil.name,
       slug: perfil.slug,
-      whatsappVerificado: perfil.whatsappVerifiedAt !== null,
       cantidadImagenes: perfil.images.length,
       cantidadRubros: perfil.categories.length,
       publicada: perfil.isPublished,
@@ -110,7 +109,6 @@ export type EstadoPanel = {
     id: string
     nombre: string
     slug: string
-    whatsappVerificado: boolean
     cantidadImagenes: number
     cantidadRubros: number
     publicada: boolean

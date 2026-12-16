@@ -32,8 +32,8 @@ const ALTAS_POR_IP_Y_HORA = 5
  * 3. Se crea el `Profile` junto al `User` en una transacción: un usuario sin
  *    perfil no puede hacer nada y queda como basura.
  *
- * El perfil nace sin publicar: falta verificar WhatsApp, pagar y completar
- * los datos. Ver `services/publicacion.ts`.
+ * El perfil nace sin publicar: falta verificar el email y completar los datos.
+ * Ver `services/publicacion.ts`.
  */
 export async function registrarProfesional(
   data: RegistroProfesionalBorrador,

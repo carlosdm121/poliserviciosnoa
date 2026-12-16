@@ -298,9 +298,9 @@ async function aplicarCambioDeNumero(
     throw error
   }
 
-  // `evaluarPublicacion` no exige WhatsApp verificado (es requisito de pago,
-  // no de publicación), así que el perfil no se despublica por esto. Se
-  // resincroniza igual para que cualquier cambio derivado quede reflejado.
+  // WhatsApp verificado es una insignia opcional: ni publicación ni pago lo
+  // exigen, así que el perfil no se despublica por esto. Se resincroniza igual
+  // para que cualquier cambio derivado quede reflejado.
   await sincronizarPublicacion(profileId)
 
   logger.info('whatsapp: número cambiado, verificación revocada', {

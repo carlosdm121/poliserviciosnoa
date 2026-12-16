@@ -3,7 +3,6 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
-  BadgeCheck,
   CreditCard,
   Images,
   LayoutDashboard,
@@ -32,7 +31,6 @@ const SECCIONES: readonly Seccion[] = [
   { href: '/panel', label: 'Resumen', icono: LayoutDashboard, exacto: true },
   { href: '/panel/perfil', label: 'Mi perfil', icono: UserRound },
   { href: '/panel/galeria', label: 'Fotos', icono: Images },
-  { href: '/verificar-whatsapp', label: 'WhatsApp', icono: BadgeCheck },
   { href: '/panel/datos-fiscales', label: 'Datos fiscales', icono: ReceiptText },
   { href: '/panel/suscripcion', label: 'Mi plan', icono: CreditCard },
   { href: '/panel/cuenta/datos', label: 'Tus datos', icono: ShieldCheck },
@@ -42,7 +40,7 @@ const SECCIONES: readonly Seccion[] = [
  * Navegación del panel.
  *
  * Pills con icono dentro del header navy. En móvil es una tira horizontal que
- * se desliza; desde `lg` envuelve y entran todas sin scroll. Son 7 secciones:
+ * se desliza; desde `lg` envuelve y entran todas sin scroll. Son 6 secciones:
  * "Mi cuenta" se fue porque redirigía a "Tus datos" y duplicaba el destino.
  */
 export function PanelNavbar(): React.ReactElement {

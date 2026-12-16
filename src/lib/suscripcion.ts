@@ -44,7 +44,6 @@ export const VERSION_TERMINOS = '2026-11-18'
  */
 export type RequisitoPago =
   | 'EMAIL_SIN_VERIFICAR'
-  | 'WHATSAPP_SIN_VERIFICAR'
   | 'PERFIL_INCOMPLETO'
   | 'SIN_RUBRO_PRINCIPAL'
   | 'DATOS_FISCALES_INCOMPLETOS'
@@ -52,7 +51,6 @@ export type RequisitoPago =
 /** Lo que hay que mirar de un perfil para decidir si puede pagar. */
 export type EntradaRequisitos = {
   emailVerificado: boolean
-  whatsappVerificado: boolean
   esEmpresa: boolean
   tieneRubroPrincipal: boolean
   /** Nombre no vacío, ciudad cargada y descripción de 20 caracteres o más. */
@@ -72,8 +70,6 @@ export type EntradaRequisitos = {
 export const MOTIVOS_REQUISITO: Record<RequisitoPago, string> = {
   EMAIL_SIN_VERIFICAR:
     'Falta verificar tu email. Te mandamos un enlace: revisá la carpeta de spam si no lo ves.',
-  WHATSAPP_SIN_VERIFICAR:
-    'Falta confirmar tu número de WhatsApp. Te mandamos un código para que lo confirmes vos mismo.',
   PERFIL_INCOMPLETO: 'Completá tu perfil: nombre, ciudad y una descripción de al menos 20 caracteres.',
   SIN_RUBRO_PRINCIPAL: 'Elegí tu rubro principal. Es lo primero por lo que te buscan.',
   DATOS_FISCALES_INCOMPLETOS:
@@ -83,7 +79,6 @@ export const MOTIVOS_REQUISITO: Record<RequisitoPago, string> = {
 /** Sección donde se resuelve cada requisito. */
 export const RUTA_POR_REQUISITO: Record<RequisitoPago, string> = {
   EMAIL_SIN_VERIFICAR: '/reenviar-verificacion',
-  WHATSAPP_SIN_VERIFICAR: '/verificar-whatsapp',
   PERFIL_INCOMPLETO: '/panel/perfil',
   SIN_RUBRO_PRINCIPAL: '/panel/perfil',
   DATOS_FISCALES_INCOMPLETOS: '/panel/datos-fiscales',
@@ -105,7 +100,6 @@ export function evaluarRequisitosPago(entrada: EntradaRequisitos): RequisitoPago
   const faltantes: RequisitoPago[] = []
 
   if (!entrada.emailVerificado) faltantes.push('EMAIL_SIN_VERIFICAR')
-  if (!entrada.whatsappVerificado) faltantes.push('WHATSAPP_SIN_VERIFICAR')
   if (entrada.esEmpresa && !entrada.tieneDatosFiscales) {
     faltantes.push('DATOS_FISCALES_INCOMPLETOS')
   }

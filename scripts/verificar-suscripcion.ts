@@ -251,13 +251,9 @@ async function main(): Promise<void> {
     const sinWhatsapp = await requisitosDePago(sinNada.profileId)
 
     comprobar(
-      'sin WhatsApp verificado aparece el motivo',
-      sinWhatsapp.includes('WHATSAPP_SIN_VERIFICAR'),
+      'sin WhatsApp verificado no agrega un requisito de pago',
+      sinWhatsapp.length === 1 && sinWhatsapp[0] === 'DATOS_FISCALES_INCOMPLETOS',
       sinWhatsapp.join(', '),
-    )
-    comprobar(
-      'y sigue pidiendo los datos fiscales',
-      sinWhatsapp.includes('DATOS_FISCALES_INCOMPLETOS'),
     )
 
     // -----------------------------------------------------------------------
