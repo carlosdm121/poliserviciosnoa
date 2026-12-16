@@ -5,9 +5,22 @@ import { useSearchParams } from 'next/navigation'
 import { useState, useTransition } from 'react'
 import Link from 'next/link'
 
+import { BotonGoogle } from '@/components/auth/BotonGoogle'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { rutaPorRol, enlaceRecuperacionPassword } from '@/lib/constantes'
+
+/** Mensaje legible para los errores que devuelve el callback de Google. */
+export function mensajeErrorOAuth(error: string | null): string | null {
+  if (!error) return null
+  if (error === 'AccessDenied') {
+    return 'No pudimos vincular tu cuenta de Google. Si ya tenés una cuenta, entrá con tu email y contraseña o verificá tu email primero.'
+  }
+  if (error === 'OAuthAccountNotLinked') {
+    return 'Ese email ya está en otra cuenta. Entrá con tu email y contraseña.'
+  }
+  return 'No pudimos entrar con Google. Probá de nuevo.'
+}
 
 /** El panel de destino depende del rol: `/panel` es solo para profesionales. */
 async function destinoPorRol(): Promise<string> {
@@ -21,11 +34,16 @@ async function destinoPorRol(): Promise<string> {
  * Usa `signIn` de next-auth: se encarga del token CSRF que el endpoint de
  * credenciales exige. Un POST directo sin ese token es rechazado.
  */
-export function FormularioLogin(): React.ReactElement {
+export function FormularioLogin({
+  googleHabilitado = false,
+}: {
+  googleHabilitado?: boolean
+}): React.ReactElement {
   const parametros = useSearchParams()
   const callbackUrl = parametros.get('callbackUrl')
   const emailDesdeRegistro = parametros.get('email') ?? ''
   const registroOk = parametros.get('registro') === 'ok'
+  const mensajeOAuth = mensajeErrorOAuth(parametros.get('error'))
 
   const [error, setError] = useState<string | null>(null)
   const [estaProcesando, iniciarTransicion] = useTransition()
@@ -73,10 +91,17 @@ export function FormularioLogin(): React.ReactElement {
           Cuenta creada. Ya podés entrar con tu contraseña.
         </p>
       )}
-      {error && (
+      {(error ?? mensajeOAuth) && (
         <p role="alert" className="error">
-          {error}
+          {error ?? mensajeOAuth}
         </p>
+      )}
+
+      {googleHabilitado && (
+        <div className="space-y-4">
+          <BotonGoogle callbackUrl={callbackUrl ?? '/login'} />
+          <p className="text-center text-sm text-muted">o entrá con tu email y contraseña</p>
+        </div>
       )}
 
       <Input

@@ -24,13 +24,17 @@ import { BloqueAnuncio } from '@/components/busqueda/BloqueAnuncio'
 import { obtenerDestacadosHome } from '@/services/destacados'
 import { InstalarApp } from '@/components/legales/InstalarApp'
 import { ProfessionalCard } from '@/components/profesionales/ProfessionalCard'
-import { ButtonLink } from '@/components/ui/Button'
+import { BotonPublicarServicio } from '@/components/auth/ModalPublicarOficio'
+import { ButtonLink, clasesBoton } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { SectionTitle } from '@/components/ui/SectionTitle'
+import { env } from '@/lib/env'
 import { prisma } from '@/lib/prisma'
 import { NOMBRE_PAGINA, PROVINCIAS, PROVINCIAS_LISTA } from '@/lib/constantes'
 import { searchProfiles } from '@/server/search'
 import { AsistenteIA } from '@/components/busqueda/AsistenteIA'
+
+const GOOGLE_HABILITADO = Boolean(env.google.clientId && env.google.clientSecret)
 
 /**
  * Metadatos de la home. Los hereda del layout, pero se declaran acá para
@@ -421,9 +425,12 @@ export default async function HomePage(): Promise<React.ReactElement> {
               por WhatsApp. Es gratis y no hay comisiones.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink href="/registro" variante="accent">
+              <BotonPublicarServicio
+                googleHabilitado={GOOGLE_HABILITADO}
+                className={clasesBoton('accent')}
+              >
                 Publicá tu servicio
-              </ButtonLink>
+              </BotonPublicarServicio>
               <ButtonLink
                 href="/publica-tu-servicio"
                 variante="ghost"

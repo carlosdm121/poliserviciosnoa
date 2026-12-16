@@ -7,9 +7,10 @@ import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 
 import { ArrowRight, Mail, Menu, Phone, Search, User, X, MapPin } from 'lucide-react'
-import { signOut, useSession } from 'next-auth/react'
+import { signIn, signOut, useSession } from 'next-auth/react'
 
-import { ButtonLink } from '@/components/ui/Button'
+import { BotonPublicarServicio } from '@/components/auth/ModalPublicarOficio'
+import { Button, ButtonLink, clasesBoton } from '@/components/ui/Button'
 import { IconButton, IconLink } from '@/components/ui/IconButton'
 import { cn } from '@/lib/cn'
 import { enlaceConsultaPortal, NOMBRE_PAGINA, rutaPorRol } from '@/lib/constantes'
@@ -24,7 +25,7 @@ import { leerProvincia, guardarProvincia } from '@/lib/provincia'
  * IconButtons redondos y borde inferior azul de 3px. El logo es el mismo
  * archivo de siempre: este componente solo lo escala.
  */
-export function Header(): JSX.Element {
+export function Header({ googleHabilitado = false }: { googleHabilitado?: boolean }): JSX.Element {
   const pathname = usePathname()
   const { data: sesion, status } = useSession()
 
@@ -79,6 +80,12 @@ export function Header(): JSX.Element {
   }, [abierto, cerrarMenu])
 
   const activo = (href: string) => pathname === href || pathname.startsWith(`${href}/`)
+
+  const claseMenu = (href: string) =>
+    cn(
+      'flex min-h-[48px] w-full items-center rounded-xl px-3 text-base font-semibold transition-colors',
+      activo(href) ? 'bg-noa-blue/10 text-noa-blue' : 'text-ink hover:bg-surface',
+    )
 
   const enlaces = [
     { href: '/buscar', etiqueta: 'Buscar servicios' },
@@ -187,13 +194,12 @@ export function Header(): JSX.Element {
               <Search className="h-5 w-5" aria-hidden="true" />
             </IconLink>
 
-            <ButtonLink
-              href="/registro"
-              variante="primary"
-              className="hidden px-5 md:inline-flex"
+            <BotonPublicarServicio
+              googleHabilitado={googleHabilitado}
+              className={clasesBoton('primary', 'hidden px-5 md:inline-flex')}
             >
               Publicá tu servicio
-            </ButtonLink>
+            </BotonPublicarServicio>
 
             {status === 'loading' ? (
               <span
@@ -218,6 +224,14 @@ export function Header(): JSX.Element {
                   Cerrar sesión
                 </button>
               </>
+            ) : googleHabilitado ? (
+              <Button
+                variante="ghost"
+                className="hidden px-3 md:inline-flex"
+                onClick={() => void signIn('google', { callbackUrl: '/login' })}
+              >
+                Entrá
+              </Button>
             ) : (
               <ButtonLink
                 href="/login"
@@ -262,27 +276,35 @@ export function Header(): JSX.Element {
         >
           <div className="mx-auto max-w-7xl space-y-4 px-4 py-4">
             <ul role="none" className="space-y-1">
-              {[
-                ...enlaces,
-                autenticado
-                  ? { href: destino, etiqueta: etiquetaDestino }
-                  : { href: '/login', etiqueta: 'Entrar' },
-              ].map((item) => (
+              {enlaces.map((item) => (
                 <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    onClick={cerrarMenu}
-                    className={cn(
-                      'flex min-h-[48px] w-full items-center rounded-xl px-3 text-base font-semibold transition-colors',
-                      activo(item.href)
-                        ? 'bg-noa-blue/10 text-noa-blue'
-                        : 'text-ink hover:bg-surface',
-                    )}
-                  >
+                  <Link href={item.href} onClick={cerrarMenu} className={claseMenu(item.href)}>
                     {item.etiqueta}
                   </Link>
                 </li>
               ))}
+              <li>
+                {autenticado ? (
+                  <Link href={destino} onClick={cerrarMenu} className={claseMenu(destino)}>
+                    {etiquetaDestino}
+                  </Link>
+                ) : googleHabilitado ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      cerrarMenu()
+                      void signIn('google', { callbackUrl: '/login' })
+                    }}
+                    className="flex min-h-[48px] w-full items-center rounded-xl px-3 text-base font-semibold text-ink transition-colors hover:bg-surface"
+                  >
+                    Entrar
+                  </button>
+                ) : (
+                  <Link href="/login" onClick={cerrarMenu} className={claseMenu('/login')}>
+                    Entrar
+                  </Link>
+                )}
+              </li>
             </ul>
 
             {autenticado && (
@@ -295,9 +317,13 @@ export function Header(): JSX.Element {
               </button>
             )}
 
-            <ButtonLink href="/registro" onClick={cerrarMenu} className="w-full">
+            <BotonPublicarServicio
+              googleHabilitado={googleHabilitado}
+              onClick={cerrarMenu}
+              className={clasesBoton('primary', 'w-full')}
+            >
               Publicá tu servicio
-            </ButtonLink>
+            </BotonPublicarServicio>
 
             <div className="space-y-2 border-t border-line pt-4">
               <a

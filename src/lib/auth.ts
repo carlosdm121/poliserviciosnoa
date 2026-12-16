@@ -116,6 +116,9 @@ if (env.google.clientId && env.google.clientSecret) {
     GoogleProvider({
       clientId: env.google.clientId,
       clientSecret: env.google.clientSecret,
+      // El vínculo con cuentas existentes lo decide el callback `signIn`:
+      // solo se permite si el email ya estaba verificado.
+      allowDangerousEmailAccountLinking: true,
     }),
   )
 }
@@ -136,7 +139,8 @@ const adaptador: Adapter = {
     return prisma.user.create({
       data: {
         email: datos.email,
-        emailVerified: datos.emailVerified,
+        // Google ya confirmó el email; NextAuth v4 no lo incluye en el perfil.
+        emailVerified: datos.emailVerified ?? new Date(),
         name: datos.name,
         image: datos.image,
         role: 'CLIENT',
@@ -167,6 +171,38 @@ export const authOptions: NextAuthOptions = {
   providers,
   callbacks: {
     /**
+     * Vinculación segura de Google con cuentas existentes.
+     *
+     * `allowDangerousEmailAccountLinking` delega en este callback: una cuenta
+     * con el mismo email solo se vincula si ya verificó su email (o si ya
+     * estaba vinculada a Google). Si no, alguien que registró el email ajeno
+     * con contraseña propia conservaría acceso tras el vínculo.
+     */
+    async signIn({ user, account }) {
+      if (account?.provider !== 'google') return true
+
+      const vinculada = await prisma.account.findUnique({
+        where: {
+          provider_providerAccountId: {
+            provider: account.provider,
+            providerAccountId: account.providerAccountId,
+          },
+        },
+        select: { id: true },
+      })
+      if (vinculada) return true
+
+      if (!user?.email) return true
+
+      const existente = await prisma.user.findUnique({
+        where: { email: user.email },
+        select: { emailVerified: true },
+      })
+
+      return !existente || existente.emailVerified !== null
+    },
+
+    /**
      * Copia id y role al token.
      *
      * El token no admite campos arbitrarios sin declararlos, por eso el
@@ -196,7 +232,7 @@ export const authOptions: NextAuthOptions = {
       if (session.user && token) {
         const usuario = await prisma.user.findUnique({
           where: { id: token.id },
-          select: { sessionVersion: true },
+          select: { sessionVersion: true, role: true },
         })
 
         if (
@@ -207,7 +243,9 @@ export const authOptions: NextAuthOptions = {
         }
 
         session.user.id = token.id
-        session.user.role = token.role
+        // El rol sale de la base: al convertir un cliente en profesional no
+        // hace falta volver a iniciar sesión.
+        session.user.role = usuario.role
         session.user.sessionVersion = usuario.sessionVersion
       }
       return session

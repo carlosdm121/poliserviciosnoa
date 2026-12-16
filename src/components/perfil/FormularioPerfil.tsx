@@ -6,7 +6,7 @@ import { signIn } from 'next-auth/react'
 import Link from 'next/link'
 
 import { guardarDatosPerfil } from '@/app/actions/perfil'
-import { registrarProfesional } from '@/app/actions/registro'
+import { registrarProfesional, registrarProfesionalConGoogle } from '@/app/actions/registro'
 import type { EspacioCreadoAdmin } from '@/app/actions/admin/crear-perfil'
 import { SubidorFotosAdmin } from '@/components/admin/SubidorFotosAdmin'
 import { Button } from '@/components/ui/Button'
@@ -36,8 +36,10 @@ export function FormularioPerfil({
   ciudades,
   versionTerminos,
   crearEspacioAdmin,
+  emailGoogle,
+  nombreGoogle,
 }: {
-  modo?: 'edicion' | 'alta' | 'admin'
+  modo?: 'edicion' | 'alta' | 'admin' | 'google'
   datos?: EditarPerfil
   grupos: GrupoCatalogo[]
   ciudades: CiudadCatalogo[]
@@ -45,9 +47,14 @@ export function FormularioPerfil({
   crearEspacioAdmin?: (
     datos: RegistroProfesionalBorrador,
   ) => Promise<Resultado<EspacioCreadoAdmin>>
+  /** Email de la sesión de Google: se muestra fijo y ya verificado. */
+  emailGoogle?: string
+  /** Nombre devuelto por Google para precargar el formulario. */
+  nombreGoogle?: string
 }) {
-  const esAlta = modo === 'alta' || modo === 'admin'
   const esAdmin = modo === 'admin'
+  const esGoogle = modo === 'google'
+  const esAlta = modo === 'alta' || esAdmin || esGoogle
 
   // Perfil vacío para modo alta
   const perfilVacio: Omit<EditarPerfil, 'id'> = {
@@ -79,7 +86,7 @@ export function FormularioPerfil({
   const inicial = esAlta ? perfilVacio : (datos || perfilVacio)
 
   const [tipo, setTipo] = useState<'PERSON' | 'COMPANY'>(inicial.type)
-  const [nombre, setNombre] = useState(inicial.name)
+  const [nombre, setNombre] = useState(esGoogle ? (nombreGoogle ?? '') : inicial.name)
   const [descripcion, setDescripcion] = useState(inicial.description)
 
   const [razonSocial, setRazonSocial] = useState(inicial.company.companyName)
@@ -244,16 +251,14 @@ export function FormularioPerfil({
       return
     }
 
-    // Modo alta: construye payload plano para registrarProfesional
+    // Modo alta: construye payload plano para el alta correspondiente
     if (esAlta) {
       const form = evento.currentTarget as HTMLFormElement
       const formData = new FormData(form)
-      const email = formData.get('email') as string
-      const password = formData.get('password') as string
       const whatsapp = formData.get('whatsapp') as string
       const aceptaTerminos = formData.has('aceptaTerminos')
 
-      const payload = {
+      const payloadBase = {
         type: tipo,
         name: nombre,
         description: descripcion,
@@ -275,11 +280,28 @@ export function FormularioPerfil({
           subcategoryIds: subcategorias,
           licenseNumber: matricula,
         },
-        email,
-        password,
         whatsapp,
         aceptaTerminos,
       }
+
+      if (esGoogle) {
+        arrancar(async () => {
+          const resultado = await registrarProfesionalConGoogle(payloadBase)
+
+          if (!resultado.ok) {
+            setError(resultado.error)
+            return
+          }
+
+          // Recarga completa para que la sesión y el header tomen el rol nuevo.
+          window.location.href = '/panel'
+        })
+        return
+      }
+
+      const email = formData.get('email') as string
+      const password = formData.get('password') as string
+      const payload = { ...payloadBase, email, password }
 
       arrancar(async () => {
         if (esAdmin) {
@@ -439,18 +461,25 @@ export function FormularioPerfil({
               }
             />
 
-            <Input
-              label="Email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              required
-              ayuda={
-                esAdmin
-                  ? 'El profesional entra con este email. Queda verificado: no se manda ningún enlace.'
-                  : 'Te mandamos un enlace acá para confirmar que el email es tuyo.'
-              }
-            />
+            {esGoogle ? (
+              <div className="rounded-2xl border border-line-card bg-surface p-4 text-sm">
+                <p className="font-bold text-ink">Email verificado con Google</p>
+                <p className="mt-1 break-all font-mono text-muted">{emailGoogle}</p>
+              </div>
+            ) : (
+              <Input
+                label="Email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                required
+                ayuda={
+                  esAdmin
+                    ? 'El profesional entra con este email. Queda verificado: no se manda ningún enlace.'
+                    : 'Te mandamos un enlace acá para confirmar que el email es tuyo.'
+                }
+              />
+            )}
 
             <Input
               label="WhatsApp"
@@ -470,19 +499,21 @@ export function FormularioPerfil({
               }
             />
 
-            <Input
-              label="Contraseña"
-              name="password"
-              type="password"
-              autoComplete="new-password"
-              required
-              placeholder="Mínimo 10 caracteres"
-              ayuda={
-                esAdmin
-                  ? 'Mínimo 10 caracteres. Se la mostramos una sola vez para que se la pases.'
-                  : undefined
-              }
-            />
+            {!esGoogle && (
+              <Input
+                label="Contraseña"
+                name="password"
+                type="password"
+                autoComplete="new-password"
+                required
+                placeholder="Mínimo 10 caracteres"
+                ayuda={
+                  esAdmin
+                    ? 'Mínimo 10 caracteres. Se la mostramos una sola vez para que se la pases.'
+                    : undefined
+                }
+              />
+            )}
           </div>
         </section>
       )}
@@ -974,10 +1005,18 @@ export function FormularioPerfil({
         variante="primary"
         type="submit"
         cargando={pendiente}
-        textoCargando={esAdmin ? 'Creando espacio…' : esAlta ? 'Creando cuenta…' : 'Guardando…'}
+        textoCargando={
+          esAdmin
+            ? 'Creando espacio…'
+            : esGoogle
+              ? 'Creando perfil…'
+              : esAlta
+                ? 'Creando cuenta…'
+                : 'Guardando…'
+        }
         className="w-full"
       >
-        {esAdmin ? 'Crear espacio' : esAlta ? 'Crear mi cuenta' : 'Guardar perfil'}
+        {esAdmin ? 'Crear espacio' : esGoogle ? 'Crear mi perfil' : esAlta ? 'Crear mi cuenta' : 'Guardar perfil'}
       </Button>
     </form>
   )

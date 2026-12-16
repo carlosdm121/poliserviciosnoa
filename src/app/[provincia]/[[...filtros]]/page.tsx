@@ -6,6 +6,8 @@ import { MetadataRoute } from 'next'
 
 import { ResultadosBusqueda } from '@/components/busqueda/ResultadosBusqueda'
 import { AsistenteIA } from '@/components/busqueda/AsistenteIA'
+import { BotonPublicarServicio } from '@/components/auth/ModalPublicarOficio'
+import { env } from '@/lib/env'
 import { textoIntroRubroProvincia, construirJsonLdBreadcrumbList } from '@/lib/perfil-publico'
 import { PROVINCIAS, PROVINCIAS_LISTA, provinceDesdeSlug } from '@/lib/constantes'
 import { contarPerfilesPublicos, searchProfiles } from '@/server/search'
@@ -15,6 +17,8 @@ import { BackButton } from '@/components/ui/BackButton'
 // Force dynamic rendering because the database view ProfileConPuntaje 
 // is created by a migration that runs at deploy time, not build time.
 export const dynamic = 'force-dynamic'
+
+const GOOGLE_HABILITADO = Boolean(env.google.clientId && env.google.clientSecret)
 
 /**
  * Una sola ruta para los tres niveles de navegación:
@@ -218,12 +222,12 @@ export default async function ProvinciaPage({
           <p className="mt-6 text-muted">
             Aún no hay profesionales publicados en esta combinación.
           </p>
-          <Link
-            href="/registro"
+          <BotonPublicarServicio
+            googleHabilitado={GOOGLE_HABILITADO}
             className="mt-6 inline-flex items-center justify-center rounded-full bg-noa-blue px-6 py-3 text-base font-bold text-white hover:bg-noa-blue/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-noa-blue/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050B1A]"
           >
             ¿Ofrecés este servicio? Publicá tu perfil
-          </Link>
+          </BotonPublicarServicio>
         </div>
       </div>
     )

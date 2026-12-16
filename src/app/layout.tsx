@@ -8,6 +8,7 @@ import { Header } from '@/components/layout/Header'
 import { ServiceWorkerRegister } from '@/components/legales/ServiceWorkerRegister'
 import { cn } from '@/lib/cn'
 import { NOMBRE_PAGINA } from '@/lib/constantes'
+import { env } from '@/lib/env'
 import { anunciosHabilitados } from '@/lib/anuncios'
 
 import './globals.css'
@@ -96,6 +97,8 @@ export default function RootLayout({
 }: {
   children: React.ReactNode
 }): React.ReactElement {
+  const googleHabilitado = Boolean(env.google.clientId && env.google.clientSecret)
+
   return (
     <html lang="es-AR" className={cn(inter.variable, manrope.variable)}>
       <head>
@@ -128,7 +131,7 @@ export default function RootLayout({
         </a>
 
         <ProveedorSesion>
-          <Header />
+          <Header googleHabilitado={googleHabilitado} />
 
           <main id="contenido" className="flex-1">
             {children}

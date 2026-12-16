@@ -18,7 +18,10 @@ vi.mock('next/image', () => ({
   default: ({ src, alt }: { src: string; alt: string }) => createElement('img', { src, alt }),
 }))
 
-vi.mock('@/app/actions/registro', () => ({ registrarProfesional: vi.fn() }))
+vi.mock('@/app/actions/registro', () => ({
+  registrarProfesional: vi.fn(),
+  registrarProfesionalConGoogle: vi.fn(),
+}))
 
 vi.mock('@/app/actions/perfil', () => ({ guardarDatosPerfil: vi.fn() }))
 
@@ -135,6 +138,30 @@ describe('FormularioPerfil con modo alta', () => {
     expect(html).not.toContain('Paso 2')
     expect(html).not.toContain('Paso 3')
     expect(html).not.toContain('Paso 4')
+  })
+})
+
+describe('FormularioPerfil con modo google', () => {
+  it('no pide email ni contraseña y precarga nombre y email de Google', () => {
+    const html = renderToStaticMarkup(
+      createElement(FormularioPerfil, {
+        modo: 'google',
+        emailGoogle: 'ana@gmail.com',
+        nombreGoogle: 'Ana Pérez',
+        grupos,
+        ciudades: [{ id: 'c1', nombre: 'Salta', provincia: 'SALTA' }],
+        versionTerminos: '2026-11-18',
+      }),
+    )
+
+    expect(html).toContain('Ana Pérez')
+    expect(html).toContain('ana@gmail.com')
+    expect(html).toContain('Email verificado con Google')
+    expect(html).not.toContain('name="email"')
+    expect(html).not.toContain('name="password"')
+    expect(html).toContain('name="whatsapp"')
+    expect(html).toContain('aceptaTerminos')
+    expect(html).toContain('Crear mi perfil')
   })
 })
 

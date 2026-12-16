@@ -16,19 +16,37 @@ import { perfilBaseSchema, reglasCruzadasPerfil } from './perfil'
 // Registro
 // ---------------------------------------------------------------------------
 
+const camposAltaComunes = {
+  whatsapp: whatsappSchema,
+  aceptaTerminos: z.literal(true, {
+    errorMap: () => ({ message: 'Para crear la cuenta tenés que aceptar los términos.' }),
+  }),
+}
+
 /** Registro de profesional: es el flujo principal del portal. */
 export const registroProfesionalSchema = perfilBaseSchema
   .extend({
     email: emailSchema,
     password: passwordSchema,
-    whatsapp: whatsappSchema,
-    aceptaTerminos: z.literal(true, {
-      errorMap: () => ({ message: 'Para crear la cuenta tenés que aceptar los términos.' }),
-    }),
+    ...camposAltaComunes,
   })
   .superRefine(reglasCruzadasPerfil)
 
 export type RegistroProfesionalInput = z.infer<typeof registroProfesionalSchema>
+
+/** Alta de profesional con Google: el email ya viene verificado de la sesión. */
+export const registroProfesionalGoogleSchema = perfilBaseSchema
+  .extend(camposAltaComunes)
+  .superRefine(reglasCruzadasPerfil)
+
+export type RegistroProfesionalGoogleInput = z.infer<
+  typeof registroProfesionalGoogleSchema
+>
+
+export type RegistroProfesionalGoogleBorrador = Omit<
+  z.input<typeof registroProfesionalGoogleSchema>,
+  'aceptaTerminos'
+> & { aceptaTerminos: boolean }
 
 /**
  * Datos tal como los manda el formulario, antes de parsear.

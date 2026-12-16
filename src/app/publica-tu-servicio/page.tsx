@@ -1,10 +1,11 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
-import { ButtonLink } from '@/components/ui/Button'
+import { BotonPublicarServicio } from '@/components/auth/ModalPublicarOficio'
 import { Card } from '@/components/ui/Card'
 import { SectionTitle } from '@/components/ui/SectionTitle'
 import { NOMBRE_PAGINA, WHATSAPP_PORTAL_NUMERO } from '@/lib/constantes'
+import { env } from '@/lib/env'
 import { obtenerCatalogoPerfil } from '@/services/catalogo'
 import { obtenerRubrosTop } from '@/services/catalogo'
 import { promoFundadorVigente, diasPromoFundador, formatearFinPromo, PRECIOS } from '@/lib/precios'
@@ -25,6 +26,8 @@ import { AyudaWhatsAppFlotante } from '@/components/busqueda/AyudaWhatsAppFlotan
 const TEXTO_GRATIS =
   'Totalmente gratis. Nadie de PoliserviciosNOA te va a pedir una transferencia ' +
   'para darte de alta ni para verificar tu cuenta.'
+
+const GOOGLE_HABILITADO = Boolean(env.google.clientId && env.google.clientSecret)
 
 // TODO: cargar testimonios reales. Sin testimonios, la sección no se muestra.
 const TESTIMONIOS: { texto: string; autor: string }[] = []
@@ -114,12 +117,12 @@ export default async function PaginaPublicaTuServicio(): Promise<React.ReactElem
           </p>
 
           <div className="mt-10 grid gap-4 sm:grid-cols-2 sm:max-w-xl">
-            <Link
-              href="/registro"
+            <BotonPublicarServicio
+              googleHabilitado={GOOGLE_HABILITADO}
               className="min-h-[48px] px-6 rounded-full bg-noa-blue text-white font-bold inline-flex items-center justify-center transition-colors hover:bg-noa-blue/90"
             >
               Empezar gratis
-            </Link>
+            </BotonPublicarServicio>
             <Link
               href="/buscar"
               className="min-h-[48px] px-6 rounded-full border border-line bg-white text-ink font-bold inline-flex items-center justify-center transition-colors hover:bg-surface"
@@ -397,12 +400,12 @@ export default async function PaginaPublicaTuServicio(): Promise<React.ReactElem
               ))}
             </ul>
 
-            <Link
-              href="/registro"
+            <BotonPublicarServicio
+              googleHabilitado={GOOGLE_HABILITADO}
               className="mt-8 block min-h-[48px] w-full rounded-full bg-noa-blue text-white font-bold inline-flex items-center justify-center transition-colors hover:bg-noa-blue/90"
             >
               Empezar gratis
-            </Link>
+            </BotonPublicarServicio>
           </article>
 
           {/* Plan Destacado */}
@@ -463,12 +466,12 @@ export default async function PaginaPublicaTuServicio(): Promise<React.ReactElem
               Publicar no cuesta nada y no hay comisiones.
             </p>
             <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
-              <Link
-                href="/registro"
+              <BotonPublicarServicio
+                googleHabilitado={GOOGLE_HABILITADO}
                 className="min-h-[48px] px-6 rounded-full bg-white text-ink font-bold inline-flex items-center justify-center transition-colors hover:bg-white/90"
               >
                 Crear mi cuenta
-              </Link>
+              </BotonPublicarServicio>
               <Link
                 href="/buscar"
                 className="min-h-[48px] px-6 rounded-full border border-white/40 text-white font-bold inline-flex items-center justify-center transition-colors hover:bg-white/10"
