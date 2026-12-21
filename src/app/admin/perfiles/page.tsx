@@ -167,10 +167,11 @@ export default async function PaginaPerfiles({
       </form>
 
       <div className="mt-6 overflow-x-auto">
-        <table className="w-full min-w-[900px] border-collapse text-sm">
+        <table className="w-full min-w-[1000px] border-collapse text-sm">
           <thead>
             <tr className="border-b-[3px] border-ink text-left uppercase">
               <th className="p-2">Perfil</th>
+              <th className="p-2">Dirección</th>
               <th className="p-2">Contacto</th>
               <th className="p-2">Ubicación</th>
               <th className="p-2">Estado</th>
@@ -182,7 +183,7 @@ export default async function PaginaPerfiles({
           <tbody>
             {filas.length === 0 ? (
               <tr>
-                <td colSpan={7} className="p-6 text-center text-muted">
+                <td colSpan={8} className="p-6 text-center text-muted">
                   No hay perfiles con esos filtros.
                 </td>
               </tr>
@@ -197,6 +198,16 @@ export default async function PaginaPerfiles({
                       <span className="block text-muted">{fila.companyName}</span>
                     ) : null}
                     <span className="etiqueta mt-1">{TIPOS[fila.type]}</span>
+                  </td>
+                  <td className="p-2">
+                    <Link
+                      href={`/${fila.slug}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="break-all font-mono text-xs font-bold underline underline-offset-2"
+                    >
+                      /{fila.slug}
+                    </Link>
                   </td>
                   <td className="p-2">
                     <span className="block">{fila.email}</span>

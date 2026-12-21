@@ -635,6 +635,7 @@ model Profile {
   reviews        ProfileReview[]
   reclamos       Reclamo[]
   dailyStats     ProfileDailyStat[]
+  slugAliases    ProfileSlugAlias[]
 
   /**
    * Datos fiscales para facturar.
@@ -668,6 +669,23 @@ model Profile {
   @@index([isPublished, lastPaymentAt])
   @@index([baseCityId])
   @@index([whatsappVerifiedAt])
+}
+
+/**
+ * Slugs anteriores de un perfil.
+ *
+ * Cuando un perfil cambia de URL (por ejemplo, del viejo `ana-perez-x7k2` al
+ * slug limpio `ana-perez`), el slug viejo queda acá para redirigir con 301 y
+ * no romper links ya compartidos. `slug` es la clave: una URL apunta a un
+ * solo perfil.
+ */
+model ProfileSlugAlias {
+  slug      String   @id
+  profileId String
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([profileId])
 }
 
 /**

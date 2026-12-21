@@ -38,6 +38,9 @@ vi.mock('@/services/perfil', () => ({
 vi.mock('@/services/publicacion', () => ({
   sincronizarPublicacion: mocks.sincronizarPublicacion,
 }))
+vi.mock('@/services/slug-perfil', () => ({
+  generarSlugPerfilUnico: vi.fn(async () => 'carlos-ramirez'),
+}))
 
 import { adminCrearEspacioCompleto } from '@/app/actions/admin/crear-perfil'
 import type { RegistroProfesionalBorrador } from '@/schemas'

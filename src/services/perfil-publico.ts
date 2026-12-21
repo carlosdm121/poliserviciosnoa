@@ -20,6 +20,21 @@ export type PerfilPublico = NonNullable<Awaited<ReturnType<typeof obtenerPerfilP
  * particular **no se selecciona `whatsappE164`**: el número no tiene por qué
  * pasar por el render.
  */
+/**
+ * Slug canónico al que redirige un alias viejo, o `null` si no es alias.
+ *
+ * Se consulta antes de buscar el perfil para que un link compartido con el
+ * slug anterior (`ana-perez-x7k2`) termine en `/ana-perez`.
+ */
+export async function obtenerSlugAlias(slug: string): Promise<string | null> {
+  const alias = await prisma.profileSlugAlias.findUnique({
+    where: { slug },
+    select: { profile: { select: { slug: true } } },
+  })
+
+  return alias?.profile.slug ?? null
+}
+
 export async function obtenerPerfilPublico(slug: string) {
   return prisma.profile.findFirst({
     where: { slug, ...CONDICION_PERFIL_PUBLICO },

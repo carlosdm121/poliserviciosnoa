@@ -4,7 +4,7 @@ import type { Metadata } from 'next'
 import { getServerSession } from 'next-auth'
 import Image from 'next/image'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 
 import { GaleriaPerfil } from '@/components/perfil/GaleriaPerfil'
 import { BotonCorazon } from '@/components/votos/BotonCorazon'
@@ -34,7 +34,7 @@ import {
 } from '@/lib/perfil-publico'
 import { urlRedSocial } from '@/schemas/perfil'
 import { estadoVoto } from '@/services/votos'
-import { obtenerPerfilPublico } from '@/services/perfil-publico'
+import { obtenerPerfilPublico, obtenerSlugAlias } from '@/services/perfil-publico'
 
 export const dynamic = 'force-dynamic'
 
@@ -44,7 +44,8 @@ type PageProps = {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params
-  const perfil = await obtenerPerfilPublico(slug)
+  const slugReal = (await obtenerSlugAlias(slug)) ?? slug
+  const perfil = await obtenerPerfilPublico(slugReal)
 
   if (!perfil) {
     return {
@@ -60,6 +61,10 @@ export default async function PerfilPublicoPage({
   params,
 }: PageProps): Promise<React.ReactElement> {
   const { slug } = await params
+  const slugAlias = await obtenerSlugAlias(slug)
+
+  if (slugAlias) permanentRedirect(`/${slugAlias}`)
+
   const perfil = await obtenerPerfilPublico(slug)
 
   if (!perfil) notFound()

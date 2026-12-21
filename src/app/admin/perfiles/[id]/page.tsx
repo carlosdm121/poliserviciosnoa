@@ -67,6 +67,19 @@ export default async function PaginaPerfil({
       <section className="mt-6 grid gap-4 sm:grid-cols-2">
         <dl className="tarjeta space-y-2 p-4 text-sm">
           <div>
+            <dt className="font-bold uppercase">Dirección pública</dt>
+            <dd>
+              <a
+                href={`/${perfil.slug}`}
+                target="_blank"
+                rel="noreferrer"
+                className="break-all font-mono underline underline-offset-2"
+              >
+                /{perfil.slug}
+              </a>
+            </dd>
+          </div>
+          <div>
             <dt className="font-bold uppercase">Email</dt>
             <dd>
               {perfil.user.email}{' '}

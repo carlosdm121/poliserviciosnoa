@@ -94,7 +94,7 @@ export function Destacados({
           {[...perfiles, ...perfiles].map((perfil, indice) => (
             <Link
               key={`${perfil.id}-${indice}`}
-              href={`/p/${perfil.slug}`}
+              href={`/${perfil.slug}`}
               aria-hidden={indice >= perfiles.length || undefined}
               tabIndex={indice >= perfiles.length ? -1 : undefined}
               className="group mr-4 w-[260px] shrink-0 sm:w-[300px]"

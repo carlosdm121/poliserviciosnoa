@@ -3,7 +3,7 @@
 import { Prisma } from '@prisma/client'
 
 import { exigirSuperAdmin } from '@/lib/admin-auth'
-import { generarSlugPerfil } from '@/lib/constantes'
+import { generarSlugPerfilUnico } from '@/services/slug-perfil'
 import { encryptField } from '@/lib/db/encrypt'
 import { hashValor } from '@/lib/hash'
 import { logger } from '@/lib/logger'
@@ -74,7 +74,7 @@ export async function adminCrearEspacioCompleto(
     )
   }
 
-  const slug = generarSlugPerfil(name)
+  const slug = await generarSlugPerfilUnico(name)
   // Fuera de la transacción: bcrypt tarda ~300 ms y no hay razón para tener
   // una conexión de base tomada mientras calcula.
   const passwordHash = await hashearPassword(password)

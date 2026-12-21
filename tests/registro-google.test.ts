@@ -45,6 +45,9 @@ vi.mock('@/services/perfil', () => ({
   ErrorValidacionPerfil: class extends Error {},
   guardarPerfilEnTx: mocks.guardarPerfilEnTx,
 }))
+vi.mock('@/services/slug-perfil', () => ({
+  generarSlugPerfilUnico: vi.fn(async () => 'ana-perez'),
+}))
 
 import { registrarProfesionalConGoogle } from '@/app/actions/registro'
 

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { CIUDADES } from '../prisma/data/cities'
 import { PROVINCIAS, PROVINCIAS_LISTA, slugificar } from '@/lib/constantes'
 import { esSlugProvincia } from '@/lib/provincia'
-import { SLUG_PERFIL } from '@/lib/slug-perfil'
+import { esSegmentoPerfil } from '@/lib/slug-perfil'
 
 describe('expansión nacional', () => {
   it('tiene las 24 jurisdicciones', () => {
@@ -30,20 +30,12 @@ describe('expansión nacional', () => {
     }
   })
 
-  it('reserva los slugs de provincia que parecen perfiles', () => {
-    const colisiones = PROVINCIAS_LISTA.filter((province) =>
-      SLUG_PERFIL.test(PROVINCIAS[province].slug),
-    )
-
-    expect(colisiones.map((province) => PROVINCIAS[province].slug).sort()).toEqual([
-      'entre-rios',
-      'san-juan',
-      'san-luis',
-      'santa-cruz',
-    ])
-
+  it('reserva los slugs de provincia antes de reescribir perfiles', () => {
     for (const province of PROVINCIAS_LISTA) {
-      expect(esSlugProvincia(PROVINCIAS[province].slug)).toBe(true)
+      const slug = PROVINCIAS[province].slug
+
+      expect(esSlugProvincia(slug)).toBe(true)
+      expect(esSegmentoPerfil(slug)).toBe(false)
     }
   })
 })

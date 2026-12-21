@@ -9,7 +9,7 @@ import { ipHasheada } from '@/lib/peticion'
 import { prisma } from '@/lib/prisma'
 import { rateLimit } from '@/lib/ratelimit'
 import { encryptField } from '@/lib/db/encrypt'
-import { generarSlugPerfil } from '@/lib/constantes'
+import { generarSlugPerfilUnico } from '@/services/slug-perfil'
 import { hashValor } from '@/lib/hash'
 import { logger } from '@/lib/logger'
 import { hashearPassword } from '@/lib/password'
@@ -81,7 +81,7 @@ export async function registrarProfesional(
   if (!validacion.ok) return err(validacion.error, validacion.code)
 
   // Slug único.
-  const slug = generarSlugPerfil(name)
+  const slug = await generarSlugPerfilUnico(name)
 
   // Fuera de la transacción: bcryptjs (costo 12) tarda ~300 ms y es puro CPU.
   // Adentro se comía el timeout por defecto de 5 s y la transacción moría con
@@ -263,7 +263,8 @@ function errorDuplicado(error: unknown): Resultado<never> | null {
   }
 
   if (campos.includes('slug')) {
-    // El sufijo del slug es aleatorio: un reintento genera otro distinto.
+    // Carrera entre dos altas con el mismo nombre: el slug se calculó antes
+    // de la transacción y la base rechazó el segundo.
     return err('Ese nombre ya está en uso. Probá de nuevo.', ERROR_CODES.DUPLICADO)
   }
 
@@ -334,7 +335,7 @@ export async function registrarProfesionalConGoogle(
   const validacion = await validarAltaProfesional(perfil, usuario.email, whatsapp)
   if (!validacion.ok) return err(validacion.error, validacion.code)
 
-  const slug = generarSlugPerfil(name)
+  const slug = await generarSlugPerfilUnico(name)
 
   try {
     await prisma.$transaction(async (tx) => {

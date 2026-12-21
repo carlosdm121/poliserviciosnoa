@@ -1,6 +1,7 @@
 import { Province, ProfileType, TeamSize, UserRole } from '@prisma/client'
 
 import { PROVINCIAS_DATOS } from './provincias-datos'
+import { MAX_LARGO_SLUG_PERFIL } from './slug-perfil'
 
 /**
  * Etiquetas legibles de las provincias, para URLs y textos de la interfaz.
@@ -47,19 +48,16 @@ export function slugificar(texto: string): string {
 }
 
 /**
- * Convierte un nombre propio en el nombre legible que va en la URL pública.
+ * Convierte un nombre propio en la base legible de la URL pública.
  *
- * Ejemplo: "Carlos Ramírez" -> "carlos-ramirez-3821"
+ * Ejemplo: "Carlos Ramírez" -> "carlos-ramirez"
  *
- * Se agrega un sufijo corto porque dos profesionales pueden llamarse igual.
- * Sin el sufijo, el segundo que se registra no encuentra su perfil y el
- * primero se queda con la URL. El sufijo es aleatorio justamente para que no
- * haya que adivinarlo ni recorrer IDs en orden.
+ * La colisión entre homónimos la resuelve `generarSlugPerfilUnico` con un
+ * número (`carlos-ramirez-2`), consultando los slugs ocupados en la base.
  */
 export function generarSlugPerfil(nombre: string): string {
-  const base = slugificar(nombre) || 'profesional'
-  const sufijo = Math.random().toString(36).slice(2, 6)
-  return `${base}-${sufijo}`
+  const base = slugificar(nombre).slice(0, MAX_LARGO_SLUG_PERFIL).replace(/-+$/, '')
+  return base || 'profesional'
 }
 
 export const TIPOS_PERFIL = {

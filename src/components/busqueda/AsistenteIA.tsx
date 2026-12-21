@@ -246,7 +246,7 @@ export function AsistenteIA(): React.ReactElement {
                     {msg.items.map((item) => (
                       <a
                         key={item.id}
-                        href={`/p/${item.slug}`}
+                        href={`/${item.slug}`}
                         className="flex items-center gap-3 p-2 rounded-xl bg-paper/50 border border-line/50 hover:bg-paper transition-colors"
                         target="_blank"
                         rel="noopener noreferrer"

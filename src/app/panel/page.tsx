@@ -40,7 +40,7 @@ export default async function PanelPage(): Promise<React.ReactElement> {
   }
 
   const urlPerfil = estado.perfil?.slug
-    ? `${env.NEXTAUTH_URL.replace(/\/+$/, '')}/p/${estado.perfil.slug}`
+    ? `${env.NEXTAUTH_URL.replace(/\/+$/, '')}/${estado.perfil.slug}`
     : null
 
   return (
