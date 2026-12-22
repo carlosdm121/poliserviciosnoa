@@ -1,7 +1,7 @@
 # Edición de perfiles desde el panel de administración
 
 Fecha: 2026-12-21
-Estado: propuesto (pendiente de revisión)
+Estado: aprobado
 
 ## Objetivo
 
