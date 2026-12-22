@@ -1586,7 +1586,9 @@ git commit -m "feat(admin): fotos iniciales y estado de publicacion en el subido
 
 ```ts
 // tests/admin-editar-perfiles-pagina.test.ts
-import { createElement, type ReactNode } from 'react'
+import { format } from 'node:util'
+
+import { createElement, type ReactElement, type ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -1753,6 +1755,26 @@ function params(id = 'p1'): { params: Promise<{ id: string }> } {
   return { params: Promise.resolve({ id }) }
 }
 
+function renderFicha(elemento: ReactElement): string {
+  const avisos: string[] = []
+  const spy = vi.spyOn(console, 'error').mockImplementation((...args: unknown[]) => {
+    avisos.push(format(...args))
+  })
+
+  let html: string
+  try {
+    html = renderToStaticMarkup(elemento)
+  } finally {
+    spy.mockRestore()
+  }
+
+  for (const aviso of avisos) {
+    expect(aviso).toContain('Warning: Invalid value for prop `action` on <form> tag.')
+  }
+
+  return html
+}
+
 beforeEach(() => {
   vi.clearAllMocks()
   mocks.exigirAccesoPagina.mockResolvedValue(ADMIN)
@@ -1847,7 +1869,7 @@ describe('página de edición desde el panel', () => {
 
 describe('ficha del perfil con acceso a edición', () => {
   it('el admin ve el enlace Editar perfil y el ancla de verificación', async () => {
-    const html = renderToStaticMarkup(
+    const html = renderFicha(
       await PaginaPerfil({ ...params(), searchParams: Promise.resolve({}) }),
     )
 
@@ -1860,7 +1882,7 @@ describe('ficha del perfil con acceso a edición', () => {
   it('el moderador no ve el enlace Editar perfil', async () => {
     mocks.exigirAccesoPagina.mockResolvedValue(MODERADOR)
 
-    const html = renderToStaticMarkup(
+    const html = renderFicha(
       await PaginaPerfil({ ...params(), searchParams: Promise.resolve({}) }),
     )
 
