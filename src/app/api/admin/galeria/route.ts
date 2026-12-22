@@ -4,6 +4,7 @@ import { exigirSuperAdmin } from '@/lib/admin-auth'
 import { subirDesdeServidor } from '@/lib/cloudinary'
 import { prisma } from '@/lib/prisma'
 import { ERROR_CODES } from '@/types/resultado'
+import { registrarAuditoria } from '@/services/auditoria'
 import { eliminarImagen, registrarImagen } from '@/services/galeria'
 import { sincronizarPublicacion } from '@/services/publicacion'
 
@@ -69,6 +70,14 @@ export async function POST(request: Request): Promise<Response> {
       )
     }
 
+    await registrarAuditoria({
+      actor: admin.data,
+      accion: 'perfil.foto_subida',
+      entidad: 'Image',
+      entidadId: registrada.data.id,
+      despues: { profileId },
+    })
+
     return NextResponse.json({
       imagen: registrada.data,
       publicado: await publicadoAhora(profileId),
@@ -104,6 +113,14 @@ export async function DELETE(request: Request): Promise<Response> {
   if (!borrada.ok) {
     return NextResponse.json({ error: borrada.error }, { status: estadoHttp(borrada.code) })
   }
+
+  await registrarAuditoria({
+    actor: admin.data,
+    accion: 'perfil.foto_borrada',
+    entidad: 'Image',
+    entidadId: cuerpo.imageId,
+    antes: { profileId: cuerpo.profileId },
+  })
 
   return NextResponse.json({
     ok: true,
