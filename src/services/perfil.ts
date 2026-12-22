@@ -23,8 +23,27 @@ import { err, ERROR_CODES, ok, type Resultado } from '@/types/resultado'
 
 /** Datos que se leen del perfil para armar el formulario. */
 export async function obtenerPerfilParaEditar(userId: string): Promise<EditarPerfil | null> {
-  const perfil = await prisma.profile.findUnique({
-    where: { userId },
+  return leerPerfilEditable(prisma, { userId })
+}
+
+/**
+ * Muestra (solo lectura) el perfil de un administrador para editar desde el
+ * panel: se busca por id, no por userId.
+ */
+export async function obtenerPerfilParaEditarPorId(profileId: string): Promise<EditarPerfil | null> {
+  return leerPerfilEditable(prisma, { id: profileId })
+}
+
+/**
+ * Lee el perfil para armar el formulario, con el mismo `select` y el mismo
+ * mapeo desde cualquier cliente de Prisma (prisma o una `tx`).
+ */
+async function leerPerfilEditable(
+  cliente: Pick<Prisma.TransactionClient, 'profile'>,
+  where: Prisma.ProfileWhereUniqueInput,
+): Promise<EditarPerfil | null> {
+  const perfil = await cliente.profile.findUnique({
+    where,
     select: {
       id: true,
       type: true,
