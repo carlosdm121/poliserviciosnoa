@@ -18,7 +18,7 @@ import { PROVINCIAS, PROVINCIAS_LISTA } from '@/lib/constantes'
 import { formatearCuit } from '@/lib/cuit'
 import { normalizarWhatsapp } from '@/lib/phone'
 import { revisarDescripcion } from '@/lib/texto-perfil'
-import { LIMITES_PERFIL } from '@/schemas/perfil'
+import { LIMITES_PERFIL, type PerfilInput } from '@/schemas/perfil'
 import { VERSION_TERMINOS } from '@/lib/suscripcion'
 import type { RegistroProfesionalBorrador } from '@/schemas'
 import type { Resultado } from '@/types/resultado'
@@ -36,10 +36,11 @@ export function FormularioPerfil({
   ciudades,
   versionTerminos,
   crearEspacioAdmin,
+  guardarPerfilAdmin,
   emailGoogle,
   nombreGoogle,
 }: {
-  modo?: 'edicion' | 'alta' | 'admin' | 'google'
+  modo?: 'edicion' | 'alta' | 'admin' | 'google' | 'edicion-admin'
   datos?: EditarPerfil
   grupos: GrupoCatalogo[]
   ciudades: CiudadCatalogo[]
@@ -47,12 +48,14 @@ export function FormularioPerfil({
   crearEspacioAdmin?: (
     datos: RegistroProfesionalBorrador,
   ) => Promise<Resultado<EspacioCreadoAdmin>>
+  guardarPerfilAdmin?: (profileId: string, datos: PerfilInput) => Promise<Resultado<null>>
   /** Email de la sesión de Google: se muestra fijo y ya verificado. */
   emailGoogle?: string
   /** Nombre devuelto por Google para precargar el formulario. */
   nombreGoogle?: string
 }) {
   const esAdmin = modo === 'admin'
+  const esEdicionAdmin = modo === 'edicion-admin'
   const esGoogle = modo === 'google'
   const esAlta = modo === 'alta' || esAdmin || esGoogle
 
@@ -244,6 +247,13 @@ export function FormularioPerfil({
     setError(null)
     setGuardado(false)
 
+    const idPerfil = datos?.id
+    const guardarAdmin = guardarPerfilAdmin
+    if (esEdicionAdmin && (!idPerfil || !guardarAdmin)) {
+      setError('La edición desde el panel no está disponible. Recargá la página.')
+      return
+    }
+
     const revision = revisarDescripcion(descripcion)
 
     if (!revision.ok && revision.detalle) {
@@ -361,35 +371,54 @@ export function FormularioPerfil({
     }
 
     // Modo edicion: comportamiento existente (guardarDatosPerfil)
+    const payload: PerfilInput = {
+      type: tipo,
+      name: nombre,
+      description: descripcion,
+      facebookUrl: facebook,
+      instagramUrl: instagram,
+      company: {
+        companyName: razonSocial,
+        tradeName: nombreComercial,
+        cuit,
+        teamSize: equipo === '' ? undefined : (equipo as 'T1_5'),
+        yearFounded: anio === '' ? undefined : Number(anio),
+        website: sitio,
+      },
+      ubicacion: {
+        province: provincia as never,
+        baseCityId: ciudad,
+        coversWholeProvince: todaProvincia,
+        otherProvinces: otrasProvincias as never,
+        cityIds: cobertura,
+      },
+      catalogo: {
+        primaryCategoryId: rubroPrincipal,
+        secondaryCategoryId: rubroSecundario,
+        subcategoryIds: subcategorias,
+        licenseNumber: matricula,
+      },
+    }
+
     arrancar(async () => {
-      const resultado = await guardarDatosPerfil({
-        type: tipo,
-        name: nombre,
-        description: descripcion,
-        facebookUrl: facebook,
-        instagramUrl: instagram,
-        company: {
-          companyName: razonSocial,
-          tradeName: nombreComercial,
-          cuit,
-          teamSize: equipo === '' ? undefined : (equipo as 'T1_5'),
-          yearFounded: anio === '' ? undefined : Number(anio),
-          website: sitio,
-        },
-        ubicacion: {
-          province: provincia as never,
-          baseCityId: ciudad,
-          coversWholeProvince: todaProvincia,
-          otherProvinces: otrasProvincias as never,
-          cityIds: cobertura,
-        },
-        catalogo: {
-          primaryCategoryId: rubroPrincipal,
-          secondaryCategoryId: rubroSecundario,
-          subcategoryIds: subcategorias,
-          licenseNumber: matricula,
-        },
-      })
+      if (esEdicionAdmin) {
+        if (!idPerfil || !guardarAdmin) {
+          setError('La edición desde el panel no está disponible. Recargá la página.')
+          return
+        }
+
+        const resultadoAdmin = await guardarAdmin(idPerfil, payload)
+
+        if (!resultadoAdmin.ok) {
+          setError(resultadoAdmin.error)
+          return
+        }
+
+        setGuardado(true)
+        return
+      }
+
+      const resultado = await guardarDatosPerfil(payload)
 
       if (!resultado.ok) {
         setError(resultado.error)
@@ -996,7 +1025,9 @@ export function FormularioPerfil({
           <p className="font-bold">
             {esAlta
               ? '¡Cuenta creada! Te mandamos un mail para verificar tu email. Ya podés entrar a tu panel.'
-              : 'Guardamos tu perfil.'}
+              : esEdicionAdmin
+                ? 'Guardamos los cambios.'
+                : 'Guardamos tu perfil.'}
           </p>
         </div>
       )}
@@ -1016,7 +1047,15 @@ export function FormularioPerfil({
         }
         className="w-full"
       >
-        {esAdmin ? 'Crear espacio' : esGoogle ? 'Crear mi perfil' : esAlta ? 'Crear mi cuenta' : 'Guardar perfil'}
+        {esAdmin
+          ? 'Crear espacio'
+          : esGoogle
+            ? 'Crear mi perfil'
+            : esAlta
+              ? 'Crear mi cuenta'
+              : esEdicionAdmin
+                ? 'Guardar cambios'
+                : 'Guardar perfil'}
       </Button>
     </form>
   )
