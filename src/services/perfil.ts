@@ -8,6 +8,7 @@ import { prisma } from '@/lib/prisma'
 import { normalizarWhatsapp } from '@/lib/phone'
 import { capitalizarNombre } from '@/lib/nombres'
 import { estaBloqueado } from '@/services/bloqueo'
+import { registrarAuditoria, type ActorAuditoria } from '@/services/auditoria'
 import { registrarRiesgo } from '@/services/riesgo'
 import { sincronizarPublicacion } from '@/services/publicacion'
 import { LIMITES_PERFIL, perfilSchema, type PerfilInput } from '@/schemas/perfil'
@@ -231,6 +232,12 @@ export async function guardarPerfilEnTx(
   return ok(null)
 }
 
+/** Opciones del guardado: IP para la señal de riesgo y actor del panel. */
+export type OpcionesGuardadoPerfil = {
+  ip?: string
+  admin?: ActorAuditoria
+}
+
 /**
  * Guarda el perfil.
  *
@@ -243,12 +250,14 @@ export async function guardarPerfilEnTx(
  * Si se validara antes de abrir la transacción, el bloqueo no serviría de nada:
  * entre la validación y la escritura entra otra petición.
  *
- * @param ip del cliente, solo para la señal de riesgo. Va hasheada.
+ * @param opciones.ip del cliente, solo para la señal de riesgo. Va hasheada.
+ * @param opciones.admin actor que edita desde el panel: activa la auditoría
+ * dentro de la transacción y desactiva la señal de riesgo.
  */
 export async function guardarPerfil(
   profileId: string,
   entrada: PerfilInput,
-  ip?: string,
+  opciones: OpcionesGuardadoPerfil = {},
 ): Promise<Resultado<null>> {
   const parseado = perfilSchema.safeParse(entrada)
 
@@ -278,6 +287,12 @@ export async function guardarPerfil(
           SELECT id FROM "Profile" WHERE id = ${profileId} FOR UPDATE
         `
 
+        // Estado previo para la auditoría del panel. Va después del bloqueo
+        // para que lo que se audita sea lo que se pisó, no una foto vieja.
+        const antes = opciones.admin
+          ? await leerPerfilEditable(tx, { id: profileId })
+          : null
+
         const validacion = await validarRelaciones(tx, profileId, datos)
 
         if (!validacion.ok) {
@@ -285,6 +300,26 @@ export async function guardarPerfil(
         }
 
         await guardarPerfilEnTx(tx, profileId, datos)
+
+        // Dentro de la transacción a propósito: si la auditoría falla, el
+        // cambio no queda. Un cambio sin rastro es peor que un cambio fallido.
+        if (opciones.admin && antes) {
+          await registrarAuditoria(
+            {
+              actor: opciones.admin,
+              accion: 'perfil.editado_admin',
+              entidad: 'Profile',
+              entidadId: profileId,
+              antes: { nombre: antes.name, tipo: antes.type },
+              despues: {
+                nombre: datos.name,
+                tipo: datos.type,
+                campos: resumirCambiosPerfil(antes, datos),
+              },
+            },
+            tx,
+          )
+        }
       },
       // La validación hace varias consultas. Con el límite por defecto de
       // Postgres, una transacción corta como esta ya abre su propio snapshot,
@@ -313,7 +348,11 @@ export async function guardarPerfil(
    */
   await sincronizarPublicacion(profileId)
 
-  await registrarRiesgoDelCambio(profileId, datos, ip)
+  // Una edición del panel es deliberada y auditada: no dispara las señales
+  // pensadas para cambios hechos por el propio profesional.
+  if (!opciones.admin) {
+    await registrarRiesgoDelCambio(profileId, datos, opciones.ip)
+  }
 
   return ok(null)
 }

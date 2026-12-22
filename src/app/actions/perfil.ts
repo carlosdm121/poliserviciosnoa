@@ -39,7 +39,7 @@ export async function guardarDatosPerfil(entrada: PerfilInput): Promise<Resultad
     return err('No encontramos tu perfil.', ERROR_CODES.NO_ENCONTRADO)
   }
 
-  return guardarPerfil(perfil.id, entrada, await ipDelRequest())
+  return guardarPerfil(perfil.id, entrada, { ip: await ipDelRequest() })
 }
 
 /**
