@@ -6,6 +6,7 @@ import { decryptField } from '@/lib/db/encrypt'
 import { logger } from '@/lib/logger'
 import { prisma } from '@/lib/prisma'
 import { normalizarWhatsapp } from '@/lib/phone'
+import { capitalizarNombre } from '@/lib/nombres'
 import { estaBloqueado } from '@/services/bloqueo'
 import { registrarRiesgo } from '@/services/riesgo'
 import { sincronizarPublicacion } from '@/services/publicacion'
@@ -127,6 +128,89 @@ export type EditarPerfil = {
   secondaryCategoryId: string
   subcategoryIds: string[]
   licenseNumber: string
+}
+
+// Normaliza un escalar para comparar: null, undefined y vacíos quedan ''.
+function texto(valor: unknown): string {
+  return valor == null ? '' : String(valor).trim()
+}
+
+// Lista como conjunto de textos: trim, sin vacíos ni duplicados, ordenada.
+function normalizarLista(valores: unknown[]): string[] {
+  return [...new Set(valores.map(texto).filter((valor) => valor !== ''))].sort()
+}
+
+function mismasListas(a: string[], b: string[]): boolean {
+  return a.length === b.length && a.every((valor, indice) => valor === b[indice])
+}
+
+// Los seis datos de empresa en orden; si el lado no es COMPANY, quedan vacíos.
+// companyName y tradeName pasan por capitalizarNombre igual que el schema,
+// así un "SRL" crudo en el lado anterior compara igual que el parseado.
+function camposEmpresa(
+  p: EditarPerfil | ReturnType<typeof perfilSchema.parse>,
+): string[] {
+  if (p.type !== 'COMPANY') return ['', '', '', '', '', '']
+
+  return [
+    empresaNombre(p.company.companyName),
+    empresaNombre(p.company.tradeName),
+    texto(p.company.cuit),
+    texto(p.company.teamSize),
+    texto(p.company.yearFounded),
+    texto(p.company.website),
+  ]
+}
+
+function empresaNombre(valor: string | null | undefined): string {
+  if (!valor) return ''
+
+  return capitalizarNombre(valor)
+}
+
+/**
+ * Resumen de los grupos que cambiaron entre el perfil actual y el que se va a
+ * guardar. Devuelve solo etiquetas, en orden fijo, para el log de auditoría.
+ */
+export function resumirCambiosPerfil(
+  antes: EditarPerfil,
+  despues: ReturnType<typeof perfilSchema.parse>,
+): string[] {
+  const empresaAntes = camposEmpresa(antes)
+  const empresaDespues = camposEmpresa(despues)
+
+  const grupos: Array<[string, boolean]> = [
+    ['descripción', texto(antes.description) !== texto(despues.description)],
+    ['datos de empresa', !mismasListas(empresaAntes, empresaDespues)],
+    [
+      'redes',
+      texto(antes.facebookUrl) !== texto(despues.facebookUrl) ||
+        texto(antes.instagramUrl) !== texto(despues.instagramUrl),
+    ],
+    [
+      'ubicación',
+      texto(antes.province) !== texto(despues.ubicacion.province) ||
+        texto(antes.baseCityId) !== texto(despues.ubicacion.baseCityId),
+    ],
+    [
+      'cobertura',
+      antes.coversWholeProvince !== despues.ubicacion.coversWholeProvince ||
+        !mismasListas(normalizarLista(antes.otherProvinces), normalizarLista(despues.ubicacion.otherProvinces)) ||
+        !mismasListas(normalizarLista(antes.cityIds), normalizarLista(despues.ubicacion.cityIds)),
+    ],
+    [
+      'rubros',
+      texto(antes.primaryCategoryId) !== texto(despues.catalogo.primaryCategoryId) ||
+        texto(antes.secondaryCategoryId) !== texto(despues.catalogo.secondaryCategoryId),
+    ],
+    [
+      'subcategorías',
+      !mismasListas(normalizarLista(antes.subcategoryIds), normalizarLista(despues.catalogo.subcategoryIds)),
+    ],
+    ['matrícula', texto(antes.licenseNumber) !== texto(despues.catalogo.licenseNumber)],
+  ]
+
+  return grupos.filter(([, cambio]) => cambio).map(([etiqueta]) => etiqueta)
 }
 
 /**
