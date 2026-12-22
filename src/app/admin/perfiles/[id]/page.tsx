@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import {
@@ -38,7 +39,7 @@ export default async function PaginaPerfil({
   params: Promise<{ id: string }>
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
-  await exigirAccesoPagina('perfiles')
+  const actor = await exigirAccesoPagina('perfiles')
   const { id } = await params
   const sp = await searchParams
   const perfil = await perfilDetalleAdmin(id)
@@ -57,10 +58,15 @@ export default async function PaginaPerfil({
           <h1 className="mt-2 text-3xl font-black uppercase tracking-tight">{perfil.name}</h1>
           {perfil.companyName ? <p className="text-muted">{perfil.companyName}</p> : null}
         </div>
-        <div className="text-right text-sm">
+        <div className="flex flex-col items-end gap-2 text-right text-sm">
           <p className="font-bold uppercase">{perfil.moderationStatus}</p>
           <p className="text-muted">{perfil.isPublished ? 'Publicado' : 'No publicado'}</p>
           <p className="text-muted">Alta {fechaCorta(perfil.createdAt)}</p>
+          {actor.role === 'ADMIN' ? (
+            <Link href={`/admin/perfiles/${perfil.id}/editar`} className="btn-secundario">
+              Editar perfil
+            </Link>
+          ) : null}
         </div>
       </div>
 
@@ -227,7 +233,7 @@ export default async function PaginaPerfil({
             </form>
           </section>
 
-          <section className="tarjeta p-4">
+          <section id="verificar-email" className="tarjeta p-4">
             <h2 className="font-black uppercase">Verificar email a mano</h2>
             <p className="text-sm text-muted">
               Para quien no puede abrir el enlace de verificación. Sin el email verificado, el
