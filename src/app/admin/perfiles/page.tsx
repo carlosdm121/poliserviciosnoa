@@ -151,8 +151,8 @@ export default async function PaginaPerfiles({
           <span className="mb-1 block text-sm font-bold uppercase">WhatsApp</span>
           <select name="whatsapp" defaultValue={whatsapp} className="campo">
             <option value="">Todos</option>
-            <option value="SI">Verificado</option>
-            <option value="NO">Sin verificar</option>
+            <option value="SI">Con insignia</option>
+            <option value="NO">Sin insignia</option>
           </select>
         </label>
 
@@ -212,9 +212,9 @@ export default async function PaginaPerfiles({
                   <td className="p-2">
                     <span className="block">{fila.email}</span>
                     <span className="block text-muted">{fila.whatsappE164}</span>
-                    <span className="etiqueta mt-1">
-                      {fila.whatsappVerifiedAt ? 'WhatsApp verificado' : 'Sin verificar'}
-                    </span>
+                    {fila.whatsappVerifiedAt ? (
+                      <span className="etiqueta mt-1">WhatsApp verificado</span>
+                    ) : null}
                   </td>
                   <td className="p-2">
                     {fila.ciudad ?? '-'}

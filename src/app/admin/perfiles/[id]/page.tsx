@@ -100,10 +100,13 @@ export default async function PaginaPerfil({
           <div>
             <dt className="font-bold uppercase">WhatsApp</dt>
             <dd>
-              {perfil.whatsappE164}{' '}
-              <span className="etiqueta">
-                {perfil.whatsappVerifiedAt ? 'Verificado' : 'Sin verificar'}
-              </span>
+              {perfil.whatsappE164}
+              {perfil.whatsappVerifiedAt ? (
+                <>
+                  {' '}
+                  <span className="etiqueta">Verificado</span>
+                </>
+              ) : null}
             </dd>
             {perfil.whatsappVerifiedBy ? (
               <dd className="text-muted">por {perfil.whatsappVerifiedBy}</dd>
