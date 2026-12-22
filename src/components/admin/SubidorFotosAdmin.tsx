@@ -12,7 +12,11 @@ import {
 } from '@/lib/imagen'
 import type { ImagenGaleria } from '@/schemas/galeria'
 
-type Props = { profileId: string }
+type Props = {
+  profileId: string
+  imagenesIniciales?: ImagenGaleria[]
+  publicadoInicial?: boolean
+}
 
 type Subida = { nombre: string; progreso: number }
 
@@ -24,12 +28,16 @@ type Subida = { nombre: string; progreso: number }
  * del panel. Al terminar cada foto, la respuesta dice si el perfil ya quedó
  * publicado.
  */
-export function SubidorFotosAdmin({ profileId }: Props): React.ReactElement {
-  const [imagenes, setImagenes] = useState<ImagenGaleria[]>([])
+export function SubidorFotosAdmin({
+  profileId,
+  imagenesIniciales,
+  publicadoInicial,
+}: Props): React.ReactElement {
+  const [imagenes, setImagenes] = useState<ImagenGaleria[]>(imagenesIniciales ?? [])
   const [subida, setSubida] = useState<Subida | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [borrando, setBorrando] = useState<string | null>(null)
-  const [publicado, setPublicado] = useState(false)
+  const [publicado, setPublicado] = useState(publicadoInicial ?? false)
 
   const inputRef = useRef<HTMLInputElement>(null)
   const lleno = imagenes.length >= LIMITE_IMAGENES
@@ -174,7 +182,7 @@ export function SubidorFotosAdmin({ profileId }: Props): React.ReactElement {
               : 'etiqueta border-amber-200 bg-amber-50 text-amber-700'
           }
         >
-          {publicado ? 'Publicado' : 'Falta una foto para publicar'}
+          {publicado ? 'Publicado' : 'No publicado'}
         </span>
       </div>
 
