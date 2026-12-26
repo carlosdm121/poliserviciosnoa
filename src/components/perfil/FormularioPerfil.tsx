@@ -519,12 +519,13 @@ export function FormularioPerfil({
               value={telefono}
               onChange={(e) => manejarTelefono(e.target.value)}
               placeholder="381 123 4567"
+              iconoIzquierdo={<span className="text-base leading-none">🇦🇷</span>}
               ayuda={
                 telefono && normalizarWhatsapp(telefono)
                   ? `Así lo van a ver tus clientes: +${normalizarWhatsapp(telefono)}`
                   : esAdmin
                     ? 'Queda verificado por vos: no se manda ningún enlace.'
-                    : 'Con el número con el que atendés, sin 0 ni 15.'
+                    : 'Tu WhatsApp de Argentina, sin 0 ni 15.'
               }
             />
 

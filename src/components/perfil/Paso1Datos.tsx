@@ -121,7 +121,8 @@ export function Paso1Datos({ datos, onChange }: Paso1DatosProps) {
           value={datos.telefono || ''}
           onChange={(e) => actualizar({ telefono: e.target.value })}
           placeholder="381 123 4567"
-          ayuda="Con el número con el que atendés, sin 0 ni 15."
+          iconoIzquierdo={<span className="text-base leading-none">🇦🇷</span>}
+          ayuda="Tu WhatsApp de Argentina, sin 0 ni 15."
         />
 
         <Input

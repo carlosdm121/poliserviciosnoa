@@ -41,12 +41,35 @@ describe('normalizarWhatsapp', () => {
   })
 
   it.each([
+    ['11 4123-4567', 'CABA con área y 8 dígitos'],
+    ['+54 9 11 4123-4567', 'CABA internacional'],
+    ['011 15 4123-4567', 'CABA con 0 de trunk y 15'],
+    ['11 15 4123-4567', 'CABA con 15 al medio'],
+    ['9 11 4123 4567', 'CABA con 9 suelto'],
+  ])('normaliza CABA "%s" (%s)', (entrada) => {
+    expect(normalizarWhatsapp(entrada)).toBe('5491141234567')
+  })
+
+  it.each([
+    ['2320 12-3456', '5492320123456', 'José C. Paz'],
+    ['+54 9 2320 12-3456', '5492320123456', 'José C. Paz internacional'],
+    ['02320 15-123456', '5492320123456', 'José C. Paz con 0 y 15'],
+    ['3541 12-3456', '5493541123456', 'Villa Carlos Paz'],
+    ['2954 12-3456', '5492954123456', 'Santa Rosa'],
+    ['2901 12-3456', '5492901123456', 'Ushuaia'],
+    ['2966 12-3456', '5492966123456', 'Río Gallegos'],
+  ])('normaliza área de 4 dígitos "%s" (%s)', (entrada, esperado) => {
+    expect(normalizarWhatsapp(entrada)).toBe(esperado)
+  })
+
+  it.each([
     ['', 'vacío'],
     ['123', 'muy corto'],
     ['3814123', 'incompleto'],
     ['+1 202 555 0143', 'número de Estados Unidos'],
     ['+34 612 345 678', 'número de España'],
-    ['5491141234567', 'código de área que no existe'],
+    ['5499991234567', 'código de área que no existe'],
+    ['9999 12-3456', 'código de área de 4 dígitos que no existe'],
     ['54938141234567', 'demasiado largo'],
   ])('rechaza "%s" (%s)', (entrada) => {
     expect(normalizarWhatsapp(entrada)).toBeNull()
@@ -86,11 +109,21 @@ describe('formatearWhatsapp y enmascararTelefono', () => {
     expect(formatearWhatsapp('5493814123456')).toBe('+54 9 381 412-3456')
   })
 
+  it('muestra CABA y áreas de 4 dígitos con su área correcta', () => {
+    expect(formatearWhatsapp('5491141234567')).toBe('+54 9 11 4123-4567')
+    expect(formatearWhatsapp('5492320123456')).toBe('+54 9 2320 12-3456')
+  })
+
   it('enmascara todo menos los dos últimos dígitos', () => {
     const enmascarado = enmascararTelefono('5493814123456')
 
     expect(enmascarado).toBe('+54 9 381 ***-**56')
     expect(enmascarado).not.toContain('4123')
+  })
+
+  it('enmascara con el área correcta en CABA y en áreas de 4 dígitos', () => {
+    expect(enmascararTelefono('5491141234567')).toBe('+54 9 11 ***-**67')
+    expect(enmascararTelefono('5492320123456')).toBe('+54 9 2320 ***-**56')
   })
 
   it('enmascara sin inventar formato si el número es raro', () => {

@@ -19,16 +19,53 @@
  * entorno. Está en `src/lib/hash.ts`, que sí es de servidor.
  */
 
-/** Códigos de área válidos de Argentina (3 dígitos). */
+/**
+ * Códigos de área válidos de Argentina.
+ *
+ * El área puede tener 2 dígitos (CABA), 3 o 4; el número local completa los
+ * 10 dígitos nacionales. Lista completa de la tabla de códigos de área.
+ */
 const CODIGOS_AREA = new Set([
-  '220', '221', '223', '230', '236', '237', '249',
-  '260', '261', '263', '264', '266', '280', '291', '294', '297', '298', '299',
-  '336', '341', '342', '343', '345', '348', '351', '353', '358', '362', '364',
-  '370', '376', '379', '380', '381', '383', '385', '387', '388',
+  // 2 dígitos: CABA.
+  '11',
+  // 3 dígitos.
+  '220', '221', '223', '230', '236', '237', '249', '260', '261', '263', '264',
+  '266', '280', '291', '294', '297', '298', '299', '336', '341', '342', '343',
+  '345', '348', '351', '353', '358', '362', '364', '370', '376', '379', '380',
+  '381', '383', '385', '387', '388',
+  // 4 dígitos.
+  '2202', '2221', '2223', '2224', '2225', '2226', '2227', '2229', '2241',
+  '2242', '2243', '2244', '2245', '2246', '2252', '2254', '2255', '2257',
+  '2261', '2262', '2264', '2265', '2266', '2267', '2268', '2271', '2272',
+  '2273', '2274', '2281', '2283', '2284', '2285', '2286', '2291', '2292',
+  '2296', '2297', '2302', '2314', '2316', '2317', '2320', '2323', '2324',
+  '2325', '2326', '2331', '2333', '2334', '2335', '2336', '2337', '2338',
+  '2342', '2343', '2344', '2345', '2346', '2352', '2353', '2354', '2355',
+  '2356', '2357', '2358', '2392', '2393', '2394', '2395', '2396', '2473',
+  '2474', '2475', '2477', '2478', '2622', '2624', '2625', '2626', '2646',
+  '2647', '2648', '2651', '2655', '2656', '2657', '2658', '2901', '2902',
+  '2903', '2920', '2921', '2922', '2923', '2924', '2925', '2926', '2927',
+  '2928', '2929', '2931', '2932', '2933', '2934', '2935', '2936', '2940',
+  '2942', '2945', '2946', '2948', '2952', '2953', '2954', '2962', '2963',
+  '2964', '2966', '2972', '2982', '2983', '3327', '3329', '3382', '3385',
+  '3387', '3388', '3400', '3401', '3402', '3404', '3405', '3406', '3407',
+  '3408', '3409', '3435', '3436', '3437', '3438', '3442', '3444', '3445',
+  '3446', '3447', '3454', '3455', '3456', '3458', '3460', '3462', '3463',
+  '3464', '3465', '3466', '3467', '3468', '3469', '3471', '3472', '3476',
+  '3482', '3483', '3487', '3489', '3491', '3492', '3493', '3496', '3497',
+  '3498', '3521', '3522', '3524', '3525', '3532', '3533', '3537', '3541',
+  '3542', '3543', '3544', '3546', '3547', '3548', '3549', '3562', '3563',
+  '3564', '3571', '3572', '3573', '3574', '3575', '3576', '3582', '3583',
+  '3584', '3585', '3711', '3715', '3716', '3718', '3721', '3725', '3731',
+  '3734', '3735', '3741', '3743', '3751', '3754', '3755', '3756', '3757',
+  '3758', '3772', '3773', '3774', '3775', '3777', '3781', '3782', '3786',
+  '3821', '3825', '3826', '3827', '3832', '3835', '3837', '3838', '3841',
+  '3843', '3844', '3845', '3846', '3854', '3855', '3856', '3857', '3858',
+  '3861', '3862', '3863', '3865', '3867', '3868', '3869', '3873', '3876',
+  '3877', '3878', '3885', '3886', '3887', '3888', '3891', '3892', '3894',
 ])
 
-/** Capital Federal usa 2 dígitos de área y 8 de número. */
-const AREA_CABA = '11'
+const LARGOS_AREA = [2, 3, 4] as const
 
 /**
  * Normaliza a E.164, o devuelve `null` si no es un móvil argentino plausible.
@@ -78,22 +115,17 @@ export function normalizarWhatsapp(entrada: string): string | null {
     return esNumeroLocalValido(resto) ? `549${resto}` : null
   }
 
-  // Área y "15" en el medio: 381154123456. Es la forma más común cuando el
-  // número viene de un contacto guardado, porque muchos teléfonos siguen
-  // guardando el 15.
-  if (d.length === 12 && d.slice(3, 5) === '15') {
-    const resto = `${d.slice(0, 3)}${d.slice(5)}`
-    return esNumeroLocalValido(resto) ? `549${resto}` : null
+  // Área y "15" en el medio: 381154123456, 111541234567, 232015123456.
+  // Es la forma más común cuando el número viene de un contacto guardado,
+  // porque muchos teléfonos siguen guardando el 15.
+  if (d.length === 12) {
+    const nacional = quitarQuince(d)
+    return nacional ? `549${nacional}` : null
   }
 
-  // Número local de 10 dígitos: 3814123456.
+  // Número nacional de 10 dígitos: área (2, 3 o 4) + local.
   if (d.length === 10) {
     return esNumeroLocalValido(d) ? `549${d}` : null
-  }
-
-  // Número local de 8 dígitos (CABA): 114123456.
-  if (d.length === 8) {
-    return `549${AREA_CABA}${d}`
   }
 
   // Cualquier otra longitud es un error de tipeo o un número de otro país.
@@ -101,10 +133,42 @@ export function normalizarWhatsapp(entrada: string): string | null {
 }
 
 /**
+ * Quita el "15" móvil que va entre el área y el número local.
+ *
+ * El área puede ser de 2, 3 o 4 dígitos, así que no se puede asumir una
+ * posición fija para el 15.
+ */
+function quitarQuince(d: string): string | null {
+  for (const largo of LARGOS_AREA) {
+    if (d.slice(largo, largo + 2) !== '15') continue
+
+    const nacional = d.slice(0, largo) + d.slice(largo + 2)
+    if (esNumeroLocalValido(nacional)) return nacional
+  }
+
+  return null
+}
+
+/**
+ * Devuelve el código de área válido que encabeza un número nacional de 10
+ * dígitos, o `null` si el área no existe o el número local empieza por 0.
+ */
+function areaNacional(nacional: string): string | null {
+  for (const largo of LARGOS_AREA) {
+    const area = nacional.slice(0, largo)
+    const numero = nacional.slice(largo)
+
+    if (CODIGOS_AREA.has(area) && !numero.startsWith('0')) return area
+  }
+
+  return null
+}
+
+/**
  * Valida código de área y número local.
  *
  * El código de área se contrasta contra la lista real de Argentina porque sin
- * ese chequeo un fijos de Buenos Aires ("1141234567") se cuela como si fuera
+ * ese chequeo un fijo de Buenos Aires ("1141234567") se cuela como si fuera
  * un móvil de un área inexistente (114).
  *
  * Lo que NO se puede distinguir sin libphonenumber-js es un fijo de 7 dígitos
@@ -113,21 +177,8 @@ export function normalizarWhatsapp(entrada: string): string | null {
  * El filtro real de fijos es que el contacto es por WhatsApp: si ese número
  * no tiene WhatsApp, el profesional se queda sin verificar y lo ve en pantalla.
  */
-function esNumeroLocalValido(areaYNumeracion: string): boolean {
-  if (areaYNumeracion.length === 9) {
-    // 2 dígitos de área (CABA) + 8 de número.
-    return areaYNumeracion.startsWith(AREA_CABA)
-  }
-
-  if (areaYNumeracion.length !== 10) return false
-
-  const area = areaYNumeracion.slice(0, 3)
-  const numero = areaYNumeracion.slice(3)
-
-  if (!CODIGOS_AREA.has(area)) return false
-
-  // El número local tiene 7 dígitos y no puede empezar por 0 (queda reservado).
-  return numero.length === 7 && !numero.startsWith('0')
+function esNumeroLocalValido(nacional: string): boolean {
+  return nacional.length === 10 && areaNacional(nacional) !== null
 }
 
 /**
@@ -158,19 +209,35 @@ export function mismoTelefono(a: string, b: string): boolean {
   return variantesTelefono(b).some((v) => variantes.includes(v))
 }
 
-/** Formato legible: +54 9 381 123-4567. Solo para mostrar. */
-export function formatearWhatsapp(e164: string): string {
+/** Separa prefijo, área y número local de un E.164 argentino. */
+function partirE164(e164: string): { prefijo: string; area: string; numero: string } | null {
+  let prefijo = '+'
+  let nacional = ''
+
   if (e164.length === 13 && e164.startsWith('549')) {
-    const area = e164.slice(3, 6)
-    const numero = e164.slice(6)
-    return `+54 9 ${area} ${numero.slice(0, 3)}-${numero.slice(3)}`
+    prefijo = '+54 9'
+    nacional = e164.slice(3)
+  } else if (e164.length === 12 && e164.startsWith('54')) {
+    prefijo = '+54'
+    nacional = e164.slice(2)
   }
 
-  if (e164.length === 12 && e164.startsWith('54')) {
-    return `+54 ${e164.slice(2, 5)} ${e164.slice(5, 8)}-${e164.slice(8)}`
-  }
+  if (nacional.length !== 10) return null
 
-  return `+${e164}`
+  const area = areaNacional(nacional)
+  if (!area) return null
+
+  return { prefijo, area, numero: nacional.slice(area.length) }
+}
+
+/** Formato legible: +54 9 381 412-3456. Solo para mostrar. */
+export function formatearWhatsapp(e164: string): string {
+  const partes = partirE164(e164)
+  if (!partes) return `+${e164}`
+
+  const { prefijo, area, numero } = partes
+  const corte = numero.length - 4
+  return `${prefijo} ${area} ${numero.slice(0, corte)}-${numero.slice(corte)}`
 }
 
 /**
@@ -185,7 +252,8 @@ export function enmascararTelefono(e164: string): string {
   if (e164.length < 4) return '***'
 
   const ultimos = e164.slice(-2)
-  const base = e164.startsWith('549') ? `+54 9 ${e164.slice(3, 6)}` : `+${e164.slice(0, 3)}`
+  const partes = partirE164(e164)
+  const base = partes ? `${partes.prefijo} ${partes.area}` : `+${e164.slice(0, 3)}`
 
   return `${base} ***-**${ultimos}`
 }
