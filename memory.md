@@ -1183,3 +1183,15 @@ ninguna pantalla ni `SessionProvider` en la app.
 
 Verificado: typecheck, lint, 526 tests y build en verde.
 
+## Cambio — sin verificación de email obligatoria
+
+El alta ya no manda link de verificación: manda un mail de bienvenida
+(`Ya sos parte de Poliservicios NOA`) y, si falla, la cuenta igual queda creada.
+`evaluarPublicacion` y `evaluarRequisitosPago` ya no exigen email verificado
+(no existe `EMAIL_SIN_VERIFICAR`); publicar sigue exigiendo foto, rubro
+principal y perfil completo. El alta admin admite email vacío: nace un usuario
+con placeholder `slug@sin-email.poliserviciosnoa.invalid`, sin contraseña y
+sin acceso al panel. En el alta admin y en la edición, el admin puede elegir
+foto de banner/tarjeta (`PATCH /api/admin/galeria`, auditado como
+`perfil.foto_elegida`).
+

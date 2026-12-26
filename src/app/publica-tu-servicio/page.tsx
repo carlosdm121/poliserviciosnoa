@@ -16,8 +16,8 @@ import { AyudaWhatsAppFlotante } from '@/components/busqueda/AyudaWhatsAppFlotan
 /**
  * Landing de captación de profesionales.
  *
- * Se vende en una pantalla: qué gana el profesional, que publicar es gratis,
- * cómo se empieza en 4 pasos y cómo se confirma el email.
+ * Se vende en una pantalla: qué gana el profesional, que publicar es gratis
+ * y cómo se empieza en 4 pasos.
  *
  * Open Graph incluye una imagen para que, al compartir el link en WhatsApp o
  * Instagram, se vea una tarjeta atractiva y no un texto suelto.
@@ -25,7 +25,7 @@ import { AyudaWhatsAppFlotante } from '@/components/busqueda/AyudaWhatsAppFlotan
 
 const TEXTO_GRATIS =
   'Totalmente gratis. Nadie de PoliserviciosNOA te va a pedir una transferencia ' +
-  'para darte de alta ni para verificar tu cuenta.'
+  'para darte de alta.'
 
 const GOOGLE_HABILITADO = Boolean(env.google.clientId && env.google.clientSecret)
 
@@ -191,7 +191,7 @@ export default async function PaginaPublicaTuServicio(): Promise<React.ReactElem
             {
               titulo: 'Publicación simple',
               texto:
-                'Confirmás tu email con un enlace y tu perfil queda visible. ' +
+                'Creás tu cuenta y tu perfil queda visible cuando está completo. ' +
                 'Sin subir DNI ni fotos de documentos.',
             },
           ].map((item, i) => (
@@ -262,17 +262,17 @@ export default async function PaginaPublicaTuServicio(): Promise<React.ReactElem
             },
             {
               paso: '3',
-              titulo: 'Confirmá tu email',
+              titulo: 'Recibí la bienvenida',
               texto:
-                'Te mandamos un enlace al correo con el que te registraste. Lo ' +
-                'abrís y listo; mientras tanto ya podés entrar a tu panel.',
+                'Te mandamos un mail de bienvenida al correo con el que te ' +
+                'registraste. Ya podés entrar a tu panel con tu email y contraseña.',
             },
             {
               paso: '4',
               titulo: 'Publicá gratis',
               texto:
-                'Con el perfil completo y el email confirmado, tu servicio ' +
-                'aparece en las búsquedas de tu zona y rubro. Sin pagar nada.',
+                'Con el perfil completo, tu servicio aparece en las búsquedas ' +
+                'de tu zona y rubro. Sin pagar nada.',
             },
           ].map((paso, i) => (
             <li key={i} className="flex flex-col items-start gap-6 sm:flex-row">
@@ -298,10 +298,10 @@ export default async function PaginaPublicaTuServicio(): Promise<React.ReactElem
           <div className="pt-6 first:pt-0">
             <dt className="font-bold text-ink">¿Qué significa «WhatsApp verificado»?</dt>
             <dd className="mt-2 leading-relaxed text-muted">
-              Es una insignia opcional: tu perfil se publica igual con el email
-              verificado. Significa que confirmaste que el número de WhatsApp es
-              tuyo. No pedimos DNI, fotos ni reconocimiento facial: lo que se
-              verifica es la titularidad del número, no la identidad civil.
+              Es una insignia opcional: tu perfil se publica igual sin ella.
+              Significa que confirmaste que el número de WhatsApp es tuyo. No
+              pedimos DNI, fotos ni reconocimiento facial: lo que se verifica
+              es la titularidad del número, no la identidad civil.
             </dd>
           </div>
           <div className="pt-6">
@@ -323,8 +323,7 @@ export default async function PaginaPublicaTuServicio(): Promise<React.ReactElem
             <dt className="font-bold text-ink">¿Tengo que transferir dinero a alguien?</dt>
             <dd className="mt-2 leading-relaxed text-muted">
               No. Publicar es gratis y nadie de la plataforma te va a pedir una
-              transferencia para darte de alta, para «verificar» tu cuenta ni
-              para destacar tu perfil.
+              transferencia para darte de alta ni para destacar tu perfil.
             </dd>
           </div>
           <div className="pt-6">
@@ -386,7 +385,7 @@ export default async function PaginaPublicaTuServicio(): Promise<React.ReactElem
               {[
                 'Perfil completo con fotos, descripción y datos de contacto',
                 'Contacto directo por WhatsApp (sin intermediarios)',
-                'Verificación simple por email para publicar',
+                'Creación de cuenta simple, sin verificación por email',
                 'Aparece en búsquedas por rubro, ciudad y provincia',
                 'Sin comisiones por trabajo ni por contacto',
                 'Panel de métricas: visitas, clics y corazones',
@@ -462,8 +461,8 @@ export default async function PaginaPublicaTuServicio(): Promise<React.ReactElem
           <div className="border border-white/15 bg-white/5 p-8 text-center sm:p-12">
             <h2 className="text-title font-extrabold tracking-tight">¿Empezamos?</h2>
             <p className="mx-auto mt-4 max-w-prose text-lg leading-relaxed text-white/85">
-              Creá tu cuenta gratis, completá tu perfil y confirmá tu email.
-              Publicar no cuesta nada y no hay comisiones.
+              Creá tu cuenta gratis y completá tu perfil. Publicar no cuesta
+              nada y no hay comisiones.
             </p>
             <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
               <BotonPublicarServicio

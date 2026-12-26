@@ -57,8 +57,10 @@ export default async function PaginaCrearEspacio(): Promise<React.ReactElement> 
       <header className="border-b-[3px] border-ink pb-6">
         <h1 className="text-3xl font-black uppercase tracking-tight">Crear espacio</h1>
         <p className="mt-2 max-w-prose text-muted">
-          Alta de un profesional. El email y el WhatsApp quedan verificados; el perfil se publica
-          gratis cuando además complete fotos y descripción.
+          Alta de un profesional. El WhatsApp queda verificado por vos. El email es opcional:
+          si lo cargás, creamos su cuenta y le mandamos un mail de bienvenida; si lo dejás vacío,
+          el perfil no tiene acceso al panel. Se publica gratis cuando además complete fotos y
+          descripción.
         </p>
       </header>
 

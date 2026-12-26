@@ -57,18 +57,6 @@ export default async function PaginaEditar({
         </Link>
       </div>
 
-      {!perfil.user.emailVerified ? (
-        <div className="tarjeta mt-6 p-4" role="alert">
-          <p>El email no está verificado. El perfil no se va a publicar hasta verificarlo.</p>
-          <Link
-            href={`/admin/perfiles/${perfil.id}#verificar-email`}
-            className="btn-secundario mt-3 inline-block"
-          >
-            Verificar el email a mano
-          </Link>
-        </div>
-      ) : null}
-
       <div className="mt-6">
         <FormularioPerfil
           modo="edicion-admin"
@@ -85,6 +73,8 @@ export default async function PaginaEditar({
           profileId={perfil.id}
           imagenesIniciales={imagenes}
           publicadoInicial={perfil.isPublished}
+          bannerImageId={perfil.bannerImageId}
+          cardImageId={perfil.cardImageId}
         />
       </section>
     </div>

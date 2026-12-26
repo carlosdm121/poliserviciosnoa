@@ -6,7 +6,6 @@ import { NOMBRE_PAGINA } from '@/lib/constantes'
 import { formatArs } from '@/lib/dinero'
 import { formatearFechaLarga } from '@/lib/fechas'
 import { logger } from '@/lib/logger'
-import { armarUrlVerificacion } from '@/lib/verificacion-email'
 
 /**
  * Envío de emails.
@@ -147,30 +146,27 @@ function plantilla(titulo: string, contenido: string): string {
 }
 
 /**
- * Email de verificación de cuenta.
+ * Email de bienvenida al crear la cuenta.
  *
- * El token lo genera `crearTokenVerificacion`; acá solo se arma el enlace a
- * `/verificar-email` y se delega el envío a `enviar`.
+ * Es un agradecimiento, no un paso obligatorio: si no llega, la cuenta igual
+ * existe y el profesional puede entrar al panel con su email y contraseña.
  */
-export async function enviarEmailVerificacion(params: {
+export async function enviarEmailBienvenida(params: {
   email: string
   nombre: string
-  token: string
 }): Promise<ResultadoEnvio> {
-  const { nombre, email, token } = params
-
-  const enlace = armarUrlVerificacion(token)
+  const { nombre, email } = params
 
   return enviar({
     to: email,
-    subject: 'Verificá tu email',
+    subject: 'Ya sos parte de Poliservicios NOA',
     html: plantilla(
-      'Verificá tu email',
-      `<p style="margin:0 0 24px;font-size:16px;line-height:1.6;">Hola ${nombre}, tocá el botón para confirmar tu email.</p>
-       <a href="${enlace}" style="display:inline-block;background:#0A0A0A;color:#FFFFFF;text-decoration:none;padding:14px 24px;font-size:15px;font-weight:700;text-transform:uppercase;border:3px solid #0A0A0A;">Verificar email</a>
-       <p style="margin:24px 0 0;font-size:14px;line-height:1.6;color:#6B6B6B;">Si no lo hacés, tu perfil no puede publicarse.</p>`,
+      'Ya sos parte de Poliservicios NOA',
+      `<p style="margin:0 0 24px;font-size:16px;line-height:1.6;">Hola ${nombre}, ¡bienvenido a Poliservicios NOA!</p>
+       <p style="margin:0 0 24px;font-size:16px;line-height:1.6;">Gracias por confiar en nosotros y crear tu cuenta. Ya podés entrar a tu panel con tu email y contraseña, completar tu perfil y publicar tu servicio.</p>
+       <p style="margin:0;font-size:14px;line-height:1.6;color:#6B6B6B;">Si no creaste esta cuenta, escribinos respondiendo este email.</p>`,
     ),
-    text: `Verificá tu email haciendo clic en este enlace: ${enlace}`,
+    text: `Hola ${nombre}, ¡bienvenido a Poliservicios NOA! Gracias por confiar en nosotros y crear tu cuenta. Ya podés entrar a tu panel con tu email y contraseña.`,
   })
 }
 

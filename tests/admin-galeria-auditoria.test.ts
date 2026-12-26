@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   subir: vi.fn(),
   registrarImagen: vi.fn(),
   eliminarImagen: vi.fn(),
+  elegir: vi.fn(),
   sincronizar: vi.fn(),
   auditar: vi.fn(),
 }))
@@ -27,11 +28,12 @@ vi.mock('@/lib/prisma', () => ({ prisma: { profile: { findUnique: mocks.findUniq
 vi.mock('@/services/galeria', () => ({
   registrarImagen: mocks.registrarImagen,
   eliminarImagen: mocks.eliminarImagen,
+  elegirImagenDelPerfil: mocks.elegir,
 }))
 vi.mock('@/services/publicacion', () => ({ sincronizarPublicacion: mocks.sincronizar }))
 vi.mock('@/services/auditoria', () => ({ registrarAuditoria: mocks.auditar }))
 
-import { DELETE, POST } from '@/app/api/admin/galeria/route'
+import { DELETE, PATCH, POST } from '@/app/api/admin/galeria/route'
 
 const ACTOR = { id: 'admin-1', email: 'admin@test.com', role: 'ADMIN' as const }
 
@@ -53,6 +55,14 @@ function pedidoPost(): Request {
   return new Request('http://localhost/api/admin/galeria', { method: 'POST', body: formData })
 }
 
+function pedidoPatch(cuerpo: unknown = { profileId: 'p1', imageId: 'img-1', uso: 'banner' }): Request {
+  return new Request('http://localhost/api/admin/galeria', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: typeof cuerpo === 'string' ? cuerpo : JSON.stringify(cuerpo),
+  })
+}
+
 function pedidoDelete(cuerpo: unknown = { profileId: 'p1', imageId: 'img-1' }): Request {
   return new Request('http://localhost/api/admin/galeria', {
     method: 'DELETE',
@@ -71,6 +81,7 @@ beforeEach(() => {
   })
   mocks.registrarImagen.mockResolvedValue({ ok: true, data: IMAGEN })
   mocks.eliminarImagen.mockResolvedValue({ ok: true, data: null })
+  mocks.elegir.mockResolvedValue({ ok: true, data: null })
   mocks.sincronizar.mockResolvedValue({ ok: true, data: true })
   mocks.auditar.mockResolvedValue(undefined)
 })
@@ -154,6 +165,89 @@ describe('auditoría de fotos del panel', () => {
     const respuesta = await DELETE(pedidoDelete())
 
     expect(respuesta.status).toBe(404)
+    expect(mocks.auditar).not.toHaveBeenCalled()
+  })
+
+  it('audita la elección de foto de banner', async () => {
+    const respuesta = await PATCH(pedidoPatch())
+
+    expect(respuesta.status).toBe(200)
+    await expect(respuesta.json()).resolves.toEqual({ ok: true })
+    expect(mocks.elegir).toHaveBeenCalledWith('p1', 'img-1', 'banner')
+    expect(mocks.auditar).toHaveBeenCalledTimes(1)
+    expect(mocks.auditar.mock.calls[0]![0]).toEqual({
+      actor: ACTOR,
+      accion: 'perfil.foto_elegida',
+      entidad: 'Image',
+      entidadId: 'img-1',
+      despues: { profileId: 'p1', uso: 'banner' },
+    })
+  })
+
+  it('audita limpiar la tarjeta con imageId null', async () => {
+    const respuesta = await PATCH(
+      pedidoPatch({ profileId: 'p1', imageId: null, uso: 'tarjeta' }),
+    )
+
+    expect(respuesta.status).toBe(200)
+    expect(mocks.elegir).toHaveBeenCalledWith('p1', null, 'tarjeta')
+    expect(mocks.auditar.mock.calls[0]![0]).toEqual({
+      actor: ACTOR,
+      accion: 'perfil.foto_elegida',
+      entidad: 'Image',
+      entidadId: null,
+      despues: { profileId: 'p1', uso: 'tarjeta' },
+    })
+  })
+
+  it('PATCH sin permiso responde 403 y no audita', async () => {
+    mocks.exigirSuperAdmin.mockResolvedValue({
+      ok: false,
+      error: 'No tenés permisos para hacer esto.',
+      code: 'SIN_PERMISOS',
+    })
+
+    const respuesta = await PATCH(pedidoPatch())
+
+    expect(respuesta.status).toBe(403)
+    expect(mocks.auditar).not.toHaveBeenCalled()
+  })
+
+  it('PATCH con perfil inexistente responde 404 y no audita', async () => {
+    mocks.findUnique.mockResolvedValue(null)
+
+    const respuesta = await PATCH(pedidoPatch())
+
+    expect(respuesta.status).toBe(404)
+    expect(mocks.elegir).not.toHaveBeenCalled()
+    expect(mocks.auditar).not.toHaveBeenCalled()
+  })
+
+  it('PATCH rechaza uso inválido, imageId faltante y JSON inválido', async () => {
+    expect((await PATCH(pedidoPatch({ profileId: 'p1', imageId: 'img-1', uso: 'otra' }))).status).toBe(400)
+    expect((await PATCH(pedidoPatch({ profileId: 'p1', uso: 'banner' }))).status).toBe(400)
+    expect((await PATCH(pedidoPatch('{no es json'))).status).toBe(400)
+    expect(mocks.elegir).not.toHaveBeenCalled()
+    expect(mocks.auditar).not.toHaveBeenCalled()
+  })
+
+  it('si falla elegir la foto no audita y mapea el error', async () => {
+    mocks.elegir.mockResolvedValue({
+      ok: false,
+      error: 'No encontramos esa foto.',
+      code: 'NO_ENCONTRADO',
+    })
+
+    expect((await PATCH(pedidoPatch())).status).toBe(404)
+    expect(mocks.auditar).not.toHaveBeenCalled()
+
+    mocks.elegir.mockResolvedValue({
+      ok: false,
+      error: 'No pudimos guardar.',
+      code: 'DESCONOCIDO',
+    })
+
+    expect((await PATCH(pedidoPatch())).status).toBe(500)
     expect(mocks.auditar).not.toHaveBeenCalled()
   })
 })

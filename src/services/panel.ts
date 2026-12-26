@@ -49,7 +49,7 @@ export async function obtenerEstadoPanel(userId: string): Promise<EstadoPanel> {
 
   const usuario = await prisma.user.findUnique({
     where: { id: userId },
-    select: { email: true, emailVerified: true },
+    select: { email: true },
   })
 
   // Un usuario sin perfil es un registro a medio hacer. No es un error: se
@@ -57,14 +57,13 @@ export async function obtenerEstadoPanel(userId: string): Promise<EstadoPanel> {
   if (!perfil || !usuario) {
     return {
       existePerfil: false,
-      emailVerificado: false,
       email: usuario?.email ?? '',
       pasos: [],
       perfil: null,
     }
   }
 
-  const evaluacion = evaluarPublicacion(perfil, usuario.emailVerified !== null, await exigeAprobacionManual())
+  const evaluacion = evaluarPublicacion(perfil, await exigeAprobacionManual())
 
   // Traducir cada bloqueo al nombre de la sección donde se resuelve. El
   // profesional tiene que poder llegar al problema con un clic, no leer una
@@ -86,7 +85,6 @@ export async function obtenerEstadoPanel(userId: string): Promise<EstadoPanel> {
 
   return {
     existePerfil: true,
-    emailVerificado: usuario.emailVerified !== null,
     email: usuario.email,
     pasos,
     perfil: {
@@ -102,7 +100,6 @@ export async function obtenerEstadoPanel(userId: string): Promise<EstadoPanel> {
 
 export type EstadoPanel = {
   existePerfil: boolean
-  emailVerificado: boolean
   email: string
   pasos: Paso[]
   perfil: {
@@ -130,7 +127,6 @@ export type Paso = {
  * una promesa falsa.
  */
 const MOTIVOS_RESOLUBLES: ReadonlySet<MotivoBloqueo> = new Set<MotivoBloqueo>([
-  'EMAIL_SIN_VERIFICAR',
   'SIN_IMAGENES',
   'SIN_RUBRO_PRINCIPAL',
   'PERFIL_INCOMPLETO',
@@ -144,9 +140,6 @@ const MOTIVOS_RESOLUBLES: ReadonlySet<MotivoBloqueo> = new Set<MotivoBloqueo>([
  * marca acá en vez de dejar un enlace `undefined` en el panel.
  */
 const RUTA_POR_MOTIVO: Record<MotivoBloqueo, string> = {
-  // El checklist manda acá cuando falta verificar el email: el destino es la
-  // pantalla donde se pide el enlace, no /panel/cuenta (que es datos fiscales).
-  EMAIL_SIN_VERIFICAR: '/reenviar-verificacion',
   SIN_IMAGENES: '/panel/galeria',
   SIN_RUBRO_PRINCIPAL: '/panel/perfil',
   PERFIL_INCOMPLETO: '/panel/perfil',

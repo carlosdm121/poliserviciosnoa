@@ -2,6 +2,7 @@
 
 import { Prisma } from '@prisma/client'
 
+import { enviarEmailBienvenida } from '@/lib/email'
 import { exigirSuperAdmin } from '@/lib/admin-auth'
 import { generarSlugPerfilUnico } from '@/services/slug-perfil'
 import { encryptField } from '@/lib/db/encrypt'
@@ -9,42 +10,61 @@ import { hashValor } from '@/lib/hash'
 import { logger } from '@/lib/logger'
 import { hashearPassword } from '@/lib/password'
 import { prisma } from '@/lib/prisma'
-import { registroProfesionalSchema, type RegistroProfesionalBorrador } from '@/schemas'
+import { registroProfesionalAdminSchema, type RegistroProfesionalAdminBorrador } from '@/schemas'
 import { estaBloqueado } from '@/services/bloqueo'
 import { ErrorValidacionPerfil, guardarPerfilEnTx } from '@/services/perfil'
 import { sincronizarPublicacion } from '@/services/publicacion'
 import { err, ERROR_CODES, ok, type Resultado } from '@/types/resultado'
+
+const DOMINIO_SIN_EMAIL = 'sin-email.poliserviciosnoa.invalid'
 
 /**
  * Datos que el admin recibe al crear un espacio.
  *
  * La clave va en claro porque se muestra una sola vez para pasársela al
  * profesional. No se guarda en ningún lado: en la base queda el hash.
+ * Sin email, `email` y `password` vienen en `null`: el perfil no tiene
+ * acceso al panel.
  */
 export type EspacioCreadoAdmin = {
   profileId: string
   slug: string
-  email: string
+  email: string | null
   whatsapp: string
-  password: string
+  password: string | null
   nombre: string
+}
+
+/** Email interno no entregable para perfiles sin acceso al panel. */
+async function emailPlaceholderUnico(slug: string): Promise<string> {
+  let candidato = `${slug}@${DOMINIO_SIN_EMAIL}`
+  let sufijo = 2
+
+  while (await prisma.user.findUnique({ where: { email: candidato }, select: { id: true } })) {
+    candidato = `${slug}-${sufijo}@${DOMINIO_SIN_EMAIL}`
+    sufijo += 1
+  }
+
+  return candidato
 }
 
 /**
  * Alta completa de un espacio desde el panel de administración.
  *
- * Usa el mismo schema que el registro público: todos los campos, las mismas
- * reglas y el checkbox de términos. La diferencia es que el admin ya confirmó
- * email y WhatsApp, así que la cuenta nace verificada y aprobada, y que las
- * fotos se suben después con `SubidorFotosAdmin`.
+ * Usa las mismas reglas del registro público, pero el email es opcional.
+ * Con email, la cuenta nace verificada, con contraseña, y recibe el mail de
+ * bienvenida. Sin email, nace con un placeholder interno, sin contraseña y
+ * sin acceso al panel. En ambos casos el WhatsApp queda verificado por el
+ * admin y el perfil aprobado; las fotos se suben después con
+ * `SubidorFotosAdmin`.
  */
 export async function adminCrearEspacioCompleto(
-  datos: RegistroProfesionalBorrador,
+  datos: RegistroProfesionalAdminBorrador,
 ): Promise<Resultado<EspacioCreadoAdmin>> {
   const admin = await exigirSuperAdmin()
   if (!admin.ok) return admin
 
-  const parseado = registroProfesionalSchema.safeParse(datos)
+  const parseado = registroProfesionalAdminSchema.safeParse(datos)
 
   if (!parseado.success) {
     return err(
@@ -61,12 +81,12 @@ export async function adminCrearEspacioCompleto(
   }
 
   const [emailBloqueado, whatsappBloqueado] = await Promise.all([
-    estaBloqueado('EMAIL', email),
+    email ? estaBloqueado('EMAIL', email) : Promise.resolve(false),
     estaBloqueado('WHATSAPP_HASH', whatsapp),
   ])
 
   if (emailBloqueado || whatsappBloqueado) {
-    logger.warn('admin: alta con identificador bloqueado', { email, whatsapp })
+    logger.warn('admin: alta con identificador bloqueado', { email: email ?? null, whatsapp })
 
     return err(
       'No pudimos crear el espacio con esos datos. Escribinos y lo revisamos.',
@@ -75,20 +95,22 @@ export async function adminCrearEspacioCompleto(
   }
 
   const slug = await generarSlugPerfilUnico(name)
+  const emailFinal = email ?? (await emailPlaceholderUnico(slug))
   // Fuera de la transacción: bcrypt tarda ~300 ms y no hay razón para tener
   // una conexión de base tomada mientras calcula.
-  const passwordHash = await hashearPassword(password)
+  const passwordHash = password ? await hashearPassword(password) : null
 
   try {
     const profileId = await prisma.$transaction(
       async (tx) => {
         const usuario = await tx.user.create({
           data: {
-            email,
+            email: emailFinal,
             name,
             role: 'PROFESSIONAL',
-            // El admin ya confirmó el contacto: no se manda enlace.
-            emailVerified: new Date(),
+            // Con email real, el admin ya confirmó el contacto. Sin email,
+            // queda en null porque esa cuenta no existe para el profesional.
+            emailVerified: email ? new Date() : null,
             passwordHash,
           },
           select: { id: true },
@@ -132,10 +154,21 @@ export async function adminCrearEspacioCompleto(
       admin: admin.data.email,
       profileId,
       slug,
-      email,
+      email: emailFinal,
     })
 
-    return ok({ profileId, slug, email, whatsapp, password, nombre: name })
+    if (email) {
+      const envio = await enviarEmailBienvenida({ email, nombre: name }).catch((error: unknown) => ({
+        ok: false as const,
+        error: error instanceof Error ? error.message : String(error),
+      }))
+
+      if (!envio.ok) {
+        logger.error('admin: no se pudo enviar el mail de bienvenida', { error: envio.error, email })
+      }
+    }
+
+    return ok({ profileId, slug, email: email ?? null, whatsapp, password: password ?? null, nombre: name })
   } catch (error: unknown) {
     if (error instanceof ErrorValidacionPerfil) {
       return err(error.message, ERROR_CODES.VALIDACION)
@@ -169,7 +202,7 @@ export async function adminCrearEspacioCompleto(
     }
 
     logger.error('admin: error al crear espacio completo', {
-      email,
+      email: emailFinal,
       codigo: (error as { code?: string }).code,
       error,
     })

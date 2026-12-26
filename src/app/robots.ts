@@ -45,8 +45,6 @@ export default function robots(): MetadataRoute.Robots {
           '/admin/',
           '/mis-contactos/',
           '/verificar-whatsapp',
-          '/verificar-email',
-          '/reenviar-verificacion',
           '/baja',
           '/arrepentimiento',
           '/soporte',

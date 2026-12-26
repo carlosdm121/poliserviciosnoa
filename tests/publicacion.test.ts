@@ -41,41 +41,44 @@ function sin(override: Record<string, unknown>) {
 
 describe('evaluarPublicacion', () => {
   it('publica un perfil que cumple todo', () => {
-    const evaluacion = evaluarPublicacion(sin({}), true)
+    const evaluacion = evaluarPublicacion(sin({}))
 
     expect(evaluacion.publicable).toBe(true)
     expect(evaluacion.motivos).toHaveLength(0)
   })
 
-  it('no publica sin email verificado', () => {
-    expect(evaluarPublicacion(sin({}), false).motivos).toContain('EMAIL_SIN_VERIFICAR')
+  it('publica sin verificación de email', () => {
+    const evaluacion = evaluarPublicacion(sin({}))
+
+    expect(evaluacion.publicable).toBe(true)
+    expect(evaluacion.motivos).not.toContain('EMAIL_SIN_VERIFICAR')
   })
 
   it('no publica sin WhatsApp verificado', () => {
     // WhatsApp ya no es requisito para publicar: el admin crea el espacio y
     // el profesional decide si carga su número después.
-    expect(evaluarPublicacion(sin({ whatsappVerifiedAt: null }), true).motivos).not.toContain(
+    expect(evaluarPublicacion(sin({ whatsappVerifiedAt: null })).motivos).not.toContain(
       'WHATSAPP_SIN_VERIFICAR',
     )
   })
 
   it('publica aunque no tenga ninguna suscripción', () => {
     // Publicar es gratis: la cuenta no necesita plan ni pago.
-    expect(evaluarPublicacion(sin({}), true).publicable).toBe(true)
+    expect(evaluarPublicacion(sin({})).publicable).toBe(true)
   })
 
   it('no publica sin imágenes', () => {
-    expect(evaluarPublicacion(sin({ images: [] }), true).motivos).toContain('SIN_IMAGENES')
+    expect(evaluarPublicacion(sin({ images: [] })).motivos).toContain('SIN_IMAGENES')
   })
 
   it('no publica sin rubro principal', () => {
-    expect(evaluarPublicacion(sin({ categories: [{ isPrimary: false }] }), true).motivos).toContain(
+    expect(evaluarPublicacion(sin({ categories: [{ isPrimary: false }] })).motivos).toContain(
       'SIN_RUBRO_PRINCIPAL',
     )
   })
 
   it('no publica sin ciudad base', () => {
-    expect(evaluarPublicacion(sin({ baseCityId: null }), true).motivos).toContain('PERFIL_INCOMPLETO')
+    expect(evaluarPublicacion(sin({ baseCityId: null })).motivos).toContain('PERFIL_INCOMPLETO')
   })
 
   it.each([
@@ -84,11 +87,11 @@ describe('evaluarPublicacion', () => {
     ['Corto', 'de menos de 20 caracteres'],
     ['x'.repeat(19), 'justo por debajo del límite'],
   ])('no publica con descripción "%s" (%s)', (description) => {
-    expect(evaluarPublicacion(sin({ description }), true).motivos).toContain('PERFIL_INCOMPLETO')
+    expect(evaluarPublicacion(sin({ description })).motivos).toContain('PERFIL_INCOMPLETO')
   })
 
   it('publica con una descripción de exactamente 20 caracteres', () => {
-    const resultado = evaluarPublicacion(sin({ description: 'x'.repeat(20) }), true)
+    const resultado = evaluarPublicacion(sin({ description: 'x'.repeat(20) }))
 
     expect(resultado.motivos).not.toContain('PERFIL_INCOMPLETO')
   })
@@ -106,31 +109,20 @@ describe('evaluarPublicacion', () => {
     )
 
     expect(evaluacion.motivos).toEqual(
-      expect.arrayContaining([
-        'EMAIL_SIN_VERIFICAR',
-        'SIN_IMAGENES',
-        'SIN_RUBRO_PRINCIPAL',
-        'PERFIL_INCOMPLETO',
-      ]),
+      expect.arrayContaining(['SIN_IMAGENES', 'SIN_RUBRO_PRINCIPAL', 'PERFIL_INCOMPLETO']),
     )
   })
 })
 
 describe('moderación', () => {
   it('no publica un perfil suspendido', () => {
-    const evaluacion = evaluarPublicacion(
-      sin({ moderationStatus: ModerationStatus.SUSPENDED }),
-      true,
-    )
+    const evaluacion = evaluarPublicacion(sin({ moderationStatus: ModerationStatus.SUSPENDED }))
 
     expect(evaluacion.motivos).toContain('SUSPENDIDO')
   })
 
   it('no publica un perfil rechazado', () => {
-    const evaluacion = evaluarPublicacion(
-      sin({ moderationStatus: ModerationStatus.REJECTED }),
-      true,
-    )
+    const evaluacion = evaluarPublicacion(sin({ moderationStatus: ModerationStatus.REJECTED }))
 
     expect(evaluacion.motivos).toContain('RECHAZADO')
   })
@@ -138,7 +130,6 @@ describe('moderación', () => {
   it('publica un PENDING_REVIEW si no se exige aprobación manual', () => {
     const evaluacion = evaluarPublicacion(
       sin({ moderationStatus: ModerationStatus.PENDING_REVIEW }),
-      true,
       false,
     )
 
@@ -149,14 +140,13 @@ describe('moderación', () => {
     const evaluacion = evaluarPublicacion(
       sin({ moderationStatus: ModerationStatus.PENDING_REVIEW }),
       true,
-      true,
     )
 
     expect(evaluacion.motivos).toContain('APROBACION_PENDIENTE')
   })
 
   it('la aprobación manual no cambia nada si el perfil ya está aprobado', () => {
-    const conBandera = evaluarPublicacion(sin({}), true, true)
+    const conBandera = evaluarPublicacion(sin({}), true)
 
     expect(conBandera.publicable).toBe(true)
   })
@@ -189,7 +179,6 @@ describe('MOTIVOS_BLOQUEO', () => {
     // Si se agrega un motivo y no su texto, TypeScript lo marca acá; este test
     // es la red por si alguien castea el tipo a string.
     const motivos: MotivoBloqueo[] = [
-      'EMAIL_SIN_VERIFICAR',
       'SIN_IMAGENES',
       'SIN_RUBRO_PRINCIPAL',
       'PERFIL_INCOMPLETO',

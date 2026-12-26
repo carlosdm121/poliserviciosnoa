@@ -38,7 +38,6 @@ type PerfilParaEvaluar = {
 }
 
 export type MotivoBloqueo =
-  | 'EMAIL_SIN_VERIFICAR'
   | 'SIN_IMAGENES'
   | 'SIN_RUBRO_PRINCIPAL'
   | 'PERFIL_INCOMPLETO'
@@ -54,8 +53,6 @@ export type MotivoBloqueo =
  * lo primero que hace es llamar a soporte.
  */
 export const MOTIVOS_BLOQUEO: Record<MotivoBloqueo, string> = {
-  EMAIL_SIN_VERIFICAR:
-    'Verificá tu email. Te mandamos un enlace: revisá la carpeta de spam si no lo ves.',
   SIN_IMAGENES: 'Subí al menos una foto de un trabajo tuyo. Sin fotos no te eligen.',
   SIN_RUBRO_PRINCIPAL: 'Elegí tu rubro principal para que te encuentren.',
   PERFIL_INCOMPLETO: 'Completá tu perfil: nombre, ciudad y descripción.',
@@ -74,8 +71,8 @@ export type EvaluacionPublicacion = {
  * Evalúa si un perfil cumple las condiciones para ser visible.
  *
  * Acá no se exige WhatsApp verificado: es una insignia de confianza, no una
- * condición para publicar. Lo que sí se exige es email verificado, rubro
- * principal, al menos una imagen y perfil completo.
+ * condición para publicar. Tampoco se exige email verificado. Lo que sí se
+ * exige es rubro principal, al menos una imagen y perfil completo.
  *
  * Se agrega la moderación. Con la bandera `requireManualApproval`
  * apagada (el valor por defecto), `PENDING_REVIEW` no bloquea: el perfil se
@@ -86,13 +83,10 @@ export type EvaluacionPublicacion = {
  * datos y reutilizarla en jobs y cron.
  *
  * @param perfil Perfil con las relaciones necesarias.
- * @param emailVerificado Resultado de `User.emailVerified`. Va aparte porque
- *   vive en User y no en Profile.
  * @param exigeAprobacionManual Valor de la bandera `requireManualApproval`.
  */
 export function evaluarPublicacion(
   perfil: PerfilParaEvaluar,
-  emailVerificado: boolean,
   exigeAprobacionManual = false,
 ): EvaluacionPublicacion {
   const motivos: MotivoBloqueo[] = []
@@ -109,8 +103,6 @@ export function evaluarPublicacion(
   if (exigeAprobacionManual && perfil.moderationStatus === ModerationStatus.PENDING_REVIEW) {
     motivos.push('APROBACION_PENDIENTE')
   }
-
-  if (!emailVerificado) motivos.push('EMAIL_SIN_VERIFICAR')
 
   // Un perfil completo es lo mínimo que hace que un cliente pueda decidir.
   // Cada imagen cuenta como parte de eso: sin foto no hay confianza visual.
@@ -156,20 +148,12 @@ export async function sincronizarPublicacion(profileId: string): Promise<Resulta
     return err('No encontramos ese perfil.', ERROR_CODES.NO_ENCONTRADO)
   }
 
-  const usuario = await prisma.user.findUnique({
-    where: { id: perfil.userId },
-    select: { emailVerified: true },
-  })
-
   // La bandera se lee acá y no se pasa por parámetro de afuera: la regla de
   // publicación tiene que saber el estado del sitio en el momento de decidir,
   // no el que el llamador creyó antes.
   const exigeAprobacion = await exigeAprobacionManual()
 
-  // La función espera un booleano. `emailVerified` es un Date: convertir con
-  // `!== null` y no con truthiness, porque un Date vale `true` incluso siendo
-  // la fecha epoch.
-  const evaluacion = evaluarPublicacion(perfil, usuario?.emailVerified != null, exigeAprobacion)
+  const evaluacion = evaluarPublicacion(perfil, exigeAprobacion)
 
   // Traza de por qué se despublicó. Sin esto, un perfil que aparece en la
   // búsqueda y se abre vacío no deja ningún rastro para debuggear.

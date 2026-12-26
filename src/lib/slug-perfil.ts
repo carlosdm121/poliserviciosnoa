@@ -36,12 +36,10 @@ export const RUTAS_RESERVADAS = new Set([
   'politica-de-pagos',
   'privacidad',
   'publica-tu-servicio',
-  'reenviar-verificacion',
   'registro',
   'solicitar-codigo-promocional',
   'soporte',
   'terminos',
-  'verificar-email',
   'verificar-whatsapp',
 ])
 

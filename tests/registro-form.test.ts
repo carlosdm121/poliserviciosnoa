@@ -124,6 +124,18 @@ describe('FormularioPerfil con modo alta', () => {
     expect(html).toContain('textarea')
   })
 
+  it('pide email y contraseña en el alta pública', () => {
+    const html = renderAlta()
+
+    const emailTag = html.match(/<input[^>]*name="email"[^>]*>/)?.[0] ?? ''
+    const passwordTag = html.match(/<input[^>]*name="password"[^>]*>/)?.[0] ?? ''
+
+    expect(emailTag).toContain('required')
+    expect(passwordTag).toContain('required')
+    expect(html).toContain('Con este email iniciás sesión en tu panel.')
+    expect(html).not.toContain('Te mandamos un enlace acá')
+  })
+
   it('renderiza checkbox de términos con versión', () => {
     const html = renderAlta()
 
@@ -206,10 +218,26 @@ describe('FormularioPerfil con modo admin', () => {
   it('avisa que el email y el WhatsApp no se verifican por enlace', () => {
     const html = renderAdmin()
 
-    expect(html).toContain('Queda verificado: no se manda ningún enlace.')
     expect(html).toContain('Queda verificado por vos: no se manda ningún enlace.')
+    expect(html).not.toContain('Queda verificado: no se manda ningún enlace.')
     expect(html).toContain('Mínimo 10 caracteres')
     expect(html).not.toContain('Te mandamos un enlace acá')
+    expect(html).toContain(
+      'Opcional. Si cargás un email, le mandamos un mail de bienvenida y podrá entrar al panel con email y contraseña. Si lo dejás vacío, el perfil no tiene acceso al panel.',
+    )
+    expect(html).toContain(
+      'Mínimo 10 caracteres. Solo si cargás un email: se la mostramos una sola vez para que se la pases.',
+    )
+  })
+
+  it('no pide email ni contraseña en el alta admin', () => {
+    const html = renderAdmin()
+
+    const emailTag = html.match(/<input[^>]*name="email"[^>]*>/)?.[0] ?? ''
+    const passwordTag = html.match(/<input[^>]*name="password"[^>]*>/)?.[0] ?? ''
+
+    expect(emailTag).not.toContain('required')
+    expect(passwordTag).not.toContain('required')
   })
 
   it('oculta los campos fiscales extendidos, igual que el alta pública', () => {

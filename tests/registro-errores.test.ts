@@ -23,12 +23,15 @@ const mocks = vi.hoisted(() => ({
   estaBloqueado: vi.fn(),
   hashearPassword: vi.fn(),
   loggerError: vi.fn(),
+  enviarBienvenida: vi.fn(),
+  userDelete: vi.fn(),
 }))
 
 vi.mock('next/headers', () => ({ headers: mocks.headers }))
 vi.mock('@/lib/prisma', () => ({
   prisma: {
     category: { findMany: mocks.findMany },
+    user: { delete: mocks.userDelete },
     $transaction: mocks.transaction,
   },
 }))
@@ -45,11 +48,8 @@ vi.mock('@/lib/logger', () => ({
     error: mocks.loggerError,
   },
 }))
-vi.mock('@/lib/verificacion-email', () => ({
-  crearTokenVerificacion: vi.fn(async () => 'token-verificacion'),
-}))
 vi.mock('@/lib/email', () => ({
-  enviarEmailVerificacion: vi.fn(async () => ({ ok: true })),
+  enviarEmailBienvenida: mocks.enviarBienvenida,
 }))
 vi.mock('@/services/bloqueo', () => ({ estaBloqueado: mocks.estaBloqueado }))
 vi.mock('@/services/riesgo', () => ({
@@ -120,6 +120,8 @@ beforeEach(() => {
   mocks.rateLimit.mockResolvedValue({ limitado: false })
   mocks.estaBloqueado.mockResolvedValue(false)
   mocks.hashearPassword.mockResolvedValue('$2a$12$hash')
+  mocks.enviarBienvenida.mockResolvedValue({ ok: true })
+  mocks.userDelete.mockResolvedValue({})
 })
 
 describe('registrarProfesional — mensajes por colisión unique', () => {
@@ -209,6 +211,48 @@ describe('registrarProfesional — transacción', () => {
     expect(mocks.transaction).toHaveBeenCalledWith(
       expect.any(Function),
       expect.objectContaining({ timeout: 15000, maxWait: 5000 }),
+    )
+  })
+
+  it('manda el mail de bienvenida sin pedir verificación de email', async () => {
+    mocks.transaction.mockImplementation(async (fn: (tx: unknown) => Promise<unknown>) =>
+      fn({
+        user: { create: mocks.userCreate.mockResolvedValue({ id: 'u1' }) },
+        profile: { create: mocks.profileCreate.mockResolvedValue({ id: 'p1' }) },
+      }),
+    )
+
+    const r = await registrarProfesional(entrada)
+
+    if (!r.ok) throw new Error(r.error)
+    expect(mocks.userCreate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ emailVerified: null }),
+      }),
+    )
+    expect(mocks.enviarBienvenida).toHaveBeenCalledWith({
+      email: 'carlos@test.com',
+      nombre: 'Carlos Ramírez',
+    })
+    expect(mocks.userDelete).not.toHaveBeenCalled()
+  })
+
+  it('si falla el mail de bienvenida la cuenta queda creada y no se borra', async () => {
+    mocks.transaction.mockImplementation(async (fn: (tx: unknown) => Promise<unknown>) =>
+      fn({
+        user: { create: mocks.userCreate.mockResolvedValue({ id: 'u1' }) },
+        profile: { create: mocks.profileCreate.mockResolvedValue({ id: 'p1' }) },
+      }),
+    )
+    mocks.enviarBienvenida.mockResolvedValue({ ok: false, error: 'Resend caído' })
+
+    const r = await registrarProfesional(entrada)
+
+    if (!r.ok) throw new Error(r.error)
+    expect(mocks.userDelete).not.toHaveBeenCalled()
+    expect(mocks.loggerError).toHaveBeenCalledWith(
+      expect.stringContaining('bienvenida'),
+      expect.anything(),
     )
   })
 

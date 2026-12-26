@@ -39,7 +39,7 @@ const FRECUENTES = [
     tema: 'Profesionales',
     pregunta: '¿Qué significa “WhatsApp verificado”?',
     respuesta:
-      'Es una insignia opcional. Significa que el profesional demostró que controla ese número de WhatsApp abriendo un enlace que le enviamos a ese mismo número. No es verificación de identidad ni de antecedentes: solo probamos que el número es suyo. Tu perfil se publica igual con el email verificado.',
+      'Es una insignia opcional. Significa que el profesional demostró que controla ese número de WhatsApp abriendo un enlace que le enviamos a ese mismo número. No es verificación de identidad ni de antecedentes: solo probamos que el número es suyo. Tu perfil se publica igual sin esa insignia.',
   },
   {
     tema: 'Profesionales',
@@ -51,7 +51,7 @@ const FRECUENTES = [
     tema: 'Profesionales',
     pregunta: '¿Por qué mi perfil no aparece en la búsqueda?',
     respuesta:
-      'Un perfil aparece solo si tiene email verificado, al menos una foto, y rubro principal, ciudad y descripción completos. Revisá cuál falta en tu panel.',
+      'Un perfil aparece solo si tiene al menos una foto, y rubro principal, ciudad y descripción completos. Revisá cuál falta en tu panel.',
   },
   {
     tema: 'Profesionales',

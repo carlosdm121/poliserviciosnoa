@@ -38,7 +38,7 @@ const SECCIONES = [
     parrafos: [
       'Permitir que los clientes encuentren profesionales y los contacten directo por WhatsApp.',
       'Emitir comprobantes de pago y facturas electrónicas por la suscripción mensual.',
-      'Enviar emails transaccionales (confirmación de cuenta, verificación, avisos de vencimiento, recibos de pago).',
+      'Enviar emails transaccionales (bienvenida, avisos de vencimiento, recibos de pago).',
       'Detectar fraudes y bloquear números o correos asociados a abusos.',
       'Gestionar reclamos, tickets de soporte y el ejercicio de derechos (acceso, rectificación y supresión).',
     ],

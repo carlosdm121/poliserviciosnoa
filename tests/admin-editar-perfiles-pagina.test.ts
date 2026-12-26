@@ -37,7 +37,6 @@ vi.mock('@/app/actions/admin', () => ({
   adminRevisarMatricula: vi.fn(),
   adminResolverEmpresa: vi.fn(),
   adminResolverRiesgoForm: vi.fn(),
-  adminVerificarEmail: vi.fn(),
   adminVerificarWhatsapp: vi.fn(),
 }))
 vi.mock('@/app/actions/admin/editar-perfil', () => ({
@@ -103,6 +102,8 @@ const PERFIL_DETALLE = {
   companyVerifiedAt: null,
   companyVerifiedBy: null,
   companyRejectionReason: null,
+  bannerImageId: 'img-1',
+  cardImageId: null,
   createdAt: new Date('2026-01-01T10:00:00Z'),
   destacadoHasta: null,
   user: {
@@ -212,11 +213,9 @@ describe('página de edición desde el panel', () => {
     expect(html).toContain(
       'La dirección pública no cambia al renombrar el perfil: sigue siendo /carlos-ramirez-electricista.',
     )
-    expect(html).toContain(
-      'El email no está verificado. El perfil no se va a publicar hasta verificarlo.',
-    )
-    expect(html).toContain('Verificar el email a mano')
-    expect(html).toContain('href="/admin/perfiles/p1#verificar-email"')
+    expect(html).not.toContain('El email no está verificado.')
+    expect(html).not.toContain('Verificar el email a mano')
+    expect(html).not.toContain('#verificar-email')
     expect(html).toContain('Fotos')
 
     expect(mocks.obtenerPerfilParaEditarPorId).toHaveBeenCalledWith('p1')
@@ -239,6 +238,8 @@ describe('página de edición desde el panel', () => {
         profileId: 'p1',
         imagenesIniciales: IMAGENES,
         publicadoInicial: true,
+        bannerImageId: 'img-1',
+        cardImageId: null,
       }),
     )
   })
@@ -280,7 +281,7 @@ describe('página de edición desde el panel', () => {
 })
 
 describe('ficha del perfil con acceso a edición', () => {
-  it('el admin ve el enlace Editar perfil y el ancla de verificación', async () => {
+  it('el admin ve el enlace Editar perfil sin sección de verificación de email', async () => {
     const html = renderFicha(
       await PaginaPerfil({ ...params(), searchParams: Promise.resolve({}) }),
     )
@@ -288,7 +289,28 @@ describe('ficha del perfil con acceso a edición', () => {
     expect(html).toContain(
       '<a href="/admin/perfiles/p1/editar" class="btn-secundario">Editar perfil</a>',
     )
-    expect(html).toContain('id="verificar-email"')
+    expect(html).not.toContain('id="verificar-email"')
+    expect(html).not.toContain('Verificar email a mano')
+    expect(html).not.toContain('Sin verificar')
+    expect(html).not.toContain('Verificado el')
+  })
+
+  it('muestra Sin email cuando el email es el placeholder interno', async () => {
+    mocks.perfilDetalleAdmin.mockResolvedValue({
+      ...PERFIL_DETALLE,
+      user: {
+        ...PERFIL_DETALLE.user,
+        email: 'carlos-ramirez@sin-email.poliserviciosnoa.invalid',
+        emailVerified: null,
+      },
+    })
+
+    const html = renderFicha(
+      await PaginaPerfil({ ...params(), searchParams: Promise.resolve({}) }),
+    )
+
+    expect(html).toContain('Sin email')
+    expect(html).not.toContain('.invalid')
   })
 
   it('el moderador no ve el enlace Editar perfil', async () => {
@@ -300,7 +322,8 @@ describe('ficha del perfil con acceso a edición', () => {
 
     expect(html).not.toContain('/admin/perfiles/p1/editar')
     expect(html).not.toContain('Editar perfil')
-    expect(html).toContain('id="verificar-email"')
+    expect(html).not.toContain('id="verificar-email"')
+    expect(html).not.toContain('Verificar email a mano')
     expect(html).toContain('Carlos Ramírez')
   })
 })

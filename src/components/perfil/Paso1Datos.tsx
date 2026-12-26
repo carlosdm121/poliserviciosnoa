@@ -109,7 +109,7 @@ export function Paso1Datos({ datos, onChange }: Paso1DatosProps) {
           required
           value={datos.email || ''}
           onChange={(e) => actualizar({ email: e.target.value })}
-          ayuda="Te mandamos un enlace acá para confirmar que el email es tuyo."
+          ayuda="Con este email iniciás sesión en tu panel."
         />
 
         <Input

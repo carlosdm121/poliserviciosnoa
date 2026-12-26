@@ -32,8 +32,8 @@ export default async function PanelPage(): Promise<React.ReactElement> {
   const session = await getServerSession(authOptions)
   const estado = await obtenerEstadoPanel(session?.user.id ?? '')
 
-  // El panel se abre aunque falte verificar el email: el profesional puede
-  // completar su perfil y las condiciones para publicar aparecen en el checklist.
+  // El panel se abre directo: el profesional completa su perfil y las
+  // condiciones para publicar aparecen en el checklist.
   let metricas
   if (estado.existePerfil && estado.perfil) {
     metricas = await obtenerMetricasPanel(estado.perfil.id)

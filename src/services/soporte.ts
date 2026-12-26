@@ -614,9 +614,6 @@ Equipo PoliserviciosNOA`,
       mensaje: `Hola {{nombre}},
 
 Un perfil aparece en la búsqueda solo si cumple todo esto:
-- Email verificado.
-- Número de WhatsApp verificado.
-- Suscripción activa.
 - Al menos una foto en la galería.
 - Rubro principal, ciudad y descripción completos.
 

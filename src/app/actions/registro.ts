@@ -40,7 +40,8 @@ const ALTAS_POR_IP_Y_HORA = 5
  * 3. Se crea el `Profile` junto al `User` en una transacción: un usuario sin
  *    perfil no puede hacer nada y queda como basura.
  *
- * El perfil nace sin publicar: falta verificar el email y completar los datos.
+ * El perfil nace sin publicar hasta completar los datos. Al crear la cuenta
+ * se manda un mail de bienvenida, sin link de verificación.
  * Ver `services/publicacion.ts`.
  */
 export async function registrarProfesional(
@@ -143,32 +144,23 @@ export async function registrarProfesional(
     return err('No pudimos crear tu cuenta. Probá de nuevo en un rato.', ERROR_CODES.DESCONOCIDO)
   }
 
-  // Email de verificación (fuera de la transacción). Si falla, rollback borrando usuario.
+  // Mail de bienvenida (fuera de la transacción). Si falla, la cuenta igual
+  // queda creada: el email no es un paso obligatorio para entrar al panel.
   try {
-    const { crearTokenVerificacion } = await import('@/lib/verificacion-email')
-    const token = await crearTokenVerificacion(email)
+    const { enviarEmailBienvenida } = await import('@/lib/email')
+    const envio = await enviarEmailBienvenida({ email, nombre: name })
 
-    const { enviarEmailVerificacion } = await import('@/lib/email')
-    const envio = await enviarEmailVerificacion({ email, nombre: name, token })
-
-    // `enviar` nunca tira: devuelve `{ ok: false }` ante un rechazo de Resend.
-    // Sin este chequeo, la cuenta quedaba creada, el usuario sin email y la UI
-    // diciendo que todo salió bien. Al tirar acá entra el rollback de abajo y el
-    // profesional reintenta el alta entera en vez de quedar trabado sin verificar.
     if (!envio.ok) {
-      throw new Error(envio.error)
+      logger.error('registroProfesional: no se pudo enviar el mail de bienvenida', {
+        error: envio.error,
+        email,
+      })
     }
   } catch (error: unknown) {
-    try {
-      await prisma.user.delete({ where: { email } })
-    } catch (rollbackError) {
-      logger.error('registroProfesional: rollback fallido', { originalError: error, rollbackError })
-    }
-    logger.error('registroProfesional: no se pudo enviar el email de verificación', {
+    logger.error('registroProfesional: no se pudo enviar el mail de bienvenida', {
       error,
-      codigo: (error as { code?: string }).code,
+      email,
     })
-    return err('No pudimos crear tu cuenta. Probá de nuevo en un rato.', ERROR_CODES.ERROR_EXTERNO)
   }
 
   // Señales de riesgo.

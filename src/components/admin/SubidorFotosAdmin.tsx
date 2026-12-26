@@ -10,12 +10,16 @@ import {
   comprimirEnCliente,
   esFormatoPermitido,
 } from '@/lib/imagen'
+import { cn } from '@/lib/cn'
 import type { ImagenGaleria } from '@/schemas/galeria'
+import type { UsoImagenPerfil } from '@/services/galeria'
 
 type Props = {
   profileId: string
   imagenesIniciales?: ImagenGaleria[]
   publicadoInicial?: boolean
+  bannerImageId?: string | null
+  cardImageId?: string | null
 }
 
 type Subida = { nombre: string; progreso: number }
@@ -32,12 +36,17 @@ export function SubidorFotosAdmin({
   profileId,
   imagenesIniciales,
   publicadoInicial,
+  bannerImageId: bannerInicial,
+  cardImageId: tarjetaInicial,
 }: Props): React.ReactElement {
   const [imagenes, setImagenes] = useState<ImagenGaleria[]>(imagenesIniciales ?? [])
   const [subida, setSubida] = useState<Subida | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [borrando, setBorrando] = useState<string | null>(null)
   const [publicado, setPublicado] = useState(publicadoInicial ?? false)
+  const [bannerImageId, setBannerImageId] = useState<string | null>(bannerInicial ?? null)
+  const [cardImageId, setCardImageId] = useState<string | null>(tarjetaInicial ?? null)
+  const [eligiendo, setEligiendo] = useState<{ id: string; uso: UsoImagenPerfil } | null>(null)
 
   const inputRef = useRef<HTMLInputElement>(null)
   const lleno = imagenes.length >= LIMITE_IMAGENES
@@ -160,12 +169,47 @@ export function SubidorFotosAdmin({
         return
       }
 
+      if (bannerImageId === id) setBannerImageId(null)
+      if (cardImageId === id) setCardImageId(null)
       setImagenes((previas) => previas.filter((imagen) => imagen.id !== id))
       setPublicado(cuerpo.publicado === true)
     } catch {
       setError('No pudimos borrar la foto. Probá de nuevo.')
     } finally {
       setBorrando(null)
+    }
+  }
+
+  /**
+   * Elige o quita una foto como banner o como imagen de tarjeta.
+   * Volver a tocar la opción activa la quita.
+   */
+  async function alElegirImagen(id: string, uso: UsoImagenPerfil): Promise<void> {
+    const actual = uso === 'banner' ? bannerImageId : cardImageId
+    const nuevo = actual === id ? null : id
+
+    setEligiendo({ id, uso })
+    setError(null)
+
+    try {
+      const respuesta = await fetch('/api/admin/galeria', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ profileId, imageId: nuevo, uso }),
+      })
+      const cuerpo = (await respuesta.json().catch(() => ({}))) as { error?: string }
+
+      if (!respuesta.ok) {
+        setError(cuerpo.error ?? 'No pudimos elegir esa foto. Probá de nuevo.')
+        return
+      }
+
+      if (uso === 'banner') setBannerImageId(nuevo)
+      else setCardImageId(nuevo)
+    } catch {
+      setError('No pudimos elegir esa foto. Probá de nuevo.')
+    } finally {
+      setEligiendo(null)
     }
   }
 
@@ -236,7 +280,39 @@ export function SubidorFotosAdmin({
                 height={imagen.height}
                 className="h-28 w-full object-cover"
               />
-              <div className="p-2">
+              <div className="space-y-2 p-2">
+                {!imagen.isHidden && (
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => void alElegirImagen(imagen.id, 'banner')}
+                      aria-pressed={bannerImageId === imagen.id}
+                      disabled={eligiendo !== null}
+                      className={cn(
+                        'min-h-[36px] border-2 px-2 text-xs font-bold uppercase disabled:opacity-50',
+                        bannerImageId === imagen.id
+                          ? 'border-ink bg-ink text-paper'
+                          : 'border-line bg-paper text-ink hover:border-ink',
+                      )}
+                    >
+                      {eligiendo?.id === imagen.id && eligiendo.uso === 'banner' ? '...' : 'Banner'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void alElegirImagen(imagen.id, 'tarjeta')}
+                      aria-pressed={cardImageId === imagen.id}
+                      disabled={eligiendo !== null}
+                      className={cn(
+                        'min-h-[36px] border-2 px-2 text-xs font-bold uppercase disabled:opacity-50',
+                        cardImageId === imagen.id
+                          ? 'border-ink bg-ink text-paper'
+                          : 'border-line bg-paper text-ink hover:border-ink',
+                      )}
+                    >
+                      {eligiendo?.id === imagen.id && eligiendo.uso === 'tarjeta' ? '...' : 'Tarjeta'}
+                    </button>
+                  </div>
+                )}
                 <Button
                   type="button"
                   variante="ghost"

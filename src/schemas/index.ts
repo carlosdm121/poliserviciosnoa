@@ -60,6 +60,49 @@ export type RegistroProfesionalBorrador = Omit<
 > & { aceptaTerminos: boolean }
 
 /**
+ * Alta administrativa: el email es opcional.
+ *
+ * Si el admin carga un email, crea una cuenta normal con contraseña y recibe
+ * el mail de bienvenida. Si lo deja vacío, el perfil nace sin acceso al panel
+ * y sin contraseña. Con email hay que cargar contraseña; sin email no se
+ * acepta una contraseña suelta.
+ */
+export const registroProfesionalAdminSchema = perfilBaseSchema
+  .extend({
+    email: z
+      .union([z.literal(''), emailSchema])
+      .transform((valor) => (valor === '' ? undefined : valor)),
+    password: z
+      .union([z.literal(''), passwordSchema])
+      .transform((valor) => (valor === '' ? undefined : valor)),
+    ...camposAltaComunes,
+  })
+  .superRefine((valor, ctx) => {
+    reglasCruzadasPerfil(valor, ctx)
+
+    if (valor.email && !valor.password) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['password'],
+        message: 'Si cargás un email, cargá también la contraseña.',
+      })
+    }
+
+    if (!valor.email && valor.password) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['password'],
+        message: 'Sin email no hace falta contraseña: el perfil no tiene acceso al panel.',
+      })
+    }
+  })
+
+export type RegistroProfesionalAdminBorrador = Omit<
+  z.input<typeof registroProfesionalAdminSchema>,
+  'aceptaTerminos'
+> & { aceptaTerminos: boolean }
+
+/**
  * Registro de cliente.
  *
  * No lleva contraseña: el cliente entra con Google o con un enlace mágico.

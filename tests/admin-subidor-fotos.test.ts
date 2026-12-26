@@ -74,5 +74,50 @@ describe('SubidorFotosAdmin con fotos iniciales', () => {
     expect(html).toContain('>No publicado<')
     expect(html).not.toContain('>Publicado<')
     expect(html).toContain(AYUDA)
+    expect(html).not.toContain('aria-pressed="true"')
+  })
+
+  it('marca la foto elegida como banner y tarjeta', () => {
+    const html = renderToStaticMarkup(
+      createElement(SubidorFotosAdmin, {
+        profileId: 'p1',
+        imagenesIniciales: IMAGENES,
+        publicadoInicial: true,
+        bannerImageId: 'img-1',
+        cardImageId: 'img-2',
+      }),
+    )
+
+    expect(html.match(/aria-pressed="true"/g)).toHaveLength(2)
+    expect(html).toContain('>Banner</button>')
+    expect(html).toContain('>Tarjeta</button>')
+  })
+
+  it('sin foto elegida no marca ninguna', () => {
+    const html = renderToStaticMarkup(
+      createElement(SubidorFotosAdmin, {
+        profileId: 'p1',
+        imagenesIniciales: IMAGENES,
+        publicadoInicial: true,
+      }),
+    )
+
+    expect(html).not.toContain('aria-pressed="true"')
+    expect(html).toContain('>Banner</button>')
+    expect(html).toContain('>Tarjeta</button>')
+  })
+
+  it('las fotos ocultas no ofrecen elegir banner ni tarjeta', () => {
+    const html = renderToStaticMarkup(
+      createElement(SubidorFotosAdmin, {
+        profileId: 'p1',
+        imagenesIniciales: [{ ...IMAGENES[0]!, isHidden: true }],
+        publicadoInicial: false,
+      }),
+    )
+
+    expect(html).not.toMatch(/>Banner<\/button>/)
+    expect(html).not.toMatch(/>Tarjeta<\/button>/)
+    expect(html).toContain('Borrar')
   })
 })

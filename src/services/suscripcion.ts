@@ -234,7 +234,6 @@ async function leerParaRequisitos(profileId: string) {
       type: true,
       baseCityId: true,
       description: true,
-      user: { select: { emailVerified: true } },
       categories: { select: { isPrimary: true } },
       fiscalData: { select: { id: true } },
     },
@@ -243,7 +242,6 @@ async function leerParaRequisitos(profileId: string) {
   if (!perfil) return null
 
   return {
-    emailVerificado: perfil.user.emailVerified !== null,
     esEmpresa: perfil.type === 'COMPANY',
     tieneRubroPrincipal: perfil.categories.some((c) => c.isPrimary),
     perfilCompleto: esPerfilCompleto(perfil),
@@ -344,7 +342,7 @@ export async function guardarDatosFiscales(
  * Vuelve a evaluar los requisitos de pago dentro de la transacción.
  *
  * Afuera ya se comprobaron, pero entre esa lectura y la escritura el
- * profesional puede haber desverificado el email. Cobrar (o regalar dos meses)
+ * profesional puede haber cambiado su perfil. Cobrar (o regalar dos meses)
  * a alguien que ya no cumple es peor que rechazar el alta con un mensaje.
  */
 async function asegurarRequisitos(
@@ -357,7 +355,6 @@ async function asegurarRequisitos(
       type: true,
       baseCityId: true,
       description: true,
-      user: { select: { emailVerified: true } },
       categories: { select: { isPrimary: true } },
       fiscalData: { select: { id: true } },
     },
@@ -368,7 +365,6 @@ async function asegurarRequisitos(
   }
 
   const faltantes = evaluarRequisitosPago({
-    emailVerificado: perfil.user.emailVerified !== null,
     esEmpresa: perfil.type === 'COMPANY',
     tieneRubroPrincipal: perfil.categories.some((c) => c.isPrimary),
     perfilCompleto: esPerfilCompleto(perfil),
@@ -1031,29 +1027,6 @@ export async function activarPromocionSiCorresponde(profileId: string): Promise<
     logger.error('suscripción: error activando promoción', { profileId, error })
     return false
   }
-}
-
-/**
- * Envoltorio para activar promoción desde la página de verificación de email.
- *
- * Busca el perfil por email y delega a `activarPromocionSiCorresponde`.
- */
-export async function activarPromocionPorEmail(email: string): Promise<boolean> {
-  const usuario = await prisma.user.findUnique({
-    where: { email: email.trim().toLowerCase() },
-    select: { id: true },
-  })
-
-  if (!usuario) return false
-
-  const profile = await prisma.profile.findUnique({
-    where: { userId: usuario.id },
-    select: { id: true },
-  })
-
-  if (!profile) return false
-
-  return activarPromocionSiCorresponde(profile.id)
 }
 
 /**

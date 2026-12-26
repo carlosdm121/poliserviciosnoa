@@ -351,8 +351,7 @@ export function FormularioPerfil({
           }
 
           if (sesionOk) {
-            // El panel se abre sin esperar la verificación: el checklist indica
-            // que falta confirmar el email para publicar.
+            // El panel se abre directo: no hay verificación de email previa.
             router.push('/panel')
             return
           }
@@ -501,11 +500,11 @@ export function FormularioPerfil({
                 name="email"
                 type="email"
                 autoComplete="email"
-                required
+                required={!esAdmin}
                 ayuda={
                   esAdmin
-                    ? 'El profesional entra con este email. Queda verificado: no se manda ningún enlace.'
-                    : 'Te mandamos un enlace acá para confirmar que el email es tuyo.'
+                    ? 'Opcional. Si cargás un email, le mandamos un mail de bienvenida y podrá entrar al panel con email y contraseña. Si lo dejás vacío, el perfil no tiene acceso al panel.'
+                    : 'Con este email iniciás sesión en tu panel.'
                 }
               />
             )}
@@ -535,11 +534,11 @@ export function FormularioPerfil({
                 name="password"
                 type="password"
                 autoComplete="new-password"
-                required
+                required={!esAdmin}
                 placeholder="Mínimo 10 caracteres"
                 ayuda={
                   esAdmin
-                    ? 'Mínimo 10 caracteres. Se la mostramos una sola vez para que se la pases.'
+                    ? 'Mínimo 10 caracteres. Solo si cargás un email: se la mostramos una sola vez para que se la pases.'
                     : undefined
                 }
               />
@@ -1025,7 +1024,7 @@ export function FormularioPerfil({
         <div className="exito space-y-3" role="status">
           <p className="font-bold">
             {esAlta
-              ? '¡Cuenta creada! Te mandamos un mail para verificar tu email. Ya podés entrar a tu panel.'
+              ? '¡Cuenta creada! Ya podés entrar a tu panel.'
               : esEdicionAdmin
                 ? 'Guardamos los cambios.'
                 : 'Guardamos tu perfil.'}
@@ -1072,9 +1071,19 @@ export function FormularioPerfil({
  */
 function ExitoEspacioAdmin({ espacio }: { espacio: EspacioCreadoAdmin }): React.ReactElement {
   const [copiado, setCopiado] = useState(false)
+  const tieneAcceso = Boolean(espacio.email && espacio.password)
 
   function mensaje(): string {
     const origen = window.location.origin
+
+    if (!tieneAcceso) {
+      return `Hola ${espacio.nombre}, tu espacio en PoliserviciosNOA ya está creado.
+
+Tu espacio: ${origen}/${espacio.slug}
+WhatsApp: ${espacio.whatsapp}
+
+Tu WhatsApp ya quedó verificado. Este perfil no tiene acceso al panel: no se cargó un email. Subí una foto y completá la descripción para que aparezca en las búsquedas.`
+    }
 
     return `Hola ${espacio.nombre}, tu espacio en PoliserviciosNOA ya está creado.
 
@@ -1084,7 +1093,7 @@ Email: ${espacio.email}
 WhatsApp: ${espacio.whatsapp}
 Clave: ${espacio.password}
 
-Tu email y tu WhatsApp ya quedaron verificados. Subí una foto y completá la descripción para que aparezca en las búsquedas.`
+Tu WhatsApp ya quedó verificado. Subí una foto y completá la descripción para que aparezca en las búsquedas.`
   }
 
   async function copiar(): Promise<void> {
@@ -1115,25 +1124,30 @@ Tu email y tu WhatsApp ya quedaron verificados. Subí una foto y completá la de
           Listo para entregar
         </h2>
         <p className="mt-2 max-w-prose text-sm text-muted">
-          El email y el WhatsApp ya quedaron verificados. Pasale estos datos al profesional:
-          la contraseña no se vuelve a mostrar.
+          {tieneAcceso
+            ? 'El WhatsApp ya quedó verificado. Pasale estos datos al profesional: la contraseña no se vuelve a mostrar.'
+            : 'El WhatsApp ya quedó verificado. Como no se cargó un email, este perfil no tiene acceso al panel. Solo pasale la dirección del espacio y el WhatsApp.'}
         </p>
 
         <dl className="mt-6 grid gap-4 rounded-2xl border border-line-card bg-surface p-4 text-sm sm:grid-cols-2">
-          <div>
-            <dt className="text-xs font-semibold uppercase tracking-wide text-muted">Email</dt>
-            <dd className="mt-1 break-all font-mono text-ink">{espacio.email}</dd>
-          </div>
+          {espacio.email && (
+            <div>
+              <dt className="text-xs font-semibold uppercase tracking-wide text-muted">Email</dt>
+              <dd className="mt-1 break-all font-mono text-ink">{espacio.email}</dd>
+            </div>
+          )}
           <div>
             <dt className="text-xs font-semibold uppercase tracking-wide text-muted">WhatsApp</dt>
             <dd className="mt-1 font-mono text-ink">+{espacio.whatsapp}</dd>
           </div>
-          <div>
-            <dt className="text-xs font-semibold uppercase tracking-wide text-muted">
-              Contraseña
-            </dt>
-            <dd className="mt-1 font-mono text-lg font-bold text-ink">{espacio.password}</dd>
-          </div>
+          {espacio.password && (
+            <div>
+              <dt className="text-xs font-semibold uppercase tracking-wide text-muted">
+                Contraseña
+              </dt>
+              <dd className="mt-1 font-mono text-lg font-bold text-ink">{espacio.password}</dd>
+            </div>
+          )}
           <div>
             <dt className="text-xs font-semibold uppercase tracking-wide text-muted">
               Dirección del espacio
@@ -1153,7 +1167,7 @@ Tu email y tu WhatsApp ya quedaron verificados. Subí una foto y completá la de
 
         <div className="mt-6 flex flex-wrap gap-3">
           <Button type="button" variante="primary" onClick={copiar}>
-            {copiado ? 'Copiado' : 'Copiar datos de acceso'}
+            {copiado ? 'Copiado' : tieneAcceso ? 'Copiar datos de acceso' : 'Copiar datos'}
           </Button>
           <Button type="button" variante="whatsapp" onClick={enviarPorWhatsApp}>
             Enviar por WhatsApp
@@ -1163,13 +1177,15 @@ Tu email y tu WhatsApp ya quedaron verificados. Subí una foto y completá la de
           </Link>
         </div>
 
-        <p className="mt-4 text-sm text-muted">
-          Para editar el espacio, el profesional entra en{' '}
-          <Link href="/login" className="font-semibold underline underline-offset-2">
-            /login
-          </Link>{' '}
-          y va a <strong>Mi perfil</strong>.
-        </p>
+        {tieneAcceso && (
+          <p className="mt-4 text-sm text-muted">
+            Para editar el espacio, el profesional entra en{' '}
+            <Link href="/login" className="font-semibold underline underline-offset-2">
+              /login
+            </Link>{' '}
+            y va a <strong>Mi perfil</strong>.
+          </p>
+        )}
       </section>
 
       <section className="tarjeta p-6 sm:p-8">

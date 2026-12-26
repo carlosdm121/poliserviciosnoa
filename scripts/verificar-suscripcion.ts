@@ -96,7 +96,7 @@ type PerfilDePrueba = {
 }
 
 /**
- * Crea un profesional listo para pagar: email verificado, WhatsApp verificado,
+ * Crea un profesional listo para pagar: WhatsApp verificado,
  * rubro principal, descripción larga, ciudad y una foto.
  *
  * La foto está porque `evaluarPublicacion` la exige. Sin ella el perfil no es

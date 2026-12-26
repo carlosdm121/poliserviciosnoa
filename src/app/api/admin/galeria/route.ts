@@ -5,7 +5,7 @@ import { subirDesdeServidor } from '@/lib/cloudinary'
 import { prisma } from '@/lib/prisma'
 import { ERROR_CODES } from '@/types/resultado'
 import { registrarAuditoria } from '@/services/auditoria'
-import { eliminarImagen, registrarImagen } from '@/services/galeria'
+import { elegirImagenDelPerfil, eliminarImagen, registrarImagen } from '@/services/galeria'
 import { sincronizarPublicacion } from '@/services/publicacion'
 
 /**
@@ -88,6 +88,58 @@ export async function POST(request: Request): Promise<Response> {
 
     return NextResponse.json({ error: mensaje }, { status: 500 })
   }
+}
+
+export async function PATCH(request: Request): Promise<Response> {
+  const admin = await exigirSuperAdmin()
+  if (!admin.ok) {
+    return NextResponse.json({ error: admin.error }, { status: estadoHttp(admin.code) })
+  }
+
+  let cuerpo: { profileId?: unknown; imageId?: unknown; uso?: unknown }
+
+  try {
+    cuerpo = (await request.json()) as { profileId?: unknown; imageId?: unknown; uso?: unknown }
+  } catch {
+    return NextResponse.json({ error: 'El pedido no es válido.' }, { status: 400 })
+  }
+
+  const { profileId, imageId, uso } = cuerpo
+
+  if (
+    typeof profileId !== 'string' ||
+    profileId.length === 0 ||
+    (uso !== 'banner' && uso !== 'tarjeta') ||
+    !('imageId' in cuerpo) ||
+    (imageId !== null && typeof imageId !== 'string')
+  ) {
+    return NextResponse.json({ error: 'Falta el espacio, la foto o el uso.' }, { status: 400 })
+  }
+
+  const perfil = await prisma.profile.findUnique({
+    where: { id: profileId },
+    select: { id: true },
+  })
+
+  if (!perfil) {
+    return NextResponse.json({ error: 'No encontramos ese espacio.' }, { status: 404 })
+  }
+
+  const elegida = await elegirImagenDelPerfil(profileId, imageId, uso)
+
+  if (!elegida.ok) {
+    return NextResponse.json({ error: elegida.error }, { status: estadoHttp(elegida.code) })
+  }
+
+  await registrarAuditoria({
+    actor: admin.data,
+    accion: 'perfil.foto_elegida',
+    entidad: 'Image',
+    entidadId: imageId,
+    despues: { profileId, uso },
+  })
+
+  return NextResponse.json({ ok: true })
 }
 
 export async function DELETE(request: Request): Promise<Response> {
