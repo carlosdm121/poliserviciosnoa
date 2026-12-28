@@ -16,7 +16,7 @@ describe('globales de PC (≥1024px)', () => {
     expect(header).toContain('Ingresar')
     expect(header).toContain('Categorías')
     // Lo anterior queda intacto por debajo de lg.
-    expect(header).toContain("pathname === '/' && 'max-md:hidden'")
+    expect(header).toContain("!rutaSinNavegadorMovil(pathname) && 'max-md:hidden'")
     expect(header).toContain('Tu provincia:')
     expect(header).toContain('/logo-n-transparente.webp')
     expect(header).not.toContain('lg:bg-white lg:px-2.5')

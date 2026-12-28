@@ -23,10 +23,19 @@ describe('integración de la home móvil', () => {
     expect(page).toContain('<InstalarApp elevarSobreBarra />')
   })
 
-  it('el Header global se oculta solo en la home por debajo de md', () => {
+  it('el Header global se oculta por debajo de md salvo en rutas excluidas', () => {
     const header = leer('src/components/layout/Header.tsx')
 
-    expect(header).toContain("pathname === '/' && 'max-md:hidden'")
+    expect(header).toContain("!rutaSinNavegadorMovil(pathname) && 'max-md:hidden'")
+  })
+
+  it('el layout monta el navegador móvil global y la home ya no duplica la barra', () => {
+    const layout = leer('src/app/layout.tsx')
+    const homeMovil = leer('src/components/home/mobile/HomeMovil.tsx')
+
+    expect(layout).toContain('<CabeceraMovilGlobal />')
+    expect(layout).toContain('<BarraInferiorMovil googleHabilitado={googleHabilitado} />')
+    expect(homeMovil).not.toContain('<BarraInferiorMovil')
   })
 
   it('InstalarApp admite elevarse sobre la barra inferior en móvil', () => {
@@ -36,10 +45,10 @@ describe('integración de la home móvil', () => {
     expect(instalar).toContain('md:bottom-4')
   })
 
-  it('globals.css reserva espacio para la barra fija solo en la home móvil', () => {
+  it('globals.css reserva espacio para la barra fija donde hay barra inferior', () => {
     const css = leer('src/app/globals.css')
 
-    expect(css).toContain('body:has([data-home-movil]) footer')
+    expect(css).toContain('body:has([data-barra-inferior-movil]) footer')
     expect(css).toContain('calc(5rem + env(safe-area-inset-bottom))')
   })
 })

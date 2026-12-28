@@ -16,6 +16,7 @@ import { cn } from '@/lib/cn'
 import { enlaceConsultaPortal, NOMBRE_PAGINA, rutaPorRol } from '@/lib/constantes'
 import { PROVINCIAS_UI } from '@/lib/provincia'
 import { leerProvincia, guardarProvincia } from '@/lib/provincia'
+import { rutaSinNavegadorMovil } from '@/lib/rutas-publicas'
 
 /**
  * Cabecera de la marca.
@@ -103,7 +104,7 @@ export function Header({ googleHabilitado = false }: { googleHabilitado?: boolea
   ] as const
 
   return (
-    <header className={cn('relative z-40', pathname === '/' && 'max-md:hidden')}>
+    <header className={cn('relative z-40', !rutaSinNavegadorMovil(pathname) && 'max-md:hidden')}>
       {/* Selector de provincia. El contacto y el alta de profesionales
           viven en el footer. */}
       <div className="bg-noa-void px-4 py-2 lg:bg-noa-deep">

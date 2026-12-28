@@ -6,7 +6,6 @@ import { cn } from '@/lib/cn'
 import type { PerfilResultadoBusqueda } from '@/server/search'
 import type { PerfilDestacado } from '@/services/destacados'
 
-import { BarraInferiorMovil } from './BarraInferiorMovil'
 import { CabeceraMovil } from './CabeceraMovil'
 import { CarruselNovedades } from './CarruselNovedades'
 import { TarjetaProfesionalMovil } from './TarjetaProfesionalMovil'
@@ -286,8 +285,6 @@ export function HomeMovil({
           )}
         </section>
       </div>
-
-      <BarraInferiorMovil googleHabilitado={googleHabilitado} />
     </div>
   )
 }

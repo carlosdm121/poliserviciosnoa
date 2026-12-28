@@ -185,7 +185,6 @@ describe('HomeMovil', () => {
     expect(html).toContain('data-home-movil="true"')
     expect(html).toContain('md:hidden')
     expect(html).toContain('data-testid="cabecera"')
-    expect(html).toContain('data-testid="barra-inferior"')
     expect(html).not.toContain('<h1')
 
     expect(html).toContain('aria-label="Accesos rápidos"')

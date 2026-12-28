@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { useSession } from 'next-auth/react'
 import {
   ArrowRight,
@@ -23,6 +24,7 @@ import {
 import { BotonPublicarServicio } from '@/components/auth/ModalPublicarOficio'
 import { cn } from '@/lib/cn'
 import { rutaPorRol } from '@/lib/constantes'
+import { rutaSinNavegadorMovil } from '@/lib/rutas-publicas'
 
 type EnlaceMas = {
   href: string
@@ -34,16 +36,18 @@ const CLASE_ACCION =
   'flex min-h-[56px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-noa-blue/40'
 
 /**
- * Barra de navegación fija de la home móvil.
+ * Barra de navegación fija global de las páginas públicas en móvil.
  *
  * Inicio, Buscar y Publicar usan flujos reales. Favoritos todavía no existe y
  * muestra un aviso "Próximamente"; Más abre una hoja con enlaces reales.
+ * En las rutas excluidas (panel/admin/ingreso) no se renderiza.
  */
 export function BarraInferiorMovil({
   googleHabilitado,
 }: {
   googleHabilitado: boolean
-}): React.ReactElement {
+}): React.ReactElement | null {
+  const pathname = usePathname()
   const { data: sesion, status } = useSession()
   const [masAbierto, setMasAbierto] = useState(false)
   const [avisoFavoritos, setAvisoFavoritos] = useState(false)
@@ -59,8 +63,8 @@ export function BarraInferiorMovil({
     },
     { href: '/ayuda', etiqueta: 'Centro de ayuda', Icono: HelpCircle },
     { href: '/soporte', etiqueta: 'Contactanos', Icono: MessageCircle },
-    { href: '#titulo-como-funciona', etiqueta: 'Cómo funciona', Icono: ListChecks },
-    { href: '#titulo-rubros', etiqueta: 'Rubros', Icono: LayoutGrid },
+    { href: '/#titulo-como-funciona', etiqueta: 'Cómo funciona', Icono: ListChecks },
+    { href: '/#titulo-rubros', etiqueta: 'Rubros', Icono: LayoutGrid },
   ]
 
   useEffect(() => {
@@ -87,6 +91,11 @@ export function BarraInferiorMovil({
     temporizadorRef.current = setTimeout(() => setAvisoFavoritos(false), 2500)
   }
 
+  if (rutaSinNavegadorMovil(pathname)) return null
+
+  const inicioActivo = pathname === '/'
+  const buscarActivo = pathname?.startsWith('/buscar') ?? false
+
   return (
     <>
       {avisoFavoritos && (
@@ -101,18 +110,27 @@ export function BarraInferiorMovil({
 
       <nav
         aria-label="Navegación inferior"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-16px_rgba(11,18,32,0.25)] backdrop-blur md:hidden"
+        data-barra-inferior-movil="true"
+        className="fixed inset-x-0 bottom-0 z-50 border-t border-line bg-paper/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-16px_rgba(11,18,32,0.25)] backdrop-blur md:hidden"
       >
         <ul className="mx-auto flex max-w-lg items-stretch justify-around px-1">
           <li className="flex min-w-0 flex-1">
-            <Link href="/" aria-current="page" className={cn(CLASE_ACCION, 'text-[#0159de]')}>
+            <Link
+              href="/"
+              aria-current={inicioActivo ? 'page' : undefined}
+              className={cn(CLASE_ACCION, inicioActivo ? 'text-[#0159de]' : 'text-muted hover:text-ink')}
+            >
               <House className="h-5 w-5" aria-hidden="true" />
               <span>Inicio</span>
             </Link>
           </li>
 
           <li className="flex min-w-0 flex-1">
-            <Link href="/buscar" className={cn(CLASE_ACCION, 'text-muted hover:text-ink')}>
+            <Link
+              href="/buscar"
+              aria-current={buscarActivo ? 'page' : undefined}
+              className={cn(CLASE_ACCION, buscarActivo ? 'text-[#0159de]' : 'text-muted hover:text-ink')}
+            >
               <Search className="h-5 w-5" aria-hidden="true" />
               <span>Buscar</span>
             </Link>

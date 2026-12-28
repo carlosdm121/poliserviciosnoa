@@ -427,9 +427,9 @@
   }
 }
 
-/* Home móvil: reserva espacio bajo el footer para la barra de navegación fija. */
+/* Todas las páginas públicas en móvil: reserva bajo el footer para la barra fija. */
 @media (max-width: 767px) {
-  body:has([data-home-movil]) footer {
+  body:has([data-barra-inferior-movil]) footer {
     padding-bottom: calc(5rem + env(safe-area-inset-bottom));
   }
 }

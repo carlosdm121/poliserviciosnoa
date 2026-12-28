@@ -3,6 +3,8 @@ import Script from 'next/script'
 import { Inter, Manrope } from 'next/font/google'
 
 import { ProveedorSesion } from '@/components/auth/ProveedorSesion'
+import { BarraInferiorMovil } from '@/components/home/mobile/BarraInferiorMovil'
+import { CabeceraMovilGlobal } from '@/components/layout/CabeceraMovilGlobal'
 import { Footer } from '@/components/layout/Footer'
 import { Header } from '@/components/layout/Header'
 import { ServiceWorkerRegister } from '@/components/legales/ServiceWorkerRegister'
@@ -132,12 +134,14 @@ export default function RootLayout({
 
         <ProveedorSesion>
           <Header googleHabilitado={googleHabilitado} />
+          <CabeceraMovilGlobal />
 
           <main id="contenido" className="flex-1">
             {children}
           </main>
 
           <Footer />
+          <BarraInferiorMovil googleHabilitado={googleHabilitado} />
         </ProveedorSesion>
       </body>
     </html>
