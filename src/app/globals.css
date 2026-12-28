@@ -426,3 +426,10 @@
     transform: translateX(0);
   }
 }
+
+/* Home móvil: reserva espacio bajo el footer para la barra de navegación fija. */
+@media (max-width: 767px) {
+  body:has([data-home-movil]) footer {
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+  }
+}

@@ -95,7 +95,7 @@ export function Header({ googleHabilitado = false }: { googleHabilitado?: boolea
   ] as const
 
   return (
-    <header className="relative z-40">
+    <header className={cn('relative z-40', pathname === '/' && 'max-md:hidden')}>
       {/* Selector de provincia. El contacto y el alta de profesionales
           viven en el footer. */}
       <div className="bg-noa-void px-4 py-2">

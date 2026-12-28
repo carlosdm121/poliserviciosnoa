@@ -19,6 +19,7 @@ import {
 import { AccesosPorProvincia, BuscadorHome } from '@/components/home/BuscadorHome'
 import { DoblePuerta } from '@/components/home/DoblePuerta'
 import { HeroSlideshow } from '@/components/home/HeroSlideshow'
+import { HomeMovil } from '@/components/home/mobile/HomeMovil'
 import { Destacados } from '@/components/busqueda/Destacados'
 import { BloqueAnuncio } from '@/components/busqueda/BloqueAnuncio'
 import { obtenerDestacadosHome } from '@/services/destacados'
@@ -157,6 +158,7 @@ export default async function HomePage(): Promise<React.ReactElement> {
           id: true,
           name: true,
           slug: true,
+          icon: true,
           requiresLicense: true,
         },
       },
@@ -170,6 +172,7 @@ export default async function HomePage(): Promise<React.ReactElement> {
   // corazón: un ranking todo en cero no dice nada y ocupa la portada.
   const { perfiles } = await searchProfiles({})
   const mejorValorados = perfiles.filter((perfil) => perfil.heartsCount > 0).slice(0, 6)
+  const destacados = await obtenerDestacadosHome(8)
 
   // Indicadores de confianza (datos reales, se ocultan si < 10).
   const { totalProfesionales, rubrosConPerfiles, provinciasConPerfiles } =
@@ -177,10 +180,19 @@ export default async function HomePage(): Promise<React.ReactElement> {
 
   return (
     <>
+      {/* Capa exclusiva para pantallas menores a 768px. */}
+      <HomeMovil
+        grupos={grupos}
+        destacados={destacados}
+        perfiles={perfiles}
+        googleHabilitado={GOOGLE_HABILITADO}
+      />
+
       {/* ------------------------------------------------------------------
        * Hero: fondo navy con degradado, brillo cian arriba a la derecha,
        * foto de fondo con overlay navy. Label provincias en cyan y mayúsculas.
        * ---------------------------------------------------------------- */}
+      <div className="hidden md:block">
       <HeroSlideshow
         items={[
           { src: '/trabajo1.webp', conTexto: true },
@@ -227,22 +239,25 @@ export default async function HomePage(): Promise<React.ReactElement> {
           </>
         }
       />
+      </div>
 
       {/* Asistente de búsqueda: guía por problema, después del hero. */}
-      <section aria-label="Asistente IA" className="mx-auto max-w-6xl px-4 py-8">
+      <section id="asistente-ia" aria-label="Asistente IA" className="mx-auto max-w-6xl px-4 py-8">
         <AsistenteIA />
       </section>
 
       {/* ------------------------------------------------------------------
        * Destacados del mes (los elige el admin) — después del hero
        * ---------------------------------------------------------------- */}
+      <div className="hidden md:block">
       <Destacados
-        perfiles={await obtenerDestacadosHome(8)}
+        perfiles={destacados}
         titulo="Destacados en tu zona"
         subtitulo="Estos profesionales fueron elegidos para aparecer primero durante este mes."
         ctaHref="/publica-tu-servicio#planes"
         ctaTexto="¿Querés aparecer acá? Conocé el plan Destacado"
       />
+      </div>
 
       {/* ------------------------------------------------------------------
        * Indicadores de confianza: datos reales, solo si son ≥ 10.
@@ -348,6 +363,7 @@ export default async function HomePage(): Promise<React.ReactElement> {
       </section>
 
       {mejorValorados.length > 0 && (
+        <div className="hidden md:block">
         <section
           aria-labelledby="titulo-mejor-valorados"
           className="bg-paper mx-auto mt-16 max-w-6xl px-4"
@@ -369,13 +385,14 @@ export default async function HomePage(): Promise<React.ReactElement> {
             ))}
           </div>
         </section>
+        </div>
       )}
 
       <div className="bg-surface mx-auto max-w-6xl px-4">
         <AccesosPorProvincia />
       </div>
 
-      <InstalarApp />
+      <InstalarApp elevarSobreBarra />
 
       {/* ------------------------------------------------------------------
        * Cómo funciona

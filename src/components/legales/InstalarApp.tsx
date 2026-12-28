@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { cn } from '@/lib/cn'
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>
@@ -17,7 +18,11 @@ type BeforeInstallPromptEvent = Event & {
  * desaparece al hacer clic. Solo se instala si el navegador lo soporta
  * (`beforeinstallprompt`) y la app aún no está instalada (`display-mode`).
  */
-export function InstalarApp(): React.ReactElement | null {
+export function InstalarApp({
+  elevarSobreBarra = false,
+}: {
+  elevarSobreBarra?: boolean
+}): React.ReactElement | null {
   const [mostrar, setMostrar] = useState(false)
   const promptRef = useRef<BeforeInstallPromptEvent | null>(null)
 
@@ -61,7 +66,12 @@ export function InstalarApp(): React.ReactElement | null {
 
   return (
     <div
-      className="fixed inset-x-0 bottom-4 z-20 flex items-center justify-center pointer-events-none"
+      className={cn(
+        'fixed inset-x-0 z-20 flex items-center justify-center pointer-events-none',
+        elevarSobreBarra
+          ? 'bottom-[calc(5.25rem_+_env(safe-area-inset-bottom))] md:bottom-4'
+          : 'bottom-4',
+      )}
       aria-label="Instalar PoliserviciosNOA como app"
     >
       <Card className="pointer-events-auto animate-[fade-in_0.3s_ease-out] p-4">
