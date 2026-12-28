@@ -20,6 +20,7 @@ import { AccesosPorProvincia, BuscadorHome } from '@/components/home/BuscadorHom
 import { DoblePuerta } from '@/components/home/DoblePuerta'
 import { HeroSlideshow } from '@/components/home/HeroSlideshow'
 import { HomeMovil } from '@/components/home/mobile/HomeMovil'
+import { HomeDesktop } from '@/components/home/desktop/HomeDesktop'
 import { Destacados } from '@/components/busqueda/Destacados'
 import { BloqueAnuncio } from '@/components/busqueda/BloqueAnuncio'
 import { obtenerDestacadosHome } from '@/services/destacados'
@@ -188,11 +189,20 @@ export default async function HomePage(): Promise<React.ReactElement> {
         googleHabilitado={GOOGLE_HABILITADO}
       />
 
+      {/* Capa exclusiva para PC (≥1024px). */}
+      <HomeDesktop
+        grupos={grupos}
+        destacados={destacados}
+        perfiles={perfiles}
+        indicadores={{ totalProfesionales, rubrosConPerfiles, provinciasConPerfiles }}
+        googleHabilitado={GOOGLE_HABILITADO}
+      />
+
       {/* ------------------------------------------------------------------
        * Hero: fondo navy con degradado, brillo cian arriba a la derecha,
        * foto de fondo con overlay navy. Label provincias en cyan y mayúsculas.
        * ---------------------------------------------------------------- */}
-      <div className="hidden md:block">
+      <div className="hidden md:block lg:hidden">
       <HeroSlideshow
         items={[
           { src: '/trabajo1.webp', conTexto: true },
@@ -242,14 +252,14 @@ export default async function HomePage(): Promise<React.ReactElement> {
       </div>
 
       {/* Asistente de búsqueda: guía por problema, después del hero. */}
-      <section id="asistente-ia" aria-label="Asistente IA" className="mx-auto max-w-6xl px-4 py-8">
+      <section id="asistente-ia" aria-label="Asistente IA" className="mx-auto max-w-6xl px-4 py-8 lg:hidden">
         <AsistenteIA />
       </section>
 
       {/* ------------------------------------------------------------------
        * Destacados del mes (los elige el admin) — después del hero
        * ---------------------------------------------------------------- */}
-      <div className="hidden md:block">
+      <div className="hidden md:block lg:hidden">
       <Destacados
         perfiles={destacados}
         titulo="Destacados en tu zona"
@@ -263,7 +273,7 @@ export default async function HomePage(): Promise<React.ReactElement> {
        * Indicadores de confianza: datos reales, solo si son ≥ 10.
        * ---------------------------------------------------------------- */}
       {(totalProfesionales >= 10 || rubrosConPerfiles >= 10 || provinciasConPerfiles >= 10) && (
-        <section className="bg-surface mx-auto max-w-6xl px-4 py-6" aria-labelledby="indicadores-confianza">
+        <section className="bg-surface mx-auto max-w-6xl px-4 py-6 lg:hidden" aria-labelledby="indicadores-confianza">
           <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-8 text-sm">
             {totalProfesionales >= 10 && (
               <span className="inline-flex items-center gap-1.5 text-ink/70">
@@ -288,7 +298,7 @@ export default async function HomePage(): Promise<React.ReactElement> {
       )}
 
       {/* Identidad regional: siempre visible. */}
-      <p className="mx-auto max-w-6xl px-4 py-2 text-xs font-bold tracking-[0.18em] text-noa-cyan text-center">
+      <p className="mx-auto max-w-6xl px-4 py-2 text-xs font-bold tracking-[0.18em] text-noa-cyan text-center lg:hidden">
         Hecha en Tucumán para toda la Argentina.
       </p>
 
@@ -299,7 +309,7 @@ export default async function HomePage(): Promise<React.ReactElement> {
        * ---------------------------------------------------------------- */}
       <section
         aria-labelledby="titulo-rubros"
-        className="seccion-busqueda bg-surface mx-auto max-w-6xl px-4"
+        className="seccion-busqueda bg-surface mx-auto max-w-6xl px-4 lg:hidden"
       >
         <SectionTitle etiqueta="Rubros" id="titulo-rubros" titulo="¿Qué estás buscando?" />
 
@@ -363,7 +373,7 @@ export default async function HomePage(): Promise<React.ReactElement> {
       </section>
 
       {mejorValorados.length > 0 && (
-        <div className="hidden md:block">
+        <div className="hidden md:block lg:hidden">
         <section
           aria-labelledby="titulo-mejor-valorados"
           className="bg-paper mx-auto mt-16 max-w-6xl px-4"
@@ -388,18 +398,20 @@ export default async function HomePage(): Promise<React.ReactElement> {
         </div>
       )}
 
-      <div className="bg-surface mx-auto max-w-6xl px-4">
+      <div className="bg-surface mx-auto max-w-6xl px-4 lg:hidden">
         <AccesosPorProvincia />
       </div>
 
-      <InstalarApp elevarSobreBarra />
+      <div className="lg:hidden">
+        <InstalarApp elevarSobreBarra />
+      </div>
 
       {/* ------------------------------------------------------------------
        * Cómo funciona
        * ---------------------------------------------------------------- */}
       <section
         aria-labelledby="titulo-como-funciona"
-        className="bg-paper mx-auto mt-16 max-w-6xl px-4"
+        className="bg-paper mx-auto mt-16 max-w-6xl px-4 lg:hidden"
       >
         <SectionTitle etiqueta="Simple" id="titulo-como-funciona" titulo="Cómo funciona" />
 
@@ -421,14 +433,14 @@ export default async function HomePage(): Promise<React.ReactElement> {
       {/* ------------------------------------------------------------------
        * Anuncio AdSense — después de "Cómo funciona" (solo si slot configurado)
        * ---------------------------------------------------------------- */}
-      <section className="mx-auto mt-16 max-w-6xl px-4">
+      <section className="mx-auto mt-16 max-w-6xl px-4 lg:hidden">
         <BloqueAnuncio slot="homeDespuesComoFunciona" />
       </section>
 
       {/* ------------------------------------------------------------------
        * Llamado a publicar
        * ---------------------------------------------------------------- */}
-      <section className="bg-surface mx-auto mb-16 mt-16 max-w-6xl px-4">
+      <section className="bg-surface mx-auto mb-16 mt-16 max-w-6xl px-4 lg:hidden">
         <Card className="relative overflow-hidden rounded-3xl border-0 bg-gradient-to-br from-noa-blue to-noa-deep p-7 text-paper sm:p-12">
           <div
             className="absolute -right-20 -top-24 h-64 w-64 rounded-full bg-noa-cyan/20 blur-3xl"

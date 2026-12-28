@@ -33,6 +33,7 @@ const config: Config = {
         },
         // Colores de la marca.
         noa: {
+          brand: '#0159DE',
           navy: '#050B1A',
           void: '#040A14',
           blue: '#0860D0',

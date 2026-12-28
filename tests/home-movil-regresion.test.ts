@@ -18,7 +18,7 @@ describe('integración de la home móvil', () => {
     expect(page).toContain('const destacados = await obtenerDestacadosHome(8)')
     expect(page).not.toContain('perfiles={await obtenerDestacadosHome(8)}')
     expect(page).toContain('icon: true')
-    expect(page).toContain('className="hidden md:block"')
+    expect(page).toContain('className="hidden md:block lg:hidden"')
     expect(page).toContain('id="asistente-ia"')
     expect(page).toContain('<InstalarApp elevarSobreBarra />')
   })

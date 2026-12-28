@@ -49,7 +49,7 @@ const PALETAS_ACCESO = [
 ] as const
 
 /** Intercala rubros de todos los grupos para que la fila no quede sesgada. */
-function repartirRubrosPorGrupo(grupos: readonly GrupoMovil[]): RubroMovil[] {
+export function repartirRubrosPorGrupo(grupos: readonly GrupoMovil[]): RubroMovil[] {
   const resultado: RubroMovil[] = []
   const maximo = Math.max(0, ...grupos.map((grupo) => grupo.categories.length))
 

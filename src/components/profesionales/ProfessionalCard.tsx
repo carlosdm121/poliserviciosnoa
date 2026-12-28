@@ -2,6 +2,7 @@ import type { Province, ProfileType, TeamSize } from '@prisma/client'
 import { MapPin } from 'lucide-react'
 import Image from 'next/image'
 
+import { BotonFavorito } from '@/components/favoritos/BotonFavorito'
 import { BotonCorazon } from '@/components/votos/BotonCorazon'
 import { Badge } from '@/components/ui/Badge'
 import { ButtonLink, clasesBoton } from '@/components/ui/Button'
@@ -44,6 +45,8 @@ type Props = {
   profile: ProfessionalCardData
   logueado: boolean
   voto?: VotoCard
+  /** Muestra el favorito local (solo visible en PC ≥1024px). */
+  mostrarFavorito?: boolean
 }
 
 /**
@@ -70,7 +73,12 @@ function textoCobertura(
   return `Atiende en: ${visibles}${resto > 0 ? ` (+${resto})` : ''}`
 }
 
-export function ProfessionalCard({ profile, logueado, voto }: Props): React.ReactElement {
+export function ProfessionalCard({
+  profile,
+  logueado,
+  voto,
+  mostrarFavorito = false,
+}: Props): React.ReactElement {
   const esEmpresa = profile.type === 'COMPANY'
   const nombre = esEmpresa ? profile.tradeName ?? profile.name : profile.name
   const provincia = profile.province ? PROVINCIAS[profile.province].nombre : null
@@ -200,14 +208,27 @@ export function ProfessionalCard({ profile, logueado, voto }: Props): React.Reac
             de login va al final, después de los botones, para no competir con
             el WhatsApp. */}
         <div className="mt-auto space-y-3 border-t border-line pt-3">
-          <BotonCorazon
-            profileId={profile.id}
-            corazones={profile.heartsCount}
-            votado={estadoVoto.votado}
-            puedeVotar={estadoVoto.puedeVotar}
-            motivo={estadoVoto.motivo}
-            horasRestantes={estadoVoto.horasRestantes}
-          />
+          <div className="flex items-start justify-between gap-2">
+            <BotonCorazon
+              profileId={profile.id}
+              corazones={profile.heartsCount}
+              votado={estadoVoto.votado}
+              puedeVotar={estadoVoto.puedeVotar}
+              motivo={estadoVoto.motivo}
+              horasRestantes={estadoVoto.horasRestantes}
+            />
+            {mostrarFavorito && (
+              <BotonFavorito
+                perfil={{
+                  slug: profile.slug,
+                  name: nombre,
+                  category: profile.primaryCategory,
+                  city: ubicacion || null,
+                  imageUrl: profile.image?.url ?? avatarMostrado,
+                }}
+              />
+            )}
+          </div>
 
           <div className="space-y-2">
             <a

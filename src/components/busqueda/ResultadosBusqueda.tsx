@@ -124,7 +124,7 @@ export function ResultadosBusqueda({
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {perfiles.map((p, index) => (
           <Fragment key={p.id}>
-            <ProfessionalCard profile={p} logueado={false} />
+            <ProfessionalCard profile={p} logueado={false} mostrarFavorito />
             {/* Anuncio después del resultado 6 (índice 5) */}
             {index === 5 && (
               <div className="col-span-1 sm:col-span-2 lg:col-span-3">

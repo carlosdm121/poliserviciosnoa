@@ -94,19 +94,27 @@ export function Header({ googleHabilitado = false }: { googleHabilitado?: boolea
     { href: '/soporte', etiqueta: 'Contactanos' },
   ] as const
 
+  // Enlaces de la cabecera PC (≥1024px): el buscador ancho reemplaza a
+  // "Buscar servicios" y "Contactanos" queda en el menú/pie.
+  const enlacesPc = [
+    { href: '/#titulo-rubros', etiqueta: 'Categorías' },
+    { href: '/publica-tu-servicio', etiqueta: 'Publicar mi servicio' },
+    { href: '/ayuda', etiqueta: 'Ayuda' },
+  ] as const
+
   return (
     <header className={cn('relative z-40', pathname === '/' && 'max-md:hidden')}>
       {/* Selector de provincia. El contacto y el alta de profesionales
           viven en el footer. */}
-      <div className="bg-noa-void px-4 py-2">
-        <div className="mx-auto max-w-7xl flex items-center justify-between gap-4">
+      <div className="bg-noa-void px-4 py-2 lg:bg-noa-deep">
+        <div className="mx-auto max-w-7xl flex items-center justify-between gap-4 lg:max-w-[1200px]">
           <div className="flex items-center gap-2">
             <MapPin className="h-4 w-4 text-noa-cyan" aria-hidden="true" />
-            <span className="text-xs font-semibold text-noa-mist">Tu provincia:</span>
+            <span className="text-xs font-semibold text-noa-mist lg:text-white/85">Tu provincia:</span>
             <select
               value={provinciaActual}
               onChange={(e) => handleCambiarProvincia(e.target.value)}
-              className="bg-noa-navy border border-noa-cyan/40 rounded-full px-3 py-1.5 text-xs font-semibold text-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-noa-cyan/40 focus-visible:ring-offset-2 focus-visible:ring-offset-noa-void cursor-pointer"
+              className="bg-noa-navy border border-noa-cyan/40 rounded-full px-3 py-1.5 text-xs font-semibold text-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-noa-cyan/40 focus-visible:ring-offset-2 focus-visible:ring-offset-noa-void cursor-pointer lg:border-white/40 lg:bg-white/10"
               aria-label="Cambiar provincia"
             >
               {PROVINCIAS_UI.map((p) => (
@@ -116,40 +124,72 @@ export function Header({ googleHabilitado = false }: { googleHabilitado?: boolea
               ))}
             </select>
           </div>
-          <span className="text-xs text-noa-mist hidden sm:inline">
+          <span className="text-xs text-noa-mist hidden sm:inline lg:text-white/85">
             Cambia de provincia cuando quieras
           </span>
         </div>
       </div>
 
       {/* Navegación principal: barra blanca con borde inferior azul. */}
-      <nav className="sticky top-0 z-50 border-b-[3px] border-noa-blue bg-paper/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2">
+      <nav className="sticky top-0 z-50 border-b-[3px] border-noa-blue bg-paper/95 backdrop-blur lg:border-b-0 lg:bg-noa-brand lg:shadow-md lg:backdrop-blur-0">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2 lg:max-w-[1200px] lg:gap-4 lg:py-3">
           <Link
             href="/"
             className="flex min-h-[44px] shrink-0 items-center gap-2"
             aria-label={`Ir al inicio de ${NOMBRE_PAGINA}`}
           >
             <Image
-              src="/logo-n.webp"
-              width={2048}
-              height={768}
+              src="/logo-n-transparente.webp"
+              width={2017}
+              height={765}
               alt=""
               priority
+              unoptimized
               sizes="(min-width: 640px) 120px, 96px"
               className="h-9 w-auto sm:h-11"
             />
           </Link>
 
-          {/* Enlaces principales: solo en pantallas grandes. */}
-          <div className="hidden flex-1 items-center justify-end gap-6 lg:flex">
-            {enlaces.map((item) => (
+          {/* Buscador ancho de PC: reemplaza al ícono de lupa desde lg. */}
+          <form
+            action="/buscar"
+            method="get"
+            role="search"
+            className="mx-4 hidden min-w-0 max-w-2xl flex-1 items-center lg:flex"
+          >
+            <div className="relative min-w-0 flex-1">
+              <Search
+                className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                name="q"
+                aria-label="Estoy buscando"
+                placeholder="Estoy buscando…"
+                className="min-h-[48px] w-full rounded-full bg-white pl-11 pr-4 text-base text-ink shadow-inner outline-none placeholder:text-muted focus-visible:ring-2 focus-visible:ring-noa-cyan/60"
+              />
+            </div>
+            <button
+              type="submit"
+              className="ml-2 inline-flex min-h-[48px] shrink-0 items-center rounded-full bg-noa-navy px-5 text-sm font-bold text-white transition-colors hover:bg-noa-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
+              Buscar
+            </button>
+          </form>
+
+          {/* Enlaces principales de PC: solo en pantallas grandes. */}
+          <div className="hidden shrink-0 items-center gap-6 lg:flex lg:gap-5">
+            {enlacesPc.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  'link-nav text-sm font-semibold transition-colors',
-                  activo(item.href) ? 'link-nav-activo text-noa-blue' : 'text-muted hover:text-noa-blue',
+                  'link-nav text-sm font-semibold transition-colors lg:[--color-blue:#ffffff]',
+                  item.etiqueta === 'Publicar mi servicio' && 'hidden xl:inline-flex',
+                  activo(item.href)
+                    ? 'link-nav-activo text-noa-blue lg:text-white'
+                    : 'text-muted hover:text-noa-blue lg:text-white/85 lg:hover:text-white',
                 )}
               >
                 {item.etiqueta}
@@ -158,20 +198,25 @@ export function Header({ googleHabilitado = false }: { googleHabilitado?: boolea
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
-            <IconLink href="/buscar" aria-label="Buscar profesionales">
-              <Search className="h-5 w-5" aria-hidden="true" />
-            </IconLink>
+            <span className="lg:hidden">
+              <IconLink href="/buscar" aria-label="Buscar profesionales">
+                <Search className="h-5 w-5" aria-hidden="true" />
+              </IconLink>
+            </span>
 
             <BotonPublicarServicio
               googleHabilitado={googleHabilitado}
-              className={clasesBoton('primary', 'hidden px-5 md:inline-flex')}
+              className={clasesBoton(
+                'primary',
+                'hidden px-5 md:inline-flex lg:bg-white lg:text-noa-brand lg:hover:bg-noa-cyan/90',
+              )}
             >
               Publicá tu servicio
             </BotonPublicarServicio>
 
             {status === 'loading' ? (
               <span
-                className="hidden h-11 w-28 animate-pulse rounded-full bg-surface md:block"
+                className="hidden h-11 w-28 animate-pulse rounded-full bg-surface md:block lg:bg-white/25"
                 aria-hidden="true"
               />
             ) : autenticado ? (
@@ -179,7 +224,7 @@ export function Header({ googleHabilitado = false }: { googleHabilitado?: boolea
                 <Link
                   href={destino}
                   aria-label={`Ir a ${etiquetaDestino}`}
-                  className="hidden min-h-[48px] max-w-[190px] items-center gap-2 px-3 text-sm font-semibold text-ink transition-colors hover:text-noa-blue md:inline-flex"
+                  className="hidden min-h-[48px] max-w-[190px] items-center gap-2 px-3 text-sm font-semibold text-ink transition-colors hover:text-noa-blue md:inline-flex lg:text-white lg:hover:text-white"
                 >
                   <User className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span className="truncate">{nombreVisible}</span>
@@ -187,7 +232,7 @@ export function Header({ googleHabilitado = false }: { googleHabilitado?: boolea
                 <button
                   type="button"
                   onClick={() => void signOut({ callbackUrl: '/' })}
-                  className="hidden min-h-[48px] items-center px-3 text-sm font-semibold text-muted transition-colors hover:text-ink md:inline-flex"
+                  className="hidden min-h-[48px] items-center px-3 text-sm font-semibold text-muted transition-colors hover:text-ink md:inline-flex lg:text-white/85 lg:hover:text-white"
                 >
                   Cerrar sesión
                 </button>
@@ -195,18 +240,20 @@ export function Header({ googleHabilitado = false }: { googleHabilitado?: boolea
             ) : googleHabilitado ? (
               <Button
                 variante="ghost"
-                className="hidden px-3 md:inline-flex"
+                className="hidden px-3 md:inline-flex lg:text-white lg:hover:bg-white/10"
                 onClick={() => void signIn('google', { callbackUrl: '/login' })}
               >
-                Entrá
+                <span className="lg:hidden">Entrá</span>
+                <span className="hidden lg:inline">Ingresar</span>
               </Button>
             ) : (
               <ButtonLink
                 href="/login"
                 variante="ghost"
-                className="hidden px-3 md:inline-flex"
+                className="hidden px-3 md:inline-flex lg:text-white lg:hover:bg-white/10"
               >
-                Entrá
+                <span className="lg:hidden">Entrá</span>
+                <span className="hidden lg:inline">Ingresar</span>
               </ButtonLink>
             )}
 

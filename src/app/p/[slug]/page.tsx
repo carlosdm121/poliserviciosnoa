@@ -7,6 +7,7 @@ import Link from 'next/link'
 import { notFound, permanentRedirect } from 'next/navigation'
 
 import { GaleriaPerfil } from '@/components/perfil/GaleriaPerfil'
+import { RegistrarVisto } from '@/components/perfil/RegistrarVisto'
 import { BotonCorazon } from '@/components/votos/BotonCorazon'
 import { BotonReportarPerfil } from '@/components/reportes/BotonReportarPerfil'
 import { Badge } from '@/components/ui/Badge'
@@ -113,6 +114,15 @@ export default async function PerfilPublicoPage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdParaScript(jsonLd) }}
+      />
+      <RegistrarVisto
+        perfil={{
+          slug: perfil.slug,
+          name: nombre,
+          category: rubro?.name ?? '',
+          city: ubicacion || null,
+          imageUrl: perfil.images[0]?.url ?? perfil.avatarUrl ?? perfil.logoUrl ?? null,
+        }}
       />
       <div className="mx-auto max-w-6xl px-4 pt-6">
         {/* Cabecera navy */}

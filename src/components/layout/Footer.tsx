@@ -2,6 +2,35 @@ import Link from 'next/link'
 import { ArrowRight, Mail, Phone } from 'lucide-react'
 
 import { enlaceConsultaPortal } from '@/lib/constantes'
+import { prisma } from '@/lib/prisma'
+
+/** Rubros con más perfiles publicados (dato real para el pie de PC). */
+async function obtenerServiciosMasBuscados(): Promise<{ name: string; slug: string }[]> {
+  try {
+    const conteos = await prisma.profileCategory.groupBy({
+      by: ['categoryId'],
+      where: {
+        isPrimary: true,
+        profile: { isPublished: true, moderationStatus: 'APPROVED' },
+      },
+      _count: { _all: true },
+      orderBy: { _count: { categoryId: 'desc' } },
+      take: 6,
+    })
+    if (conteos.length === 0) return []
+    const categorias = await prisma.category.findMany({
+      where: { id: { in: conteos.map((c) => c.categoryId) }, isActive: true },
+      select: { id: true, name: true, slug: true },
+    })
+    const porId = new Map(categorias.map((c) => [c.id, c]))
+    return conteos.flatMap((c) => {
+      const categoria = porId.get(c.categoryId)
+      return categoria ? [{ name: categoria.name, slug: categoria.slug }] : []
+    })
+  } catch {
+    return []
+  }
+}
 
 /**
  * Pie de página.
@@ -11,9 +40,10 @@ import { enlaceConsultaPortal } from '@/lib/constantes'
  * exige que la baja sea visible en todas las páginas y accesible en no más
  * de dos pasos, sin pedir motivo obligatorio.
  */
-export function Footer(): React.ReactElement {
+export async function Footer(): Promise<React.ReactElement> {
   const anio = new Date().getFullYear()
   const nombrePagina = 'PoliserviciosNOA'
+  const serviciosMasBuscados = await obtenerServiciosMasBuscados()
 
   return (
     <footer className="bg-noa-navy text-noa-silver">
@@ -51,13 +81,34 @@ export function Footer(): React.ReactElement {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-[1.4fr_1fr_1fr_1fr] lg:grid-cols-[1.5fr_1fr_1fr_1fr_1.2fr_1fr]">
           <div>
             <p className="font-display text-2xl font-extrabold tracking-tight">{nombrePagina}</p>
             <p className="mt-3 text-sm leading-relaxed text-noa-mist">
               Encontrás al profesional que necesitás en tu zona y lo contactás directo por WhatsApp.
               Sin intermediarios ni comisiones.
             </p>
+          </div>
+
+          <div className="hidden lg:block">
+            <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-white">Explorar</h2>
+            <ul className="mt-4 space-y-1">
+              {[
+                { href: '/buscar', etiqueta: 'Buscar servicios' },
+                { href: '/#titulo-rubros', etiqueta: 'Categorías' },
+                { href: '/#titulo-provincias', etiqueta: 'Provincias' },
+                { href: '/#titulo-como-funciona', etiqueta: 'Cómo funciona' },
+              ].map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    className="inline-flex min-h-[36px] items-center text-sm text-noa-mist/80 transition-colors hover:text-noa-cyan"
+                  >
+                    {item.etiqueta}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
 
           <div>
@@ -105,6 +156,26 @@ export function Footer(): React.ReactElement {
               </li>
             </ul>
           </div>
+
+          {serviciosMasBuscados.length > 0 && (
+            <div className="hidden lg:block">
+              <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-white">
+                Servicios más buscados
+              </h2>
+              <ul className="mt-4 space-y-1">
+                {serviciosMasBuscados.map((rubro) => (
+                  <li key={rubro.slug}>
+                    <Link
+                      href={`/buscar?rubro=${rubro.slug}`}
+                      className="inline-flex min-h-[36px] items-center text-sm text-noa-mist/80 transition-colors hover:text-noa-cyan"
+                    >
+                      {rubro.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           <div>
             <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-noa-mist">Legal</h2>
