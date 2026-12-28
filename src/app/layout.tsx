@@ -84,7 +84,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#0A0A0A',
+  themeColor: '#0159de',
   width: 'device-width',
   initialScale: 1,
   // Sin zoom bloqueado: impedirlo rompe la accesibilidad para quien necesita

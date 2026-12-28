@@ -14,7 +14,7 @@
  * panel con un 503 de "Sin conexión".
  */
 
-const VERSION = 'v3'
+const VERSION = 'v4'
 const CACHE_ESTATICOS = 'poliservicios-estaticos-' + VERSION
 
 /** Rutas que nunca se interceptan ni se cachean. */
