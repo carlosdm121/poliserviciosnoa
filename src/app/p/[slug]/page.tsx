@@ -110,7 +110,7 @@ export default async function PerfilPublicoPage({
   const hrefLlamar = telefonoE164 ? `tel:${telDesdeE164(telefonoE164)}` : null
 
   return (
-    <article className="bg-[#F4F8FF] pb-[calc(6.5rem_+_env(safe-area-inset-bottom))] sm:pb-12">
+    <article className="bg-[#F4F8FF] pb-[calc(9rem_+_env(safe-area-inset-bottom))] sm:pb-12">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdParaScript(jsonLd) }}
@@ -369,7 +369,10 @@ export default async function PerfilPublicoPage({
           </aside>
         </div>
 
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line-card bg-white p-3 pb-[calc(0.75rem_+_env(safe-area-inset-bottom))] shadow-suave sm:hidden">
+        <div
+          data-barra-contacto-perfil="true"
+          className="fixed inset-x-0 bottom-[calc(3.5rem_+env(safe-area-inset-bottom))] z-40 border-t border-line-card bg-white p-3 shadow-suave sm:hidden"
+        >
           <div className="grid grid-cols-2 gap-2">
             {hrefLlamar && (
               <a

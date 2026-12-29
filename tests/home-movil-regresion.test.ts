@@ -51,4 +51,23 @@ describe('integración de la home móvil', () => {
     expect(css).toContain('body:has([data-barra-inferior-movil]) footer')
     expect(css).toContain('calc(5rem + env(safe-area-inset-bottom))')
   })
+
+  it('la barra de contacto del perfil se apoya por encima de la barra inferior', () => {
+    const perfil = leer('src/app/p/[slug]/page.tsx')
+    const css = leer('src/app/globals.css')
+
+    expect(perfil).toContain('data-barra-contacto-perfil="true"')
+    expect(perfil).toContain('bottom-[calc(3.5rem_+env(safe-area-inset-bottom))]')
+    expect(perfil).toContain('pb-[calc(9rem_+_env(safe-area-inset-bottom))]')
+    expect(css).toContain('body:has([data-barra-contacto-perfil]) footer')
+    expect(css).toContain('calc(9rem + env(safe-area-inset-bottom))')
+  })
+
+  it('el botón flotante de ayuda se eleva sobre la barra inferior en móvil', () => {
+    const ayuda = leer('src/components/busqueda/AyudaWhatsAppFlotante.tsx')
+    const css = leer('src/app/globals.css')
+
+    expect(ayuda).toContain('data-flotante-sobre-barra="true"')
+    expect(css).toContain('body:has([data-barra-inferior-movil]) [data-flotante-sobre-barra]')
+  })
 })

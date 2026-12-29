@@ -433,3 +433,18 @@
     padding-bottom: calc(5rem + env(safe-area-inset-bottom));
   }
 }
+
+/* Perfil público en móvil: la barra de contacto se apoya sobre la barra
+   inferior; el pie reserva espacio para ambas. */
+@media (max-width: 639px) {
+  body:has([data-barra-contacto-perfil]) footer {
+    padding-bottom: calc(9rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* Flotantes de esquina (ayuda por WhatsApp) por encima de la barra inferior. */
+@media (max-width: 767px) {
+  body:has([data-barra-inferior-movil]) [data-flotante-sobre-barra] {
+    bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  }
+}

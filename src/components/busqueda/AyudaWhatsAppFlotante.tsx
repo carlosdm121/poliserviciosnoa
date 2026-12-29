@@ -14,6 +14,7 @@ export function AyudaWhatsAppFlotante(): React.ReactElement {
       href={`https://wa.me/${WHATSAPP_PORTAL_NUMERO}?text=${mensaje}`}
       target="_blank"
       rel="noopener noreferrer"
+      data-flotante-sobre-barra="true"
       className="fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-full bg-green-500 px-4 py-3 shadow-lg hover:bg-green-600 transition-colors animate-bounce-in"
       aria-label="¿Te ayudamos a armar tu perfil? Abre WhatsApp"
     >
