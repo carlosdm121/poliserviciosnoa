@@ -10,6 +10,7 @@ import { Mail, Menu, Phone, Search, User, X, MapPin } from 'lucide-react'
 import { signIn, signOut, useSession } from 'next-auth/react'
 
 import { BotonPublicarServicio, ModalPublicarOficio } from '@/components/auth/ModalPublicarOficio'
+import { CampanaNotificaciones } from '@/components/home/mobile/CampanaNotificaciones'
 import { Button, ButtonLink, clasesBoton } from '@/components/ui/Button'
 import { IconButton, IconLink } from '@/components/ui/IconButton'
 import { cn } from '@/lib/cn'
@@ -204,6 +205,8 @@ export function Header({ googleHabilitado = false }: { googleHabilitado?: boolea
                 <Search className="h-5 w-5" aria-hidden="true" />
               </IconLink>
             </span>
+
+            <CampanaNotificaciones tono="header" />
 
             <BotonPublicarServicio
               googleHabilitado={googleHabilitado}

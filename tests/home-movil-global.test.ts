@@ -29,6 +29,10 @@ vi.mock('next/link', () => ({
   }) => createElement('a', { href, ...props }, children),
 }))
 
+vi.mock('@/components/home/mobile/CampanaNotificaciones', () => ({
+  CampanaNotificaciones: () => createElement('button', { 'data-testid': 'campana' }, 'Campana'),
+}))
+
 describe('rutas sin navegador móvil global', () => {
   it('excluye panel, admin y flujos de ingreso', () => {
     expect(rutaSinNavegadorMovil('/panel/perfil')).toBe(true)
