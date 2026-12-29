@@ -113,7 +113,7 @@ describe('marcarLeida', () => {
     await marcarLeida('u1', 'n1')
 
     expect(mocks.updateMany).toHaveBeenCalledTimes(1)
-    const args = mocks.updateMany.mock.calls[0][0]
+    const args = mocks.updateMany.mock.calls[0]![0]
     expect(args.where).toEqual({ id: 'n1', userId: 'u1', leidaEn: null })
     expect(args.data.leidaEn).toBeInstanceOf(Date)
   })
@@ -124,7 +124,7 @@ describe('marcarTodasLeidas', () => {
     mocks.updateMany.mockResolvedValue({ count: 5 })
     await marcarTodasLeidas('u1')
 
-    const args = mocks.updateMany.mock.calls[0][0]
+    const args = mocks.updateMany.mock.calls[0]![0]
     expect(args.where).toEqual({ userId: 'u1', leidaEn: null })
     expect(args.data.leidaEn).toBeInstanceOf(Date)
   })

@@ -86,7 +86,7 @@ describe('crearOActualizarResena — aviso al dueño', () => {
     })
 
     if (!r.ok) throw new Error(`esperaba ok, llegó ${r.error}`)
-    const data = mocks.tx.notification.create.mock.calls[0][0].data
+    const data = mocks.tx.notification.create.mock.calls[0]![0].data
     expect(data.mensaje).not.toContain('\n')
     expect(data.mensaje.length).toBeLessThanOrEqual('Ana Cliente te dejó una reseña de 5★: “”.'.length + 80)
   })
