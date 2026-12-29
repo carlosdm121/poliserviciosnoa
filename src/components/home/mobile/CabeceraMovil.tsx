@@ -4,7 +4,7 @@ import { Search } from 'lucide-react'
 
 import { NOMBRE_PAGINA } from '@/lib/constantes'
 
-import { CampanaMovil } from './CampanaMovil'
+import { CampanaNotificaciones } from './CampanaNotificaciones'
 import { UbicacionMovil } from './UbicacionMovil'
 
 export type CategoriaCabecera = {
@@ -63,7 +63,7 @@ export function CabeceraMovil({
             </div>
           </form>
 
-          <CampanaMovil />
+          <CampanaNotificaciones />
         </div>
 
         <div className="mt-2 flex min-w-0 items-center">

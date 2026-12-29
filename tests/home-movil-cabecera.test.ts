@@ -21,8 +21,8 @@ vi.mock('next/link', () => ({
   }) => createElement('a', { href, ...props }, children),
 }))
 
-vi.mock('@/components/home/mobile/CampanaMovil', () => ({
-  CampanaMovil: () => createElement('button', { 'data-testid': 'campana' }, 'Campana'),
+vi.mock('@/components/home/mobile/CampanaNotificaciones', () => ({
+  CampanaNotificaciones: () => createElement('button', { 'data-testid': 'campana' }, 'Campana'),
 }))
 
 vi.mock('@/components/home/mobile/UbicacionMovil', () => ({

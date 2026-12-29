@@ -6,7 +6,7 @@ import { usePathname, useRouter } from 'next/navigation'
 
 import { ArrowLeft, Search } from 'lucide-react'
 
-import { CampanaMovil } from '@/components/home/mobile/CampanaMovil'
+import { CampanaNotificaciones } from '@/components/home/mobile/CampanaNotificaciones'
 import { UbicacionMovil } from '@/components/home/mobile/UbicacionMovil'
 import { NOMBRE_PAGINA } from '@/lib/constantes'
 import { rutaSinNavegadorMovil } from '@/lib/rutas-publicas'
@@ -71,7 +71,7 @@ export function CabeceraMovilGlobal(): React.ReactElement | null {
             </div>
           </form>
 
-          <CampanaMovil />
+          <CampanaNotificaciones />
         </div>
 
         <div className="mt-1 flex min-w-0 items-center">
