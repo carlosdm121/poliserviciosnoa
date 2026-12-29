@@ -1,6 +1,7 @@
 import { Prisma, ProfileType, Province, UserRole } from '@prisma/client'
 
 import { prisma } from '@/lib/prisma'
+import { crearNotificacion } from '@/services/notificaciones'
 import { ERROR_CODES, err, ok, type Resultado } from '@/types/resultado'
 
 /**
@@ -55,7 +56,7 @@ export async function crearOActualizarResena(params: CrearResenaParams): Promise
       isPublished: true,
       moderationStatus: 'APPROVED'
     },
-    select: { id: true, userId: true }
+    select: { id: true, userId: true, slug: true }
   })
 
   if (!perfil) {
@@ -83,7 +84,7 @@ export async function crearOActualizarResena(params: CrearResenaParams): Promise
   // Verificar que el cliente es tipo CLIENT
   const cliente = await prisma.user.findUnique({
     where: { id: params.clientId },
-    select: { role: true }
+    select: { role: true, name: true }
   })
 
   if (!cliente || cliente.role !== 'CLIENT') {
@@ -120,6 +121,19 @@ export async function crearOActualizarResena(params: CrearResenaParams): Promise
             rating: params.rating,
             comment: params.comment ?? null
           }
+        })
+
+        const extracto = (params.comment ?? '')
+          .replace(/[\r\n]+/g, ' ')
+          .trim()
+          .slice(0, 80)
+        await crearNotificacion(tx, {
+          userId: perfil.userId,
+          tipo: 'RESENA',
+          titulo: 'Reseña nueva',
+          mensaje: `${cliente.name ?? 'Un cliente'} te dejó una reseña de ${params.rating}★${extracto ? `: “${extracto}”.` : '.'}`,
+          url: `/p/${perfil.slug}`,
+          actorId: params.clientId,
         })
       }
 
