@@ -9,6 +9,7 @@ import { logger } from '@/lib/logger'
 import { generarNumeroTramiteTicket } from '@/lib/soporte'
 import { prisma } from '@/lib/prisma'
 import { registrarAuditoria, type ActorAuditoria } from '@/services/auditoria'
+import { crearNotificacion } from '@/services/notificaciones'
 import { err, ERROR_CODES, ok, type Resultado } from '@/types/resultado'
 
 /** SLA por defecto, en días hábiles. Se lee de SiteSetting si existe. */
@@ -348,6 +349,17 @@ export async function responderTicket(params: {
         },
         tx,
       )
+
+      if (ticket.userId) {
+        await crearNotificacion(tx, {
+          userId: ticket.userId,
+          tipo: 'CUENTA',
+          titulo: 'Respuesta de soporte',
+          mensaje: 'Tenés una respuesta nueva en tu ticket.',
+          url: '/soporte',
+          actorId: params.actor.id,
+        })
+      }
 
       return creada
     })

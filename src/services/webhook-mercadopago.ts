@@ -15,6 +15,7 @@ import { prisma } from '@/lib/prisma'
 import { diasDeGracia } from '@/services/configuracion'
 import { finDeGracia, finDePeriodo } from '@/lib/suscripcion'
 import { encolarFacturaSeguro, solicitarNotaDeCredito } from '@/services/facturacion'
+import { crearNotificacion } from '@/services/notificaciones'
 import { sincronizarPublicacion } from '@/services/publicacion'
 import { err, ERROR_CODES, ok, type Resultado } from '@/types/resultado'
 
@@ -413,6 +414,21 @@ async function aplicarPago(
           graceUntil: true,
         },
       })
+
+      const perfil = await tx.profile.findUnique({
+        where: { id: suscripcion.profileId },
+        select: { userId: true },
+      })
+
+      if (perfil?.userId) {
+        await crearNotificacion(tx, {
+          userId: perfil.userId,
+          tipo: 'CUENTA',
+          titulo: 'Pago acreditado',
+          mensaje: 'Tu pago fue acreditado y tu plan está activo.',
+          url: '/panel/suscripcion',
+        })
+      }
 
       return actualizada
     }
