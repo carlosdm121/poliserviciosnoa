@@ -63,8 +63,8 @@ export function BarraInferiorMovil({
     },
     { href: '/ayuda', etiqueta: 'Centro de ayuda', Icono: HelpCircle },
     { href: '/soporte', etiqueta: 'Contactanos', Icono: MessageCircle },
-    { href: '/#titulo-como-funciona', etiqueta: 'Cómo funciona', Icono: ListChecks },
-    { href: '/#titulo-rubros', etiqueta: 'Rubros', Icono: LayoutGrid },
+    { href: '/#titulo-como-funciona-movil', etiqueta: 'Cómo funciona', Icono: ListChecks },
+    { href: '/#titulo-rubros-movil', etiqueta: 'Rubros', Icono: LayoutGrid },
   ]
 
   useEffect(() => {

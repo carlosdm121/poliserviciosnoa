@@ -308,10 +308,10 @@ export default async function HomePage(): Promise<React.ReactElement> {
        * decisiones: hay que agrupar para que se pueda elegir.
        * ---------------------------------------------------------------- */}
       <section
-        aria-labelledby="titulo-rubros"
+        aria-labelledby="titulo-rubros-movil"
         className="seccion-busqueda bg-surface mx-auto max-w-6xl px-4 lg:hidden"
       >
-        <SectionTitle etiqueta="Rubros" id="titulo-rubros" titulo="¿Qué estás buscando?" />
+        <SectionTitle etiqueta="Rubros" id="titulo-rubros-movil" titulo="¿Qué estás buscando?" />
 
         <div className="grupos-grid mt-8 sm:mt-10">
           {grupos.map((grupo) => {
@@ -410,10 +410,10 @@ export default async function HomePage(): Promise<React.ReactElement> {
        * Cómo funciona
        * ---------------------------------------------------------------- */}
       <section
-        aria-labelledby="titulo-como-funciona"
+        aria-labelledby="titulo-como-funciona-movil"
         className="bg-paper mx-auto mt-16 max-w-6xl px-4 lg:hidden"
       >
-        <SectionTitle etiqueta="Simple" id="titulo-como-funciona" titulo="Cómo funciona" />
+        <SectionTitle etiqueta="Simple" id="titulo-como-funciona-movil" titulo="Cómo funciona" />
 
         <ol className="mt-8 grid gap-6 sm:grid-cols-3">
           {PASOS.map((paso, indice) => (

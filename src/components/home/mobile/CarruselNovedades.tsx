@@ -15,13 +15,13 @@ const NOVEDADES = [
     Icono: Sparkles,
   },
   {
-    href: '#titulo-como-funciona',
+    href: '#titulo-como-funciona-movil',
     titulo: 'Cómo funciona',
     texto: 'Buscá, elegí y escribí por WhatsApp.',
     Icono: ClipboardList,
   },
   {
-    href: '#titulo-rubros',
+    href: '#titulo-rubros-movil',
     titulo: 'Explorar rubros',
     texto: 'Encontrá el oficio que buscás.',
     Icono: Grid2x2,
