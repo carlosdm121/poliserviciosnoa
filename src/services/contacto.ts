@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client'
 import { enlaceWhatsApp } from '@/lib/constantes'
 import { decryptField } from '@/lib/db/encrypt'
 import { prisma } from '@/lib/prisma'
+import { crearNotificacion } from '@/services/notificaciones'
 import { CONDICION_PERFIL_PUBLICO } from '@/services/publicacion'
 import { ERROR_CODES, err, ok, type Resultado } from '@/types/resultado'
 
@@ -89,6 +90,19 @@ export async function registrarContacto(params: {
 
         datosPerfil.contactsCount = { increment: 1 }
         intencionCreada = true
+
+        const cliente = await tx.user.findUnique({
+          where: { id: params.clientId },
+          select: { name: true },
+        })
+        await crearNotificacion(tx, {
+          userId: perfil.userId,
+          tipo: 'CONSULTA',
+          titulo: 'Nueva consulta',
+          mensaje: `${cliente?.name ?? 'Un cliente'} tocó WhatsApp en tu perfil.`,
+          url: '/panel',
+          actorId: params.clientId,
+        })
       }
     }
 
