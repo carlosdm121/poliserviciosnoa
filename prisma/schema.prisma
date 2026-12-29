@@ -332,6 +332,7 @@ model User {
   // Respuestas que escribió este integrante en tickets de soporte.
   ticketRespuestas TicketRespuesta[]
   passwordResetTokens PasswordResetToken[]
+  notificaciones      Notification[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1938,4 +1939,31 @@ model PasswordResetToken {
   @@index([userId])
   @@index([tokenHash])
   @@index([expiresAt])
+}
+
+/**
+ * Aviso in-app para un usuario (campana). Se crea en la misma transacción
+ * del hecho que lo origina: consulta de WhatsApp registrada, reseña nueva
+ * o resultado de cuenta/pagos/soporte. `leidaEn` nulo = no leída.
+ */
+enum NotificationTipo {
+  CONSULTA
+  RESENA
+  CUENTA
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tipo      NotificationTipo
+  titulo    String
+  mensaje   String
+  url       String
+  actorId   String?
+  leidaEn   DateTime?
+  createdAt DateTime         @default(now())
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([userId, leidaEn])
 }
