@@ -6,7 +6,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 
 import { cn } from '@/lib/cn'
 
-const ITEMS = ['/trabajo1.webp', '/trabajo2.webp', '/trabajo3.webp', '/trabajo4.webp', '/hero.webp'] as const
+const ITEMS = ['/hero.webp', '/trabajo1.webp', '/trabajo2.webp', '/trabajo3.webp', '/trabajo4.webp'] as const
 
 /**
  * Banner principal de PC a todo ancho. Las fotos son archivos locales chicos
