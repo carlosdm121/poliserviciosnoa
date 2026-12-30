@@ -6,7 +6,15 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 
 import { cn } from '@/lib/cn'
 
-const ITEMS = ['/hero.webp', '/trabajo1.webp', '/trabajo2.webp', '/trabajo3.webp', '/trabajo4.webp'] as const
+type ItemBanner = { src: string; titulo?: string; subtitulo?: string }
+
+const ITEMS: readonly ItemBanner[] = [
+  { src: '/hero.webp' },
+  { src: '/trabajo1.webp', titulo: 'Oficios que resuelven', subtitulo: 'Sin comisiones' },
+  { src: '/trabajo2.webp', titulo: 'Belleza y cuidado', subtitulo: 'Contacto directo' },
+  { src: '/trabajo3.webp', titulo: 'Comercios de tu barrio', subtitulo: 'En tu zona' },
+  { src: '/trabajo4.webp', titulo: 'Técnicos y servicios', subtitulo: 'Por WhatsApp' },
+]
 
 /**
  * Banner principal de PC a todo ancho. Las fotos son archivos locales chicos
@@ -19,6 +27,7 @@ export function BannerDesktop(): React.ReactElement {
   const [pausa, setPausa] = useState(false)
   const [cargadas, setCargadas] = useState(0)
   const todasCargadas = cargadas >= ITEMS.length
+  const itemActivo = ITEMS[activo]
 
   const mover = useCallback(
     (direccion: number) => setActivo((a) => (a + direccion + ITEMS.length) % ITEMS.length),
@@ -44,11 +53,11 @@ export function BannerDesktop(): React.ReactElement {
     >
       <h1 className="sr-only">El profesional que necesitás, en tu zona.</h1>
       <div className="relative aspect-[16/5] w-full">
-        {ITEMS.map((src, indice) => (
+        {ITEMS.map((item, indice) => (
           // eslint-disable-next-line @next/next/no-img-element -- archivos locales chicos, sin optimizador
           <img
-            key={src}
-            src={src}
+            key={item.src}
+            src={item.src}
             alt=""
             loading="eager"
             decoding="async"
@@ -79,9 +88,9 @@ export function BannerDesktop(): React.ReactElement {
       </button>
 
       <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-2">
-        {ITEMS.map((src, indice) => (
+        {ITEMS.map((item, indice) => (
           <button
-            key={src}
+            key={item.src}
             type="button"
             onClick={() => setActivo(indice)}
             aria-label={`Ir al banner ${indice + 1}`}
@@ -93,6 +102,19 @@ export function BannerDesktop(): React.ReactElement {
           />
         ))}
       </div>
+
+      {/* Acento breve solo en las fotos de trabajos; hero.webp ya trae su
+          propia identidad y no lleva overlay. */}
+      {itemActivo?.titulo && (
+        <div className="pointer-events-none absolute bottom-4 left-4 z-10 max-w-[min(34%,20rem)] rounded-lg bg-noa-navy/65 px-3 py-2 text-white sm:bottom-5 sm:left-6 sm:px-4 sm:py-2.5">
+          <p className="font-display text-xs font-extrabold leading-tight sm:text-sm">
+            {itemActivo.titulo}
+          </p>
+          <p className="mt-0.5 text-[11px] leading-tight text-white/80">
+            {itemActivo.subtitulo}
+          </p>
+        </div>
+      )}
     </section>
   )
 }
