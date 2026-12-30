@@ -33,8 +33,22 @@ export async function middleware(request: NextRequest): Promise<NextResponse> {
   // Nonce criptográfico por request para la CSP.
   const nonce = generarNonce()
 
+  // Headers de seguridad de la respuesta. La CSP también viaja en los headers
+  // del request porque Next.js solo lee el nonce de ahí para firmar sus scripts
+  // inline (app-render.js -> getScriptNonceFromHeader).
+  const headers = headersSeguridad(request, nonce)
+  const requestHeaders = new Headers(request.headers)
+  for (const clave of [
+    'Content-Security-Policy',
+    'Content-Security-Policy-Report-Only',
+  ]) {
+    const valor = headers[clave]
+    if (valor) requestHeaders.set(clave, valor)
+  }
+  const opcionesRequest = { request: { headers: requestHeaders } }
+
   // Respuesta base: headers de seguridad en toda respuesta.
-  let respuesta = NextResponse.next()
+  let respuesta = NextResponse.next(opcionesRequest)
 
   // URL corta del perfil: `/ana-perez` se sirve con la página de
   // `/p/ana-perez`, sin cambiar la barra de direcciones.
@@ -51,7 +65,10 @@ export async function middleware(request: NextRequest): Promise<NextResponse> {
     (request.method === 'GET' || request.method === 'HEAD') &&
     esSegmentoPerfil(segmento)
   ) {
-    respuesta = NextResponse.rewrite(new URL(`/p/${segmento}`, request.url))
+    respuesta = NextResponse.rewrite(
+      new URL(`/p/${segmento}`, request.url),
+      opcionesRequest,
+    )
   }
 
   // Nonce criptográfico por request para la CSP.
@@ -86,7 +103,6 @@ export async function middleware(request: NextRequest): Promise<NextResponse> {
   }
 
   // Aplicar headers de seguridad.
-  const headers = headersSeguridad(request, nonce)
   for (const [clave, valor] of Object.entries(headers)) {
     respuesta.headers.set(clave, valor)
   }

@@ -7,9 +7,14 @@
  * X-Powered-By.
  */
 
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+
+// `peticion.ts` usa `server-only`, que en Vitest no corre con la condición
+// `react-server`; el middleware solo usa el hash de IP en la ruta de login.
+vi.mock('server-only', () => ({}))
 
 import { headersSeguridad, generarNonce, cspReportOnly } from '@/lib/security-headers'
+import { middleware } from '@/middleware'
 import { NextRequest } from 'next/server'
 
 function solicitudFake(ruta = 'https://ejemplo.com/'): NextRequest {
@@ -86,5 +91,34 @@ describe('punto 18 — security headers', () => {
     const h = headersSeguridad(req, nonce)
 
     expect(h['Cache-Control']).toBeUndefined()
+  })
+
+  it('el middleware pasa la CSP con el nonce en los headers del request', async () => {
+    const res = await middleware(solicitudFake('https://ejemplo.com/'))
+    const nonce = res.headers.get('x-csp-nonce')
+    const cspResp =
+      res.headers.get('content-security-policy') ??
+      res.headers.get('content-security-policy-report-only')
+
+    expect(nonce).toBeTruthy()
+    expect(cspResp).toContain(`nonce-${nonce}`)
+    // Next firma los scripts inline con el nonce que encuentra en la CSP del
+    // request; sin este header los deja sin nonce y la CSP enforced los bloquea.
+    const cspRequest =
+      res.headers.get('x-middleware-request-content-security-policy') ??
+      res.headers.get('x-middleware-request-content-security-policy-report-only')
+    expect(cspRequest).toBe(cspResp)
+  })
+
+  it('la reescritura de perfil también propaga la CSP con el nonce', async () => {
+    const res = await middleware(solicitudFake('https://ejemplo.com/ana-perez'))
+    const nonce = res.headers.get('x-csp-nonce')
+    const cspRequest =
+      res.headers.get('x-middleware-request-content-security-policy') ??
+      res.headers.get('x-middleware-request-content-security-policy-report-only')
+
+    expect(res.headers.get('x-middleware-rewrite')).toContain('/p/ana-perez')
+    expect(nonce).toBeTruthy()
+    expect(cspRequest).toContain(`nonce-${nonce}`)
   })
 })
