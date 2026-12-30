@@ -24,6 +24,13 @@ export function textoBadge(noLeidas: number): string | null {
   return noLeidas > 9 ? '9+' : String(noLeidas)
 }
 
+const EVENTO_AVISOS_ACTUALIZADOS = 'noa:notificaciones-actualizadas'
+
+/** Avisa a las demás campanas montadas que recarguen sus avisos. */
+function avisarAvisosActualizados(): void {
+  window.dispatchEvent(new Event(EVENTO_AVISOS_ACTUALIZADOS))
+}
+
 const CLASES_BOTON: Record<'marca' | 'header', string> = {
   marca: 'bg-white/15 text-white hover:bg-white/25 focus-visible:ring-white',
   header:
@@ -223,6 +230,15 @@ export function CampanaNotificaciones({
   }, [cargar])
 
   useEffect(() => {
+    function alActualizarAvisos(): void {
+      void cargar()
+    }
+
+    window.addEventListener(EVENTO_AVISOS_ACTUALIZADOS, alActualizarAvisos)
+    return () => window.removeEventListener(EVENTO_AVISOS_ACTUALIZADOS, alActualizarAvisos)
+  }, [cargar])
+
+  useEffect(() => {
     if (!abierto) return
 
     function alHacerClic(evento: MouseEvent): void {
@@ -248,11 +264,13 @@ export function CampanaNotificaciones({
 
   async function marcarTodas(): Promise<void> {
     try {
-      await fetch('/api/notificaciones', {
+      const res = await fetch('/api/notificaciones', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ todas: true }),
       })
+      if (!res.ok) return
+      avisarAvisosActualizados()
       setNoLeidas(0)
       setItems((previos) =>
         previos.map((item) =>
@@ -267,11 +285,12 @@ export function CampanaNotificaciones({
   async function abrirItem(item: NotificacionCampana): Promise<void> {
     if (!item.leidaEn) {
       try {
-        await fetch('/api/notificaciones', {
+        const res = await fetch('/api/notificaciones', {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ id: item.id }),
         })
+        if (res.ok) avisarAvisosActualizados()
       } catch {
         // Navegamos igual: se puede volver a marcar al abrir de nuevo.
       }
